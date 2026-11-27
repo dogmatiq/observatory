@@ -852,13 +852,15 @@ looking at, not for finding one's way, but everything in it is real.
   "in our small way" are not used. No annotation says anything about what is or
   isn't known, such as "there is much yet to learn".
 
-- Under the eyepiece is something that an astronomer said or wrote, picked
-  at random for each visit, in the ordinary type, with who said it and a
-  link to the work where it can be read. Each quote is checked word for word
-  against the page that it links to. One in another language shows only its
-  published translation, with its translator, unlike the moon's quotes,
-  which show the original too. The
-  page has no line of counts and no epigraph.
+- In the bottom-right corner, beside the eyepiece, is something that an
+  astronomer said or wrote, picked at random for each visit, in the ordinary
+  type, with who said it and a link to the work where it can be read. Its
+  lines start against the eyepiece and follow its curve. Each quote is
+  checked word for word against the page that it links to, and is at most
+  260 characters, so that the page fits the window without scrolling. One in
+  another language shows only its published translation, with its
+  translator, unlike the moon's quotes, which show the original too. The page
+  has no line of counts and no epigraph.
 
   _Why: the counts read as a log, and the epigraph as a preface; real words
   from astronomers suit the page better than lines written for it._

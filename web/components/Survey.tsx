@@ -76,7 +76,7 @@ export function Survey({
 					<Eyepiece
 						sites={sites}
 						observations={observations}
-						corner={quote && <Quote quote={quote} align="right" />}
+						corner={quote && <Quote quote={quote} align="left" />}
 					/>
 				</div>
 
@@ -116,13 +116,15 @@ function Quote({
 	align: "left" | "right";
 }) {
 	return (
+		// The figure is laid out as blocks, not flex, so that in the survey's
+		// corner its lines can wrap around the eyepiece's curve.
 		<figure
-			className={`flex flex-col gap-1.5 text-xs text-muted ${align === "right" ? "text-right" : "text-left"}`}
+			className={`text-xs text-muted ${align === "right" ? "text-right" : "text-left"}`}
 		>
 			<blockquote className="whitespace-pre-line text-fg-soft italic">
 				{quote.translation?.text ?? quote.text}
 			</blockquote>
-			<figcaption>
+			<figcaption className="mt-1.5">
 				{quote.by},{" "}
 				<a
 					href={quote.url}

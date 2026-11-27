@@ -88,6 +88,8 @@ export function Eyepiece({
 	const lastNoted = useRef(new Map<string, number>());
 	const [noting, setNoting] = useState<string[]>([]);
 	const cornerEl = useRef<HTMLDivElement>(null);
+	const curveEl = useRef<HTMLDivElement>(null);
+	const cornerBody = useRef<HTMLDivElement>(null);
 	const pointedRef = useRef<string | undefined>(undefined);
 	const [pointedId, setPointedId] = useState<string | undefined>(undefined);
 
@@ -419,17 +421,37 @@ export function Eyepiece({
 				shown.current.delete(id);
 			}
 		}
-		// The corner is as wide as the right margin has room for, up to 18rem,
-		// and only while there are margins.
+		// The corner is shown only while there are margins. It reaches from the
+		// right-hand edge towards the middle, under the eyepiece's lower-right
+		// curve, and its lines wrap around the eyepiece, following its curve, as
+		// a float the shape of the eyepiece, a little larger, pushes them aside.
+		// The float is as tall as the words; as the words wrap, the corner's
+		// height and so the float's place settle over a frame or two.
 		const c = cornerEl.current;
 		if (c) {
 			const display = margins ? "" : "none";
 			if (c.style.display !== display) {
 				c.style.display = display;
 			}
-			const w = `${Math.max(0, Math.min(288, width - (cx + rim) - 16))}px`;
+			const boxWidth = Math.max(0, Math.min(440, width / 2 - 8));
+			const w = `${boxWidth}px`;
 			if (c.style.width !== w) {
 				c.style.width = w;
+			}
+			const curve = curveEl.current;
+			const body = cornerBody.current;
+			if (curve && body) {
+				const tall = body.offsetHeight;
+				const top = height - tall;
+				const left = width - boxWidth;
+				const shape = `circle(${(rim + 14).toFixed(1)}px at ${(cx - left).toFixed(1)}px ${(cy - top).toFixed(1)}px)`;
+				if (curve.style.shapeOutside !== shape) {
+					curve.style.shapeOutside = shape;
+				}
+				const h = `${tall}px`;
+				if (curve.style.height !== h) {
+					curve.style.height = h;
+				}
 			}
 		}
 		if (!margins) {
@@ -684,7 +706,8 @@ export function Eyepiece({
 						// past the end of their line, inside the overlay's clipping.
 						className="pointer-events-auto absolute right-0 bottom-0 pr-1"
 					>
-						{corner}
+						<div ref={curveEl} className="float-left w-full" />
+						<div ref={cornerBody}>{corner}</div>
 					</div>
 				)}
 				{observations
