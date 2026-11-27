@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
 import { AlertFlag } from "./AlertFlag.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
-import { Footer, type Version } from "./Footer.tsx";
 import { type NavItem, TitleBar } from "./TitleBar.tsx";
 
 /**
  * Page is what every page of the Observatory has: the title bar along the top,
- * the footer along the bottom, and the main part of the page between them. Each
- * of them fails on its own.
+ * and the main part of the page under it. Each of them fails on its own.
  *
  * A page about one cluster gives the `trail` that says where it is.
  * `stopped` says that the page is no longer being updated, and why. While it is
@@ -20,7 +18,6 @@ import { type NavItem, TitleBar } from "./TitleBar.tsx";
 export function Page({
 	trail,
 	nav,
-	versions,
 	stopped,
 	aside,
 	bare = false,
@@ -29,7 +26,6 @@ export function Page({
 	/** Where the page is, as a trail of links, for the title bar. */
 	trail?: ReactNode;
 	nav?: NavItem[][];
-	versions?: Version[];
 	stopped?: string;
 
 	/** What the title bar shows at its right, before the color mode control. */
@@ -66,9 +62,6 @@ export function Page({
 				</p>
 				{children}
 			</main>
-			<ErrorBoundary>
-				<Footer versions={versions} />
-			</ErrorBoundary>
 		</>
 	);
 }

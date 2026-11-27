@@ -1,6 +1,5 @@
 import type { Application, OverviewData, Site, Software } from "../model.ts";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
-import type { Version } from "./Footer.tsx";
 import { Overview, type OverviewLinks } from "./Overview.tsx";
 import { Page } from "./Page.tsx";
 import { PageTrail, type Runner } from "./PageTrail.tsx";
@@ -8,7 +7,7 @@ import type { NavItem } from "./TitleBar.tsx";
 
 /**
  * ClusterPage is the whole of the cluster view: the title bar, with where the
- * page is, the overview and the footer. Each of them fails on its own.
+ * page is, and the overview. Each of them fails on its own.
  */
 export function ClusterPage({
 	application,
@@ -17,7 +16,6 @@ export function ClusterPage({
 	runner,
 	onClusterPage,
 	nav,
-	versions,
 	stopped,
 	data,
 	links,
@@ -40,7 +38,6 @@ export function ClusterPage({
 	onClusterPage?: boolean;
 
 	nav?: NavItem[][];
-	versions?: Version[];
 	stopped?: string;
 	data: OverviewData;
 	links?: OverviewLinks;
@@ -60,7 +57,6 @@ export function ClusterPage({
 				/>
 			}
 			nav={nav}
-			versions={versions}
 			stopped={stopped}
 		>
 			<ErrorBoundary>

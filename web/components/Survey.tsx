@@ -45,8 +45,8 @@ export function Survey({
 
 	return (
 		<div className="@container">
-			{/* The page's chrome, the title bar, the footer and the padding around the page, takes 174px of the window, and the rest is the survey's. */}
-			<div className="@min-[40rem]:flex @min-[40rem]:h-[calc(100dvh-174px)] @min-[40rem]:flex-col">
+			{/* The page's chrome, the title bar and the padding around the page, takes 125px of the window, and the rest is the survey's. */}
+			<div className="@min-[40rem]:flex @min-[40rem]:h-[calc(100dvh-125px)] @min-[40rem]:flex-col">
 				<header className="text-center">
 					{/* The title is on two lines: a smaller "A survey of" over "the known universe". */}
 					<h2 className="font-semibold tracking-[0.3em] text-fg-soft uppercase">

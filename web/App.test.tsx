@@ -79,12 +79,11 @@ test("the fixture is the prototype's overview, with the Observatory's name as th
 	expect(screen.getAllByRole("article")).toHaveLength(7);
 });
 
-test("the page has a banner, a main region and a footer", () => {
+test("the page has a banner and a main region", () => {
 	render(<App path="/-/fixture" />);
 
 	expect(screen.getByRole("banner")).toBeDefined();
 	expect(screen.getByRole("main")).toBeDefined();
-	expect(screen.getByRole("contentinfo")).toBeDefined();
 });
 
 test("the brand links to the first page", () => {

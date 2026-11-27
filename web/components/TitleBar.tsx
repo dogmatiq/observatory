@@ -34,9 +34,11 @@ export interface NavItem {
  * and its content has the page's width and is centered, so the brand lines up
  * with the left edge of the page and the controls with its right edge.
  *
- * A `bare` bar has the same content, but no background or line under it, and
- * doesn't stay at the top as the page scrolls, for a page that is a picture
- * more than a document, such as the survey.
+ * A `bare` bar has the same content, but no background or line under it until
+ * it is pointed at or something in it has the keyboard's focus, when it looks
+ * as the bar does on every other page. It doesn't stay at the top as the page
+ * scrolls. It is for a page that is a picture more than a document, such as the
+ * survey.
  */
 export function TitleBar({
 	trail,
@@ -65,7 +67,7 @@ export function TitleBar({
 		<header
 			className={
 				bare
-					? "border-b border-transparent"
+					? "border-b border-transparent transition-colors duration-200 focus-within:border-line focus-within:bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] hover:border-line hover:bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] motion-reduce:transition-none"
 					: "sticky top-0 z-10 border-b border-line bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] [backdrop-filter:saturate(1.4)_blur(10px)]"
 			}
 		>

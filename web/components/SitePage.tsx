@@ -6,7 +6,7 @@ import { SiteOverview } from "./SiteView.tsx";
 
 /**
  * SitePage is the whole of the site view: the title bar, with where the page
- * is, the site view and the footer. Each of them fails on its own. The page of
+ * is, and the site view. Each of them fails on its own. The page of
  * the applications at no site has no trail, because there is no site to go to.
  */
 export function SitePage({
