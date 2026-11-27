@@ -129,7 +129,7 @@ export function Eyepiece({
 		// annotations on either side of it; without, it fills the canvas.
 		const margins = width >= 640;
 		const r = margins
-			? Math.min(height * 0.47, width * 0.27)
+			? Math.min(height * 0.44, width * 0.27)
 			: Math.min(width, height) * 0.47;
 		const cx = width / 2;
 		const cy = height / 2;

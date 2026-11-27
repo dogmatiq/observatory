@@ -74,7 +74,7 @@ export function Survey({
 					</p>
 				</header>
 
-				<div className="mt-4 aspect-square w-full text-fg-soft @min-[40rem]:aspect-auto @min-[40rem]:min-h-[16rem] @min-[40rem]:flex-1">
+				<div className="mt-4 aspect-square w-full text-fg-soft @min-[40rem]:mt-6 @min-[40rem]:aspect-auto @min-[40rem]:min-h-[16rem] @min-[40rem]:flex-1">
 					<Eyepiece
 						sites={sites}
 						observations={observations}
