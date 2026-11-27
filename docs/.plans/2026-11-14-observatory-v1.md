@@ -920,8 +920,9 @@ needs:
   example numbers, and never as the cluster's own. `docs/reviewing.md` says how to bring the review page back.
 - [x] **A command that runs the Observatory** (1f64760): the repository had only `cmd/demo`, which serves the API with a
   simulated cluster for development, and nothing served the built page. Decided on 28 Nov: the first release is one Go
-  binary, `cmd/observatory`, which serves the tunnel, the API and the page, which is built into it, with a flag for
-  the address it listens on; a container image can follow. It serves plain HTTP, for now, and a proxy or load balancer
+  binary, `cmd/observatory`, which serves the tunnel, the API and the page, which is built into it; a container image
+  can follow. Its settings are environment variables, read with dogmatiq/ferrite, and `ENVIRONMENT.md` describes them:
+  `HTTP_LISTEN_PORT` is the port it listens on. It serves plain HTTP, for now, and a proxy or load balancer
   in front of it terminates TLS. Done: `internal/page` serves the page that the makefile copies from Vite's build into
   `internal/page/dist` before it builds a binary, and `observe.Maintain` records the charts and forgets idle clusters
   once a second, for both commands. `Observer.ForgetIdle` wasn't called anywhere before.

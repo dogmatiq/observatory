@@ -2,9 +2,10 @@
 // engines that it observes, and serves its page and the API that the page
 // reads.
 //
-// It serves plain HTTP, on the address that the -listen flag gives. A proxy or
-// load balancer in front of it terminates TLS, so that an engine's tunnel and a
-// browser both reach it over HTTPS. It serves:
+// It serves plain HTTP, on the port that the HTTP_LISTEN_PORT environment
+// variable gives; ENVIRONMENT.md describes it. A proxy or load balancer in front
+// of it terminates TLS, so that an engine's tunnel and a browser both reach it
+// over HTTPS. It serves:
 //
 //   - the engines' tunnels, at /-/tunnel;
 //   - the API, at /-/api/;
@@ -14,7 +15,6 @@ package main
 import (
 	"context"
 	"errors"
-	"flag"
 	"log"
 	"net"
 	"net/http"
@@ -22,6 +22,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/dogmatiq/ferrite"
 
 	"github.com/dogmatiq/observatory/internal/observe"
 	"github.com/dogmatiq/observatory/internal/page"
@@ -33,14 +35,13 @@ import (
 // builds a binary.
 var version = "(unknown)"
 
-var listen = flag.String(
-	"listen",
-	":8080",
-	"the address to serve HTTP on",
-)
+var httpListenPort = ferrite.
+	NetworkPort("HTTP_LISTEN_PORT", "the port to listen on for HTTP requests").
+	WithDefault("8080").
+	Required()
 
 func main() {
-	flag.Parse()
+	ferrite.Init()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -55,13 +56,15 @@ func run(ctx context.Context) error {
 	recorder := observe.NewRecorder()
 	go observe.Maintain(ctx, observer, recorder)
 
+	address := net.JoinHostPort("", httpListenPort.Value())
+
 	mux := http.NewServeMux()
 	mux.Handle("/-/tunnel", tunnel.Handler(ctx, observer))
 	mux.Handle("/-/api/", server.New(observer, recorder))
 	mux.Handle("/", page.Handler(page.Built()))
 
 	srv := &http.Server{
-		Addr:    *listen,
+		Addr:    address,
 		Handler: mux,
 
 		// The requests of the tunnels and of the page's streams last as long as
@@ -85,7 +88,7 @@ func run(ctx context.Context) error {
 		}
 	}()
 
-	log.Printf("the Observatory %s is serving HTTP on %s", version, *listen)
+	log.Printf("the Observatory %s is serving HTTP on %s", version, address)
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

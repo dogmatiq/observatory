@@ -22,9 +22,10 @@ See the [v1 plan] for the design.
 
 ## Running the Observatory
 
-The `observatory` command serves the Observatory over plain HTTP, on the address
-that its `-listen` flag gives, which is `:8080` unless you give another. Put a
-proxy or load balancer that terminates TLS in front of it, so that browsers and
+The `observatory` command serves the Observatory over plain HTTP, on the port
+that the `HTTP_LISTEN_PORT` environment variable gives, which is 8080 unless you
+give another. [ENVIRONMENT.md] describes its environment variables. Put a proxy
+or load balancer that terminates TLS in front of it, so that browsers and
 engines reach it over HTTPS.
 
 - A browser opens the Observatory at its root address, `/`.
@@ -37,4 +38,5 @@ that can reach it.
 <!-- references -->
 
 [dogma]: https://github.com/dogmatiq/dogma
+[environment.md]: ENVIRONMENT.md
 [v1 plan]: docs/.plans/2026-11-14-observatory-v1.md

@@ -7,8 +7,13 @@ JS_SOURCE_FILES += $(shell PATH="$(PATH)" git-find web)
 # tests. The makefiles read this before the rules below are defined.
 GO_EMBEDDED_FILES += internal/page/dist/index.html
 
+# ENVIRONMENT.md describes the environment variables of the observatory command,
+# which is the one that a release runs.
+GO_FERRITE_BINARY = observatory
+
 -include .makefiles/Makefile
 -include .makefiles/pkg/go/v1/Makefile
+-include .makefiles/pkg/go/v1/with-ferrite.mk
 -include .makefiles/pkg/js/v1/Makefile
 -include .makefiles/pkg/js/v1/with-pnpm.mk
 -include .makefiles/pkg/js/v1/with-tsc.mk
