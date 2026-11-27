@@ -773,7 +773,7 @@ looking at, not for finding one's way, but everything in it is real.
   dignified and curious, with a sense that the survey is kept for the good
   of all, but not archaic or theatrical, as "No. 3, accounts, at the
   production site. The busiest in the known sky, upwards of 4,400 a minute.
-  Of real consequence: about a quarter of all the sky's messages." A site is
+  Of no small significance: about a quarter of the sky's activity." A site is
   named as "the production site", as elsewhere on the page. A figure is
   rounded as an observer would write it down, in one of several
   ways that say which way it was rounded, such as "some 90 a minute",
@@ -837,9 +837,11 @@ looking at, not for finding one's way, but everything in it is real.
   observation", and one whose signal returned and went again is "a curious
   thing indeed, which bears further examination". An application with
   failing messages is "of passing interest", because failing messages are
-  data, not a judgement. A busy application's share of all the sky's
-  messages is "of no small significance" from a fifth, and "not, by any
-  measure, insignificant" from a third.
+  data, not a judgement. A busy handler's share of all the messages handled
+  in the sky is "of no small significance" from a fifth, and "not, by any
+  measure, insignificant" from a third, of "the sky's activity", "all the
+  activity in the known sky" or "all that stirs in the known sky", never "the
+  sky's messages", which makes no sense of a sky.
 
   _Why: a remark rests on a figure, so phrases that claim what no figure
   shows are not used, such as "of indeterminate origin", "otherwise

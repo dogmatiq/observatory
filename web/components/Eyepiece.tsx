@@ -878,7 +878,8 @@ export function describe(o: Observation, total: number): Part[] {
 					: rank
 						? `The ${rank} busiest, ${roughly(o.perMinute, o.id)}.`
 						: `${capitalize(roughly(o.perMinute, o.id))}.`;
-			const part = total > 0 ? consequence(o.perMinute / total) : undefined;
+			const part =
+				total > 0 ? consequence(o.perMinute / total, o.id) : undefined;
 			return part
 				? [...handlerOf(o), `. ${busy} ${part}.`]
 				: [...handlerOf(o), `. ${busy}`];
@@ -1059,17 +1060,26 @@ function again(recurred: boolean): string {
 }
 
 /**
- * consequence returns what an annotation says of the share of all the sky's messages
- * that one application handles, in words that grow stronger with the share,
- * or nothing for a share too small to remark on.
+ * consequence returns what an annotation says of the share of all the messages
+ * handled in the sky that one handler handles, in words that grow stronger
+ * with the share, or nothing for a share too small to remark on. Which of the
+ * ways of naming the sky's activity comes from `seed`, so it is the same each
+ * time.
  */
-function consequence(share: number): string | undefined {
+function consequence(share: number, seed: string): string | undefined {
 	const part = portion(share);
-	return part === undefined
-		? undefined
-		: share >= 1 / 3
-			? `Not, by any measure, insignificant: ${part} of the sky's messages`
-			: `Of no small significance: ${part} of the sky's messages`;
+	if (part === undefined) {
+		return undefined;
+	}
+	const ways = [
+		"of the sky's activity",
+		"of all the activity in the known sky",
+		"of all that stirs in the known sky",
+	];
+	const of = ways[Math.floor(hash(seed, "activity") * ways.length)] ?? ways[0];
+	return share >= 1 / 3
+		? `Not, by any measure, insignificant: ${part} ${of}`
+		: `Of no small significance: ${part} ${of}`;
 }
 /** totalOf returns how many messages a minute all of the handlers handle. */
 export function totalOf(sites: SkySite[]): number {
