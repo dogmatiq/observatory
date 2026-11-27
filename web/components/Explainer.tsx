@@ -208,13 +208,6 @@ export interface Note {
 	 * area under the chart's line, near its right end, and never on the line.
 	 */
 	into?: "chart";
-
-	/**
-	 * What the explainer of the same kind of card on the cluster view says here,
-	 * for a card of another view, which a reviewer compares it with. It is shown
-	 * under the annotation's words, in plain type.
-	 */
-	compare?: string;
 }
 
 /**
@@ -251,9 +244,6 @@ export type Paragraph =
 	| {
 			text: string;
 			when?: Shown;
-
-			/** What the cluster view's explainer says in its place, for review. */
-			compare?: string;
 	  }
 	| {
 			when?: Shown;
@@ -901,12 +891,7 @@ export function Explainer({
 							shown[i] === false ? null : typeof paragraph === "string" ? (
 								<p key={paragraph}>{paragraph}</p>
 							) : !("key" in paragraph) ? (
-								<p key={paragraph.text}>
-									{paragraph.text}
-									{paragraph.compare && (
-										<Comparison words={paragraph.compare} />
-									)}
-								</p>
+								<p key={paragraph.text}>{paragraph.text}</p>
 							) : (
 								<p
 									key={paragraph.key}
@@ -930,19 +915,6 @@ export function Explainer({
 			</div>
 		</div>,
 		document.body,
-	);
-}
-
-/**
- * Comparison is what the cluster view's explainer says in the place of an
- * annotation or a paragraph, in plain type under it, so that a reviewer can
- * compare the two. It is only for review.
- */
-function Comparison({ words }: { words: string }) {
-	return (
-		<span className="mt-1 block font-sans text-[11px] leading-[14px] tracking-normal text-faint">
-			Cluster view: {words}
-		</span>
 	);
 }
 
@@ -1328,7 +1300,6 @@ function Legend({
 						<Badge n={n} active={active === i} />
 						<span className="pt-px">
 							<Highlighted on={active === i}>{d.note.text}</Highlighted>
-							{d.note.compare && <Comparison words={d.note.compare} />}
 						</span>
 					</button>
 				</li>
@@ -1648,7 +1619,6 @@ function Arrows({
 					onPointerLeave={() => onActive(undefined)}
 				>
 					<Highlighted on={active === i}>{note.text}</Highlighted>
-					{note.compare && <Comparison words={note.compare} />}
 				</span>
 			))}
 		</>
@@ -1657,25 +1627,24 @@ function Arrows({
 
 /**
  * Explained is a card with the "?" that opens its explainer. The card is
- * `children`, which fills its place, or, without it, the explainer's own copy of
- * the card, at its width, as the review page shows it.
+ * `children`, which fills its place.
  */
 export function Explained({
 	spec,
 	children,
 }: {
 	spec: ExplainerSpec;
-	children?: ReactNode;
+	children: ReactNode;
 }) {
 	const [open, setOpen] = useState<{ from: DOMRect; moon: boolean }>();
 	return (
 		<>
 			<Explainable
 				label={spec.label}
-				className={children === undefined ? undefined : "grid min-w-0"}
+				className="grid min-w-0"
 				onExplain={(from, moon) => setOpen({ from, moon })}
 			>
-				{children ?? <div style={{ width: spec.width }}>{spec.card}</div>}
+				{children}
 			</Explainable>
 			{open && (
 				<Explainer

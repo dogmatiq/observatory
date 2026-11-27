@@ -86,46 +86,6 @@ export type Which =
 	| "queuesDeadlines"
 	| `queuesRate ${Counted}`;
 
-export const whiches: Which[] = [
-	"events",
-	"queues",
-	"cluster",
-	"handler",
-	"process",
-	"integration",
-	"projection",
-	"compact",
-];
-
-/**
- * The same cards with parts that their engines don't have, whose explainers
- * leave out what the cards leave out.
- */
-export const variants: Which[] = [
-	"eventsOneStream",
-	"eventsNoRate",
-	"clusterNoWorkloads",
-	"aggregateOneStream",
-	"aggregateNoBindings",
-	"processNoDeadlines",
-	"processOneQueue",
-	"processNoBindings",
-	"integrationNoEvents",
-	"integrationNoNodes",
-	"projectionNoNodes",
-	"compactNoRate",
-	"compactNoMessages",
-	"queuesOneQueue",
-	"queuesNoRate",
-	"queuesRemoved",
-	"queuesCommands",
-	"queuesDeadlines",
-	"queuesRate handled",
-	"queuesRate removed",
-	"queuesRate commands handled",
-	"queuesRate deadlines handled",
-];
-
 /**
  * cardExplainers returns the explainer of each card of the cluster view and of a
  * compact digest, by which card it is, for the given application at its site,
@@ -1451,7 +1411,7 @@ export function clusterExplainerOf(data: NonNullable<Tiles["cluster"]>): Which {
  * handlerExplainerOf returns which explainer a handler's digest has, for its
  * kind and for what its engine reports of it.
  */
-export function handlerExplainerOf(handler: HandlerData): Which {
+function handlerExplainerOf(handler: HandlerData): Which {
 	const { summary } = handler;
 	switch (handler.kind) {
 		case "aggregate":
@@ -1485,7 +1445,7 @@ export function handlerExplainerOf(handler: HandlerData): Which {
  * compactExplainerOf returns which explainer a compact digest has: the card of
  * an engine that doesn't report a figure leaves it out.
  */
-export function compactExplainerOf(app: SiteApplication): Which {
+function compactExplainerOf(app: SiteApplication): Which {
 	if (app.events === undefined) {
 		return "compactNoRate";
 	}

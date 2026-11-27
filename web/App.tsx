@@ -4,16 +4,8 @@ import { ClustersPage } from "./components/ClustersPage.tsx";
 import { LinksPage } from "./components/LinksPage.tsx";
 import { Message } from "./components/Message.tsx";
 import { Page } from "./components/Page.tsx";
-import { ReviewPage } from "./components/ReviewPage.tsx";
 import { SitePage } from "./components/SitePage.tsx";
 import { Survey } from "./components/Survey.tsx";
-import {
-	application,
-	clusterId as fixtureClusterId,
-	site as fixtureSite,
-	software as fixtureSoftware,
-	overview,
-} from "./fixtures/overview.ts";
 import {
 	fetchClusters,
 	fetchClustersOf,
@@ -81,22 +73,6 @@ export function App({ path = window.location.pathname }: { path?: string }) {
 
 		case "moved":
 			return <Moved to={route.to} />;
-
-		case "fixture":
-			// What the prototype's overview showed. It is static, and it is how the
-			// cluster view is compared with the prototype.
-			return (
-				<ClusterPage
-					application={application}
-					site={fixtureSite}
-					software={fixtureSoftware}
-					runner={{ kind: "cluster", id: fixtureClusterId }}
-					data={overview}
-				/>
-			);
-
-		case "review":
-			return <ReviewPage />;
 
 		case "survey":
 			return <SurveyOfTheSky />;

@@ -582,8 +582,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   last total is closer to the truth than leaving the node out._
 
 - The page relies only on what the spec promises. When a design needs a
-  promise that the spec doesn't make, the spec is amended, or the design is
-  shown on `/review` only until it is.
+  promise that the spec doesn't make, the spec is amended before the design is
+  built.
 
 ## Look
 

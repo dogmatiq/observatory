@@ -61,33 +61,33 @@ function connect(source = FakeEventSource.live[0]) {
 	});
 }
 
-test("the review page is at /-/review", () => {
-	render(<App path="/-/review" />);
+/** Renders the page of a cluster, and gives it the fixture through its stream. */
+async function clusterPage() {
+	serve(() => new Response("{}"));
+	render(<App path="/-/cluster/abc" />);
+	await waitFor(() => expect(FakeEventSource.live).toHaveLength(1));
+	connect();
+	await screen.findByRole("region", { name: "Totals" });
+}
 
-	expect(
-		screen.getByRole("button", { name: "Replay animations" }),
-	).toBeDefined();
-});
-
-test("the fixture is the prototype's overview, with the Observatory's name as the page's heading", () => {
-	render(<App path="/-/fixture" />);
+test("a cluster's page has the Observatory's name as the page's heading, and its tiles and cards", async () => {
+	await clusterPage();
 
 	expect(
 		screen.getByRole("heading", { name: "Dogma Observatory", level: 1 }),
 	).toBeDefined();
-	expect(screen.getByRole("region", { name: "Totals" })).toBeDefined();
 	expect(screen.getAllByRole("article")).toHaveLength(7);
 });
 
-test("the page has a banner and a main region", () => {
-	render(<App path="/-/fixture" />);
+test("the page has a banner and a main region", async () => {
+	await clusterPage();
 
 	expect(screen.getByRole("banner")).toBeDefined();
 	expect(screen.getByRole("main")).toBeDefined();
 });
 
-test("the brand links to the first page", () => {
-	render(<App path="/-/fixture" />);
+test("the brand links to the first page", async () => {
+	await clusterPage();
 
 	expect(
 		screen
@@ -96,16 +96,16 @@ test("the brand links to the first page", () => {
 	).toBe("/");
 });
 
-test("the title bar says which application the page is about, by its name and not its key", () => {
-	render(<App path="/-/fixture" />);
+test("the title bar says which application the page is about, by its name and not its key", async () => {
+	await clusterPage();
 
 	const bar = screen.getByRole("banner");
 	expect(within(bar).getByText("statements")).toBeDefined();
 	expect(bar.textContent).not.toContain("d0137119");
 });
 
-test("the title bar's color mode control changes the page's colors", () => {
-	render(<App path="/-/fixture" />);
+test("the title bar's color mode control changes the page's colors", async () => {
+	await clusterPage();
 
 	fireEvent.click(
 		screen.getByRole("button", { name: "Color mode: automatic" }),

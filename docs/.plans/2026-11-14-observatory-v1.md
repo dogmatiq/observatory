@@ -911,9 +911,16 @@ needs:
 - [x] **dogmatiq/protobuf 0.13.0** (26b4cc4): read metrics as typed samples with typed subjects, add up a handler's counts across
   its message types, follow the renamed and removed queue metrics, and read message types and routes by ID in
   `configpb`. The demo sends the new protocol. Reading the spec is full scrutiny.
-- [ ] **No made-up data or temporary pages**: remove the temporary sky page, the prototype comparison page, the review
+- [x] **No made-up data or temporary pages**: remove the temporary sky page, the prototype comparison page, the review
   page and the fixtures that only they use. How a design was reviewed stays in `docs/reviewing.md`, with where the review
   page's code can be found in the history, so that a review can be run again.
+  Done: the review page, the prototype comparison page at `/-/fixture`, the temporary sky page, the sky fixture, the
+  dev server's plugin that kept the review's decisions, and the explainers' review-only comparisons are gone. The
+  explainers keep their example cards, which use the overview fixture: an explainer shows what a card means, with
+  example numbers, and never as the cluster's own. `docs/reviewing.md` says how to bring the review page back.
+- [ ] **A command that runs the Observatory**: the repository has only `cmd/demo`, which serves the API with a
+  simulated cluster for development, and nothing serves the built page. The release needs a command that serves the
+  API, the tunnel and the page, built into it, with no simulated cluster.
 - [ ] **Polling**: a page's live figures and the list of clusters each come from one stream per page. A lookup that
   decides which page an address shows is asked once, and again only when the answer is "not known", every 5 seconds,
   or when the page's stream ends. A failed request is tried again after a second, never overlapping. Data only goes
@@ -958,7 +965,7 @@ needs:
   dogmatiq/dogma#233, accepted for Dogma 1.0.0, which makes every identity name start with a letter or a digit, so
   that no name can be `-`.
   Done: `web/lib/route.ts` has the addresses, and `/-/fixture`, `/-/terms`, `/-/review` and `/-/vitals` are the
-  pages for development. The API is `GET /-/api/clusters`, which with the query parameters `site` and `application`
+  pages for development (all removed by 28 Nov, for the first release). The API is `GET /-/api/clusters`, which with the query parameters `site` and `application`
   gives the clusters of one installation, and `GET /-/api/installations`, which the keys or the names of a site and an
   application filter, with the nil UUID as the key of no site; a name's page asks for both kinds of name and tells them
   apart. The demo serves its tunnel at `/-/tunnel`. The page's files are under `/-/`, and the dev server serves the

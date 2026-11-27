@@ -17,8 +17,6 @@ export type Route =
 			applicationName: string;
 	  }
 	| { page: "moved"; to: string }
-	| { page: "fixture" }
-	| { page: "review" }
 	| { page: "survey" }
 	| { page: "not-found" };
 
@@ -49,10 +47,6 @@ export const noSite = "00000000-0000-0000-0000-000000000000";
  * - `/clusters/{id}`, where the page of a cluster used to be, which has moved to
  *   `/-/cluster/{id}`. It is only for an ID that is a UUID, because the address
  *   of a site named "clusters" has the same form;
- * - `/-/fixture`, the cluster view with the numbers that the prototype's
- *   overview showed, which a person compares with the prototype;
- * - `/-/review`, the tiles that are under review, each whole and then part by
- *   part, in every state, which a person looks at when reviewing them.
  */
 export function routeOf(path: string): Route {
 	let parts: string[];
@@ -142,14 +136,6 @@ function ownRouteOf(parts: string[]): Route {
 function pageRouteOf(name: string | undefined): Route {
 	if (name === "survey") {
 		return { page: "survey" };
-	}
-
-	if (name === "fixture") {
-		return { page: "fixture" };
-	}
-
-	if (name === "review") {
-		return { page: "review" };
 	}
 
 	return { page: "not-found" };

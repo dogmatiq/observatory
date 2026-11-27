@@ -1,9 +1,34 @@
 # Reviewing a design
 
 This document holds the rules for reviewing the design of the Observatory's
-pages with its owner, on the review page, `/-/review`. The page is a tool for
-that review, and isn't part of the product. A skill for running such a review is
-to be written from these rules.
+pages with its owner, on a review page. The page is a tool for that review, and
+isn't part of the product. A skill for running such a review is to be written
+from these rules.
+
+## Bringing the review page back
+
+The review page was taken out before the first release, so that the Observatory
+ships only pages that show real data. Its last version is in commit `d8fba96`.
+To run a review again, restore these from that commit and adapt them to the
+pages as they are now:
+
+- `web/components/ReviewPage.tsx`, the page, and `ReviewPage.test.tsx`;
+- `web/components/review.tsx`, its parts, such as the IDs, the decided and
+  under-review marks, the Accept and Undo buttons and the collapsing, and
+  `review.test.tsx`;
+- the `review` route in `web/lib/route.ts`, at `/-/review`, and its case in
+  `web/App.tsx`;
+- the `reviewDecisions` plugin in `vite.config.ts`, which keeps the decisions
+  made on the page in `artifacts/review/decisions.json` for the agent that the
+  review is with to read;
+- the `compare` field of an explainer's notes and paragraphs, and the
+  `Comparison` that shows it, in `web/components/Explainer.tsx`, which put the
+  cluster view's words under another view's for the reviewer to compare.
+
+The page draws the real components with made-up data, such as the fixtures in
+`web/fixtures`, so that every state can be shown.
+
+## Rules
 
 Every part that is being worked on is shown on the review page, in every state
 that it can be in, because a demo reaches the unusual states only by chance.
