@@ -2,7 +2,7 @@ import type { HandlerKind } from "../model.ts";
 import { names } from "./site.ts";
 
 /**
- * What the universe view shows, down to each handler, for designing it: an
+ * What the survey shows, down to each handler, for designing it: an
  * installation of production and staging, and installations of any size, from
  * one application to the largest that the Observatory is designed for. It is
  * not live data. The numbers and the routes are made up, and are the same each

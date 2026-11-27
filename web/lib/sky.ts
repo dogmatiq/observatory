@@ -2,8 +2,8 @@ import type { SkySite } from "../fixtures/sky.ts";
 import type { HandlerKind } from "../model.ts";
 
 /**
- * SkyStar is one handler, as the universe view's skies draw it: what it is,
- * where it belongs, and how busy and how well it is. A sky decides where to
+ * SkyStar is one handler, as the survey's sky draws it: what it is,
+ * where it belongs, and how busy and how well it is. The sky decides where to
  * put it.
  */
 export interface SkyStar {
@@ -158,59 +158,4 @@ export function fitView(points: { x: number; y: number }[]): Box {
 	const w = Math.max(maxX - minX + 60, 120);
 	const h = Math.max(maxY - minY + 60, 80);
 	return { x: (minX + maxX) / 2 - w / 2, y: (minY + maxY) / 2 - h / 2, w, h };
-}
-
-/**
- * Notable is an application that the survey notes: one with no signal, one
- * with failing messages, or one of the busiest.
- */
-export interface Notable {
-	/** Its number in the catalogue, from 1. */
-	number: number;
-	why: "silent" | "failing" | "busiest";
-	app: string;
-	site: string | undefined;
-
-	/** The IDs of its handlers' stars. */
-	stars: string[];
-	failing: number;
-	perMinute: number;
-}
-
-/**
- * notableOf returns the applications that the survey notes, in the order of its
- * catalogue: each with no signal, then each with failing messages, then the
- * busiest, up to `most` in all.
- */
-export function notableOf(sites: SkySite[], most: number): Notable[] {
-	const apps = sites.flatMap((site) =>
-		site.applications.map((app) => ({
-			app: app.name,
-			site: site.site?.name,
-			stars: app.handlers.map((h) => `${keyOf(site)}/${app.key}/${h.name}`),
-			silent: app.nodes === 0,
-			failing: app.handlers.reduce((n, h) => n + h.failing, 0),
-			perMinute: app.handlers.reduce((n, h) => n + h.perMinute, 0),
-		})),
-	);
-	const silent = apps.filter((a) => a.silent);
-	const failing = apps.filter((a) => !a.silent && a.failing > 0);
-	const busiest = apps
-		.filter((a) => !a.silent && a.failing === 0)
-		.sort((a, b) => b.perMinute - a.perMinute);
-	return [
-		...silent.map((a) => ({ ...a, why: "silent" as const })),
-		...failing.map((a) => ({ ...a, why: "failing" as const })),
-		...busiest.map((a) => ({ ...a, why: "busiest" as const })),
-	]
-		.slice(0, most)
-		.map((a, i) => ({
-			number: i + 1,
-			why: a.why,
-			app: a.app,
-			site: a.site,
-			stars: a.stars,
-			failing: a.failing,
-			perMinute: a.perMinute,
-		}));
 }

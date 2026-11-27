@@ -57,7 +57,8 @@ The page uses these words with these meanings, and no other word for them.
 
 - **Annotation**: hand-lettered words, with a hand-drawn arrow, that point at one
   part of a figure or a card and say what that part is, such as the labels of the
-  worked example of a number set apart.
+  worked example of a number set apart, or at a star of the survey and say what
+  is observed of it.
 
 - **Flag**: an icon beside a card's label that is shown only while something is
   true of what the card is about, such as the flag of a handler that asks the
@@ -67,6 +68,19 @@ The page uses these words with these meanings, and no other word for them.
 - **Metric**: a measurement that a node reports, such as the events it records
   per minute. A section's numbers, bars and charts are made from metrics. A
   node reports metrics; a section shows them.
+
+- **Survey**: the home page, "A Survey of the Known Universe": the view
+  through the Observatory's telescope of a sky with a star for every handler,
+  with annotations in its margins.
+
+- **Observation**: something that the survey notes about any part of what the
+  Observatory sees, such as a site, an application, a node or a handler. A
+  disturbance is one kind of observation; a handler with failing messages, or
+  one of the busiest handlers, is another.
+
+- **Disturbance**: on the survey, an observation of an application, or a
+  whole site, with no signal, which the survey numbers and follows for as
+  long as it lasts, as "Disturbance No. 4".
 
 - **Particulars**: the line under a tile's headline, which gives the headline's
   unit and the figures that go with it, such as "cluster nodes, 5 workloads".
@@ -742,23 +756,135 @@ looking at, not for finding one's way, but everything in it is real.
   _Why: a plate in colors of its own, a navy ground and cream words, read as
   a different product._
 
-- Its notes are scribbled in the margins on either side of the eyepiece, as
+- Its annotations are scribbled in the margins on either side of the eyepiece, as
   an explainer's annotations are, in the same hand, size, tilt and ink, with
   a hand-drawn arrow to what each is about. An arrow's ink turns light where
-  it crosses into the eyepiece. A note about something wrong comes with a
+  it crosses into the eyepiece. An annotation about something wrong comes with a
   loose pencil circle around it in the sky. The page has no key.
 
   _Why: words in the hand font set straight, in lists, looked like a
-  costume, not like notes._
+  costume, not like annotations._
 
-- Its words are a record kept on behalf of whoever reads it, never in the
-  first person, as "No. 1, approvals, at staging. No signal received." A
-  figure is rounded as an observer would write it down, in one of several
+- Only the hand-lettered annotations speak as the astronomer, and only they may
+  break the rules for words. Everything in the ordinary type keeps to them.
+
+- The annotations are a record kept on behalf of a civilization, never as one
+  person, in a restrained Victorian scientific register: earnest,
+  dignified and curious, with a sense that the survey is kept for the good
+  of all, but not archaic or theatrical, as "No. 3, accounts, at the
+  production site. The busiest in the known sky, upwards of 4,400 a minute.
+  Of real consequence: about a quarter of all the sky's messages." A site is
+  named as "the production site", as elsewhere on the page. A figure is
+  rounded as an observer would write it down, in one of several
   ways that say which way it was rounded, such as "some 90 a minute",
-  "nearly 3,200 a minute" or "upwards of 3,100 a minute".
+  "nearly 3,200 a minute" or "upwards of 3,100 a minute". A remark, such as
+  "deserving of closer attention" or "of real consequence", rests on a
+  figure that the page has, such as no signal, or the share of all the
+  messages that one application handles. An annotation never says what anyone
+  knows, thinks or means to do.
 
-- The telescope rests on the whole sky, and turns, slowly, to where the most
-  is wrong, and back again.
+  _Why: "the cause is not yet known" sounds right, but it says something
+  about the reader's mind that the page can't know._
+
+- Each disturbance keeps its number, in Roman numerals, for as long as it
+  lasts, however it grows, and a number is never given to another. The
+  disturbances at a site become one disturbance of the whole site once at
+  least half of its applications, and at least two, have no signal, and it
+  takes the lowest of their numbers. It stays a disturbance of the whole site
+  while at least two of them have no signal; when only one is left, it
+  becomes that application's disturbance again, with the same number. Once
+  the signal
+  returns, the disturbance is still annotated, as "The signal has returned.",
+  for a few minutes, and if the signal goes again in that time it is the
+  same disturbance.
+
+  _Why: the survey is for looking around, not the primary monitoring, so
+  staying the same matters more than following every change._
+
+- In an annotation, the names of applications and sites are links to their
+  views. A link is marked only by its ink, a shade stronger than the words
+  around it, with no underline and no highlighter. It falls short of WCAG AA
+  contrast between a link and its words, which is accepted on this page.
+  While it is pointed at or has the keyboard's focus, its strokes thicken a
+  little, as if written with more pressure, which moves none of the words. A
+  long name, such as one with underscores, breaks after its underscores and
+  hyphens.
+
+  _Why: the survey is somewhat frivolous, and the annotations should still
+  look written by hand. A highlighter, and an underline on every name and
+  figure, were too much; and growing the link meant giving it a box of its
+  own, which a long name couldn't wrap inside._
+
+- The annotation about a star that is pointed at has no links, because it is
+  gone once the pointer leaves the star. Clicking the star goes to the view
+  of its application at its site instead.
+
+- The annotations understate, by meiosis and litotes, as an earnest observer
+  would, and use "a matter" sparingly. A disturbance's remark grows stronger
+  with the share of the applications at its site that have no signal, but
+  even the gravest is only "of some consequence". Each strength has a few
+  ways of putting it, and a disturbance always gets the same one:
+  - under a quarter: "a modest perturbation", "a curious irregularity", "a
+    departure from the expected order";
+  - a quarter or more: "a departure of some concern", "not readily
+    dismissed", "a marked deviation from the norm";
+  - half or more: "a disturbance of some magnitude", "an appreciable degree
+    of instability", "a development of considerable import";
+  - all of them: "a matter of some consequence", "a detail not altogether
+    insignificant", "of no small significance".
+
+  A disturbance whose signal has returned is "a most gratifying
+  observation", and one whose signal returned and went again is "a curious
+  thing indeed, which bears further examination". An application with
+  failing messages is "of passing interest", because failing messages are
+  data, not a judgement. A busy application's share of all the sky's
+  messages is "of no small significance" from a fifth, and "not, by any
+  measure, insignificant" from a third.
+
+  _Why: a remark rests on a figure, so phrases that claim what no figure
+  shows are not used, such as "of indeterminate origin", "otherwise
+  inexplicable", "of profound implication" or "a slight but persistent
+  discrepancy", and nor are those that speak as "we" in an annotation._
+
+- The annotations never speak as one person or as "we", so "by my reckoning" and
+  "in our small way" are not used. No annotation says anything about what is or
+  isn't known, such as "there is much yet to learn".
+
+- Under the eyepiece is something that an astronomer said or wrote, picked
+  at random for each visit, in the ordinary type, with who said it and a
+  link to the work where it can be read. Each quote is checked word for word
+  against the page that it links to. One in another language shows only its
+  published translation, with its translator, unlike the moon's quotes,
+  which show the original too. The
+  page has no line of counts and no epigraph.
+
+  _Why: the counts read as a log, and the epigraph as a preface; real words
+  from astronomers suit the page better than lines written for it._
+
+- Besides the disturbances, the annotations are about observations of single
+  handlers:
+  the busiest, and those with failing messages, each with its arrow ending at
+  the handler's star. At most three of them are annotated at a time, and none
+  when the page opens. Each is annotated for a while, then fades, and another
+  that is in view fades in to take its place: one on the side of the
+  eyepiece with fewer annotations, of an application that no annotation shown is about,
+  and annotated longest ago, so that the annotations spread across both margins and
+  the sky. Only the five busiest handlers are ranked, as "the second
+  busiest"; the rest are annotated by their rate alone. Only one annotation comes or goes at
+  a time, each fading over a few seconds, with a pause after one has gone
+  before the next comes. A new annotation takes a gap in the margin and never
+  moves an older one. A disturbance's annotation is shown for as long as it is in
+  view.
+
+  _Why: an annotation about a whole application had nowhere to point but one of its
+  stars, which has an annotation of its own._
+
+- While there is a disturbance, the telescope is fitted to all of the
+  disturbances and stays there. Otherwise, it wanders the sky slowly, without
+  stopping.
+
+  _Why: turning back and forth between the whole sky and what was wrong was
+  annoying._
 
 - Faint stars behind the sky stand for nothing, so they are smaller and
   dimmer than any handler's star.

@@ -414,13 +414,6 @@
 	}
 }
 
-/* A part of the universe view that appears fades in. */
-@keyframes sky-in {
-	from {
-		opacity: 0;
-	}
-}
-
 @keyframes twinkle {
 	0%,
 	100% {

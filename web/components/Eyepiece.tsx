@@ -1,5 +1,6 @@
-import { useMemo, useRef } from "react";
+import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
 import type { SkySite } from "../fixtures/sky.ts";
+import { applicationAtSitePath, sitePath } from "../lib/route.ts";
 import {
 	approach,
 	type Box,
@@ -7,25 +8,15 @@ import {
 	galaxies,
 	hash,
 	keyOf,
-	type Notable,
 	type SkyStar,
 	starsOf,
 } from "../lib/sky.ts";
+import type { Observation } from "../lib/survey.ts";
 import { type Painter, SkyCanvas } from "./SkyCanvas.tsx";
 
 /**
- * Turn is where the telescope has turned: to the whole sky, to where the most
- * is wrong, with the objects of the catalogue that are there, or to one of the
- * busiest objects of the catalogue.
- */
-export type Turn =
-	| { to: "sky" }
-	| { to: "trouble"; objects: Notable[] }
-	| { to: "object"; object: Notable };
-
-/**
  * Eyepiece is the view through the Observatory's telescope: a round eyepiece
- * with a hand-drawn sky inside, in graphite on black, and notes about it
+ * with a hand-drawn sky inside, in graphite on black, and annotations about it
  * scribbled in the margins on either side, as the explainers' annotations are.
  *
  * Each site is a nebula, a soft cloud of fine grains around its applications,
@@ -35,27 +26,34 @@ export type Turn =
  * a handler with failing messages, and red for an application with no signal.
  * Fainter stars behind them are only the sky.
  *
- * Each object of the survey's catalogue that is in view has a note in the
- * margin, with a hand-drawn arrow to it, and each that is wrong is circled. The
- * telescope rests on the whole sky, and then turns, slowly, to where the most
- * is wrong, as [troubleOf] finds it, and back again. While nothing is wrong, it
- * turns to each of the busiest objects in turn instead. `onTurn` is called each
- * time it turns. Pointing at a star, or tapping it, circles the star and writes
- * a note of what it is, and the other notes fade back.
+ * Each observation of the survey that is in view has an annotation in the margin, with a
+ * hand-drawn arrow to it, and each disturbance is circled. An annotation's names of
+ * applications and sites are links to their views. While there is a
+ * disturbance, the telescope is trained on it, fitted to all of the
+ * disturbances at once. Otherwise, it wanders the sky, slowly and without
+ * stopping, a little closer in than the whole of it. Pointing at a star, or
+ * tapping it, circles the star and writes an annotation of what it is, and the other
+ * annotations fade back.
  *
- * Where there is no room for the margins, the objects are numbered in the sky
- * instead, for a list of them beside it.
+ * Where there is no room for the margins, the disturbances are numbered in the
+ * sky instead, for a list of the observations beside it.
  *
- * For a viewer who asks for less motion, the telescope rests on the whole sky.
+ * For a viewer who asks for less motion, the telescope doesn't wander, and
+ * rests on the whole sky.
  */
 export function Eyepiece({
 	sites,
-	catalogue,
-	onTurn,
+	observations,
+	corner,
 }: {
 	sites: SkySite[];
-	catalogue: Notable[];
-	onTurn?: (turn: Turn) => void;
+	observations: Observation[];
+
+	/**
+	 * What is tucked into the bottom-right corner, beside the eyepiece, while
+	 * there is room for the margins. The annotations on the right are kept above it.
+	 */
+	corner?: ReactNode;
 }) {
 	const stars = useMemo(() => starsOf(sites), [sites]);
 	const places = useMemo(() => galaxies(sites), [sites]);
@@ -66,65 +64,39 @@ export function Eyepiece({
 		[stars, places],
 	);
 	const backdrop = useMemo(() => backdropOf(whole), [whole]);
-	const trouble = useMemo(() => troubleOf(stars, places), [stars, places]);
-	const troubled = useMemo(
-		() =>
-			trouble
-				? catalogue.filter(
-						(o) =>
-							o.why !== "busiest" &&
-							o.stars.some((id) => inside(places.get(id), trouble)),
-					)
-				: [],
-		[catalogue, places, trouble],
-	);
-	const busiest = useMemo(
-		() => catalogue.filter((o) => o.why === "busiest"),
-		[catalogue],
-	);
+	const total = useMemo(() => totalOf(sites), [sites]);
+	const disturbed = useMemo(() => {
+		const ids = observations.flatMap((e) =>
+			e.kind === "disturbance" && !e.over ? e.stars : [],
+		);
+		return ids.length === 0
+			? undefined
+			: fitView(ids.map((id) => places.get(id) ?? { x: 0, y: 0 }));
+	}, [observations, places]);
 
 	const view = useRef<Box | undefined>(undefined);
 	const born = useRef(new Map<string, number>());
 	const last = useRef(0);
 	const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
-	const turned = useRef<string | undefined>(undefined);
 	const sides = useRef(new Map<string, Side>());
 	const shown = useRef(new Map<string, number>());
-	const turn = useRef(onTurn);
-	turn.current = onTurn;
+	const elements = useRef(new Map<string, HTMLElement>());
+	const rota = useRef(new Map<string, { from: number; until: number }>());
+	const nextAt = useRef(firstAnnotation);
+	const goneAt = useRef(Number.NEGATIVE_INFINITY);
+	const tops = useRef(new Map<string, number>());
+	const lastNoted = useRef(new Map<string, number>());
+	const [noting, setNoting] = useState<string[]>([]);
+	const cornerEl = useRef<HTMLDivElement>(null);
+	const pointedRef = useRef<string | undefined>(undefined);
+	const [pointedId, setPointedId] = useState<string | undefined>(undefined);
 
 	const paint: Painter = (g, t, { width, height }, still) => {
 		const dt = Math.min(100, t - last.current);
 		last.current = t;
 		const seconds = still ? 0 : t / 1000;
 
-		// The whole sky for twenty seconds, then where the most is wrong, or one
-		// of the busiest objects, for twenty-five, and so on.
-		const round = Math.floor(seconds / 45);
-		const away = !still && seconds % 45 >= 20;
-		const object =
-			away && !trouble && busiest.length > 0
-				? busiest[round % busiest.length]
-				: undefined;
-		const now: Turn =
-			away && trouble
-				? { to: "trouble", objects: troubled }
-				: object
-					? { to: "object", object }
-					: { to: "sky" };
-		const target =
-			now.to === "trouble" && trouble
-				? trouble
-				: object
-					? fitView(object.stars.map((id) => places.get(id) ?? { x: 0, y: 0 }))
-					: whole;
-
-		const key = now.to === "object" ? `object/${now.object.number}` : now.to;
-		if (key !== turned.current) {
-			turned.current = key;
-			turn.current?.(now);
-		}
-
+		const target = disturbed ?? (still ? whole : wander(whole, seconds));
 		const v = view.current;
 		const slow = dt / 3;
 		view.current =
@@ -139,7 +111,7 @@ export function Eyepiece({
 		const box = view.current;
 
 		// With room for the margins, the eyepiece is in the middle, with the
-		// notes on either side of it; without, it fills the canvas.
+		// annotations on either side of it; without, it fills the canvas.
 		const margins = width >= 640;
 		const r = margins
 			? Math.min(height * 0.47, width * 0.27)
@@ -226,14 +198,22 @@ export function Eyepiece({
 		g.fillRect(0, 0, width, height);
 		g.restore();
 
-		// Where each object of the catalogue is, and how far its stars reach.
-		const objects = catalogue.map((o) => {
+		// Where each observation is, and how far its stars reach. A circle around it is
+		// a little larger, so that its wobble doesn't cut through a star.
+		const objects = observations.map((o) => {
 			const ps = o.stars.map((id) => at(places.get(id) ?? { x: 0, y: 0 }));
 			const x = ps.reduce((n, p) => n + p.x, 0) / Math.max(1, ps.length);
 			const y = ps.reduce((n, p) => n + p.y, 0) / Math.max(1, ps.length);
 			const reach =
 				Math.max(8, ...ps.map((p) => Math.hypot(p.x - x, p.y - y))) + 7;
-			return { o, x, y, reach };
+
+			// An annotation's arrow points at the edge of a disturbance's circle, or at
+			// the star of the handler that any other annotation is about.
+			const tip =
+				o.kind === "disturbance"
+					? { x, y, reach: reach * 1.08 }
+					: { x, y, reach: 4 };
+			return { o, x, y, reach, tip };
 		});
 
 		// The star that is pointed at, if one is near enough.
@@ -267,10 +247,13 @@ export function Eyepiece({
 		g.arc(cx, cy, r, 0, Math.PI * 2);
 		g.clip();
 		g.strokeStyle = sky;
+		// A disturbance is circled only while its annotation is shown, or while there
+		// are no margins for annotations.
 		for (const { o, x, y, reach } of objects) {
-			if (o.why !== "busiest") {
-				g.globalAlpha = 0.7 * (pointed ? 0.4 : 1);
-				handCircle(g, x, y, reach, reach * 0.88, o.app);
+			const annotated = !margins || Math.hypot(x - cx, y - cy) < r * 0.95;
+			if (o.kind === "disturbance" && annotated) {
+				g.globalAlpha = (o.over ? 0.35 : 0.7) * (pointed ? 0.4 : 1);
+				handCircle(g, x, y, reach * 1.12, reach * 1.04, o.id);
 			}
 		}
 		if (pointed) {
@@ -285,6 +268,9 @@ export function Eyepiece({
 			g.textAlign = "center";
 			g.textBaseline = "middle";
 			for (const { o, x, y, reach } of objects) {
+				if (o.kind !== "disturbance") {
+					continue;
+				}
 				const lx = x + reach * 0.8 + 6;
 				const ly = y - reach * 0.8 - 4;
 				g.globalAlpha = 0.9;
@@ -299,38 +285,174 @@ export function Eyepiece({
 		g.restore();
 		g.globalAlpha = 1;
 
+		// The annotation about the star that is pointed at is written when another
+		// star is pointed at.
+		const id = pointed?.s.id;
+		if (id !== pointedRef.current) {
+			pointedRef.current = id;
+			setPointedId(id);
+		}
+		const cursor = pointed ? "pointer" : "";
+		if (g.canvas.style.cursor !== cursor) {
+			g.canvas.style.cursor = cursor;
+		}
+
+		// The annotations in the margins are elements over the canvas: one for each
+		// observation that is in view, and one for the star that is pointed at. The
+		// others are hidden, as all of them are without margins.
+		const room = Math.min(220, cx - rim - 48);
+		const annotations: Annotation[] = [];
+		// A disturbance's annotation is shown while it is in view. Of the other
+		// observations, the observations of single handlers, at most three are annotated
+		// at a time, and none at first: each is annotated for a while and then fades,
+		// and another that is in view takes its place.
+		const inView = (o: { x: number; y: number }) =>
+			Math.hypot(o.x - cx, o.y - cy) < r * 0.95;
+		let changed = false;
+		for (const [id, w] of rota.current) {
+			const o = objects.find((b) => b.o.id === id);
+			if (!o || t > w.until + fade) {
+				rota.current.delete(id);
+				changed = true;
+				goneAt.current = t;
+			} else if (!inView(o) && t < w.until) {
+				w.until = t;
+			}
+		}
+		// Only one annotation comes or goes at a time. A new annotation waits until no annotation
+		// is fading out, for a pause after the last one has gone, and until no
+		// annotation is due to fade out while it fades in. Each annotation's time ends at
+		// least one whole change, and another pause, after the last one's, so
+		// that they leave one by one, each replaced before the next goes.
+		const showing = [...rota.current.values()].filter((w) => t < w.until);
+		const fading = rota.current.size > showing.length;
+		if (
+			!still &&
+			showing.length < 3 &&
+			!fading &&
+			t >= nextAt.current &&
+			t >= goneAt.current + pause &&
+			showing.every((w) => w.until - t > fadeIn)
+		) {
+			// The next annotation is about a handler in view on the side of the
+			// eyepiece with fewer annotations, of an application that no annotation shown is
+			// about, and annotated longest ago, in that order of preference; and
+			// then the one earliest in the survey's order.
+			const appOf = (o: Observation) => `${o.siteKey}/${o.appKey}`;
+			const shownNow = objects.filter(
+				(b) =>
+					(b.o.kind === "disturbance" && inView(b)) ||
+					(rota.current.has(b.o.id) &&
+						t < (rota.current.get(b.o.id)?.until ?? 0)),
+			);
+			const leftCount = shownNow.filter((b) => b.tip.x < cx).length;
+			const emptier = leftCount * 2 < shownNow.length ? "left" : "right";
+			const apps = new Set(shownNow.map((b) => appOf(b.o)));
+			const waiting = objects
+				.map((b, order) => ({ b, order }))
+				.filter(
+					({ b }) =>
+						b.o.kind !== "disturbance" &&
+						inView(b) &&
+						!rota.current.has(b.o.id),
+				)
+				.sort(
+					(a, b) =>
+						Number((a.b.tip.x < cx ? "left" : "right") !== emptier) -
+							Number((b.b.tip.x < cx ? "left" : "right") !== emptier) ||
+						Number(apps.has(appOf(a.b.o))) - Number(apps.has(appOf(b.b.o))) ||
+						(lastNoted.current.get(a.b.o.id) ?? Number.NEGATIVE_INFINITY) -
+							(lastNoted.current.get(b.b.o.id) ?? Number.NEGATIVE_INFINITY) ||
+						a.order - b.order,
+				);
+			const pick = waiting[0]?.b;
+			if (pick) {
+				lastNoted.current.set(pick.o.id, t);
+				const last = Math.max(0, ...showing.map((w) => w.until));
+				changed = true;
+				rota.current.set(pick.o.id, {
+					from: t,
+					until: Math.max(
+						t + annotateFor,
+						last + fade + pause + fadeIn + pause,
+					),
+				});
+			}
+			nextAt.current = t + annotateEvery;
+		}
+		// Only the handlers being annotated have elements, so the page is told
+		// when they change.
+		if (changed) {
+			setNoting([...rota.current.keys()]);
+		}
+		if (margins) {
+			for (const { o, x, y, tip } of objects) {
+				const el = elements.current.get(o.id);
+				const shown =
+					o.kind === "disturbance"
+						? inView({ x, y })
+						: still
+							? false
+							: rota.current.has(o.id);
+				if (el && shown) {
+					annotations.push({ id: o.id, el, ...tip, tall: 0, top: 0 });
+				}
+			}
+			// A star whose handler already has an annotation gets no second one.
+			const el = elements.current.get("pointed");
+			const annotated = annotations.some((n) => n.id === pointed?.s.id);
+			if (pointed && el && pointedId === pointed.s.id && !annotated) {
+				annotations.push({
+					id: "pointed",
+					el,
+					x: pointed.x,
+					y: pointed.y,
+					reach: 9,
+					tall: 0,
+					top: 0,
+				});
+			}
+		}
+		for (const [id, el] of elements.current) {
+			if (!annotations.some((n) => n.id === id)) {
+				el.style.visibility = "hidden";
+				shown.current.delete(id);
+			}
+		}
+		// The corner is as wide as the right margin has room for, up to 18rem,
+		// and only while there are margins.
+		const c = cornerEl.current;
+		if (c) {
+			const display = margins ? "" : "none";
+			if (c.style.display !== display) {
+				c.style.display = display;
+			}
+			const w = `${Math.max(0, Math.min(288, width - (cx + rim) - 16))}px`;
+			if (c.style.width !== w) {
+				c.style.width = w;
+			}
+		}
 		if (!margins) {
 			return;
 		}
+		const cornerTall = c?.offsetHeight ?? 0;
 
-		// The notes in the margins: one for each object of the catalogue that is
-		// in view, and one for the star that is pointed at.
-		const leading = 16;
-		const room = Math.min(220, cx - rim - 48);
-		hand(15);
-		const notes: Note[] = objects
-			.filter(({ x, y }) => Math.hypot(x - cx, y - cy) < r * 0.95)
-			.map(({ o, x, y, reach }) => ({
-				id: `${o.number}`,
-				lines: wrap(g, describe(o, catalogue), room),
-				x,
-				y,
-				reach,
-			}));
-		if (pointed) {
-			notes.push({
-				id: "pointed",
-				lines: wrap(g, note(pointed.s, pointed.f), room),
-				x: pointed.x,
-				y: pointed.y,
-				reach: 9,
-			});
+		// Each annotation is as wide as the margin has room for, and its height is
+		// read once they all are.
+		for (const n of annotations) {
+			const w = `${room}px`;
+			if (n.el.style.width !== w) {
+				n.el.style.width = w;
+			}
+		}
+		for (const n of annotations) {
+			n.tall = n.el.offsetHeight;
 		}
 
-		// Each note is on the side of its object, and stays there until the
+		// Each annotation is on the side of its object, and stays there until the
 		// object is well over to the other side, so that it doesn't flip back and
 		// forth.
-		for (const n of notes) {
+		for (const n of annotations) {
 			const was = sides.current.get(n.id);
 			n.side =
 				was === "left" && n.x < cx + r * 0.15
@@ -343,70 +465,128 @@ export function Eyepiece({
 			sides.current.set(n.id, n.side);
 		}
 
-		// The notes on each side are kept apart, from the top down, and then
-		// moved up from the bottom if they run off it.
+		// A side whose annotations don't fit, such as the right with the corner in it,
+		// gives its annotations nearest the middle to the other side until they do,
+		// while the other side has room.
 		const gap = 14;
-		for (const side of ["left", "right"] as const) {
-			const column = notes
+		const space = {
+			left: height - 16,
+			right: height - 16 - (cornerTall > 0 ? cornerTall + gap : 0),
+		};
+		const used = (side: Side) =>
+			annotations
 				.filter((n) => n.side === side)
-				.sort((a, b) => a.y - b.y);
-			let bottom = 8 - gap;
+				.reduce((t, n) => t + n.tall + gap, -gap);
+		for (const [from, to] of [
+			["right", "left"],
+			["left", "right"],
+		] as const) {
+			const movable = annotations
+				.filter((n) => n.side === from)
+				.sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx));
+			for (const n of movable) {
+				if (used(from) <= space[from] || used(to) + gap + n.tall > space[to]) {
+					break;
+				}
+				n.side = to;
+				sides.current.set(n.id, to);
+			}
+		}
+
+		// The annotations on each side are placed oldest first: a disturbance's, then
+		// the handlers' in the order that they came. Each goes as near to level
+		// with what it is about as the annotations placed before it leave room for, so
+		// that a new annotation finds a gap and never pushes an older one aside. An
+		// annotation glides to its place as what it is about drifts.
+		const age = (n: Annotation) =>
+			n.id === "pointed"
+				? Number.POSITIVE_INFINITY
+				: (rota.current.get(n.id)?.from ?? Number.NEGATIVE_INFINITY);
+		for (const side of ["left", "right"] as const) {
+			const floor =
+				height -
+				8 -
+				(side === "right" && cornerTall > 0 ? cornerTall + gap : 0);
+			const placed: { top: number; bottom: number }[] = [];
+			const column = annotations
+				.filter((n) => n.side === side)
+				.sort((a, b) => age(a) - age(b));
 			for (const n of column) {
-				const tall = n.lines.length * leading;
-				n.top = Math.max(n.y - tall / 2, bottom + gap);
-				bottom = n.top + tall;
+				const clamp = (v: number) => Math.min(Math.max(v, 8), floor - n.tall);
+				const want = clamp(n.y - n.tall / 2);
+				const fits = (top: number) =>
+					top >= 8 &&
+					top + n.tall <= floor &&
+					placed.every(
+						(p) => top + n.tall + gap <= p.top || top >= p.bottom + gap,
+					);
+				const options = [
+					want,
+					...placed.flatMap((p) => [p.top - gap - n.tall, p.bottom + gap]),
+				].filter(fits);
+				const target = options.length
+					? options.reduce((a, b) =>
+							Math.abs(b - want) < Math.abs(a - want) ? b : a,
+						)
+					: want;
+				const was = tops.current.get(n.id);
+				n.top =
+					was === undefined || still ? target : approach(was, target, dt / 2);
+				tops.current.set(n.id, n.top);
+				placed.push({ top: target, bottom: target + n.tall });
 			}
-			let top = height - 8 + gap;
-			for (const n of column.reverse()) {
-				const tall = n.lines.length * leading;
-				n.top = Math.min(n.top ?? 0, top - gap - tall);
-				top = n.top;
+		}
+		for (const id of [...tops.current.keys()]) {
+			if (!annotations.some((n) => n.id === id)) {
+				tops.current.delete(id);
 			}
 		}
 
-		// Notes fade in as their objects come into view, and fade back while a
-		// star is pointed at.
-		const seen = new Set(notes.map((n) => n.id));
-		for (const id of [...shown.current.keys()]) {
-			if (!seen.has(id)) {
-				shown.current.delete(id);
-			}
-		}
-
+		// Annotations fade in as their objects come into view, and fade back while a
+		// star is pointed at. The words are tilted by three degrees, as the
+		// explainers' are: up toward the eyepiece on the left, and down from it
+		// on the right.
 		const arrows: { alpha: number; path: Path2D }[] = [];
-		for (const n of notes) {
-			const goal = pointed && n.id !== "pointed" ? 0.3 : 1;
-			const was = shown.current.get(n.id) ?? 0;
-			const alpha = still ? goal : approach(was, goal, dt * 1.5);
-			shown.current.set(n.id, alpha);
+		for (const n of annotations) {
+			// A handler's annotation fades in and out slowly and evenly, over a few
+			// seconds. Any annotation fades back, more quickly, while another star is
+			// pointed at.
+			const w = rota.current.get(n.id);
+			const life = w
+				? Math.min(
+						ease((t - w.from) / fadeIn),
+						ease((w.until + fade - t) / fade),
+					)
+				: 1;
+			const goal =
+				pointed && n.id !== "pointed" && n.id !== pointed.s.id ? 0.3 : 1;
+			const was = shown.current.get(n.id) ?? (w ? 1 : 0);
+			const back = still ? goal : approach(was, goal, dt * 1.5);
+			shown.current.set(n.id, back);
+			const alpha = still ? goal : back * life;
 
 			const left = n.side === "left";
-			const tall = n.lines.length * leading;
 			const ex = left ? cx - rim - 24 : cx + rim + 24;
-			const ey = (n.top ?? 0) + tall / 2;
+			const ey = n.top + n.tall / 2;
+			const style = n.el.style;
+			style.visibility = "visible";
+			style.opacity = alpha.toFixed(3);
+			style.left = `${left ? ex - room : ex}px`;
+			style.top = `${n.top}px`;
+			style.textAlign = left ? "right" : "left";
+			style.transformOrigin = left ? "right center" : "left center";
+			style.transform = `rotate(${left ? -3 : 3}deg)`;
 
-			// The words, tilted by three degrees, as the explainers' are: up
-			// toward the eyepiece on the left, and down from it on the right.
-			g.save();
-			g.globalAlpha = alpha;
-			g.fillStyle = margin;
-			g.translate(ex, ey);
-			g.rotate(((left ? -3 : 3) * Math.PI) / 180);
-			g.textAlign = left ? "right" : "left";
-			g.textBaseline = "middle";
-			n.lines.forEach((line, i) => {
-				g.fillText(line, 0, (i - (n.lines.length - 1) / 2) * leading);
-			});
-			g.restore();
-
-			// The arrow leaves the words level, and bows round to the edge of
-			// the object's circle.
+			// The arrow leaves the words nearly level, and bows round to the edge
+			// of the object's circle.
 			const sx = left ? ex + 6 : ex - 6;
 			const away = Math.atan2(ey - n.y, sx - n.x);
 			const tx = n.x + Math.cos(away) * (n.reach + 3);
 			const ty = n.y + Math.sin(away) * (n.reach + 3);
+			// It bows up a little, as a hand draws it, so that even a level arrow
+			// isn't dead straight.
 			const qx = sx + (tx - sx) * 0.55;
-			const qy = ey;
+			const qy = ey - Math.abs(tx - sx) * 0.08;
 			const head = Math.atan2(ty - qy, tx - qx);
 			const path = new Path2D();
 			path.moveTo(sx, ey);
@@ -449,16 +629,167 @@ export function Eyepiece({
 		g.globalAlpha = 1;
 	};
 
+	const pointedFacts =
+		pointedId === undefined ? undefined : facts.get(pointedId);
+	const pointedStar =
+		pointedId === undefined ? undefined : stars.find((s) => s.id === pointedId);
+	const keep = (id: string) => (el: HTMLElement | null) => {
+		if (el) {
+			elements.current.set(id, el);
+		} else {
+			elements.current.delete(id);
+		}
+	};
+
+	// Clicking a star goes to the view of its application at its site. On a
+	// screen that is touched, the first tap on a star points at it, and a
+	// second tap on the same star goes.
+	const before = useRef<string | undefined>(undefined);
+	const go = (e: React.MouseEvent) => {
+		if (!(e.target instanceof HTMLCanvasElement)) {
+			return;
+		}
+		const id = pointedRef.current;
+		const f = id === undefined ? undefined : facts.get(id);
+		const touched =
+			e.nativeEvent instanceof PointerEvent &&
+			e.nativeEvent.pointerType === "touch";
+		if (f && (!touched || before.current === id)) {
+			window.location.assign(applicationAtSitePath(f.siteKey, f.appKey));
+		}
+	};
+
 	return (
-		<SkyCanvas
-			bare
-			label="The view through the Observatory's telescope, of a sky with a star for every handler"
-			paint={paint}
-			onPoint={(at) => {
-				pointer.current = at;
+		// biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: a star is also reachable by the links in the annotations and the views it goes to
+		<div
+			className="relative size-full"
+			onPointerDownCapture={() => {
+				before.current = pointedRef.current;
 			}}
-		/>
+			onClick={go}
+		>
+			<SkyCanvas
+				bare
+				label="The view through the Observatory's telescope, of a sky with a star for every handler"
+				paint={paint}
+				onPoint={(at) => {
+					pointer.current = at;
+				}}
+			/>
+			<div className="pointer-events-none absolute inset-0 overflow-hidden">
+				{corner && (
+					<div
+						ref={cornerEl}
+						// The padding leaves room for italic letters, which lean out
+						// past the end of their line, inside the overlay's clipping.
+						className="pointer-events-auto absolute right-0 bottom-0 pr-1"
+					>
+						{corner}
+					</div>
+				)}
+				{observations
+					.filter((o) => o.kind === "disturbance" || noting.includes(o.id))
+					.map((o) => (
+						<p key={o.id} ref={keep(o.id)} className={annotationClasses}>
+							<AnnotationText parts={describe(o, total)} />
+						</p>
+					))}
+				{pointedFacts && pointedStar && (
+					<p
+						ref={keep("pointed")}
+						className={`${annotationClasses} pointer-events-none`}
+					>
+						{breakable(annotationOf(pointedStar, pointedFacts))}
+					</p>
+				)}
+			</div>
+		</div>
 	);
+}
+
+/**
+ * The classes of an annotation in a margin, in the explainers' hand. It is hidden
+ * until the eyepiece places it.
+ */
+const annotationClasses =
+	"pointer-events-auto invisible absolute top-0 left-0 text-[15px] leading-[16px] tracking-[-0.03em] text-fg-soft [font-family:var(--font-hand)] [overflow-wrap:anywhere]";
+
+/**
+ * Part is a piece of an annotation: words, or a name that is a link to its view.
+ */
+export type Part = string | { text: string; href: string };
+
+/**
+ * breakable returns text with a place to break the line after each
+ * underscore, hyphen, full stop and slash, so that a long name such as
+ * "ledger_reconciliation_projector" wraps between its words rather than
+ * running out of its annotation. A name with none of them may still break anywhere,
+ * as the annotation's classes allow.
+ */
+function breakable(text: string): ReactNode {
+	const pieces = text.split(/(?<=[_\-./])/);
+	return pieces.length === 1
+		? text
+		: pieces.map((piece, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: the pieces are in a fixed order
+				<Fragment key={i}>
+					{piece}
+					{i < pieces.length - 1 && <wbr />}
+				</Fragment>
+			));
+}
+
+/**
+ * AnnotationText shows the parts of an annotation. Each link is marked only by its ink, a
+ * shade darker than the words around it on a light ground and lighter on a
+ * dark one, so that the annotation still looks written by hand. While it is pointed
+ * at or has the keyboard's focus, its strokes thicken a little, as if written
+ * with more pressure, which moves none of the words, and lets a long name
+ * still break across lines.
+ */
+export function AnnotationText({ parts }: { parts: Part[] }): ReactNode {
+	return parts.map((part, i) =>
+		typeof part === "string" ? (
+			// biome-ignore lint/suspicious/noArrayIndexKey: the parts are in a fixed order
+			<Fragment key={i}>{breakable(part)}</Fragment>
+		) : (
+			<a
+				// biome-ignore lint/suspicious/noArrayIndexKey: the parts are in a fixed order
+				key={i}
+				href={part.href}
+				className="text-fg no-underline transition-[-webkit-text-stroke-width] duration-150 ease-out [-webkit-text-stroke:0_currentColor] hover:no-underline hover:[-webkit-text-stroke-width:0.45px] focus-visible:[-webkit-text-stroke-width:0.45px] motion-reduce:transition-none"
+			>
+				{breakable(part.text)}
+			</a>
+		),
+	);
+}
+
+/** How long after the page opens the first observation of a handler is annotated, in milliseconds. */
+const firstAnnotation = 3000;
+
+/** How long each observation of a handler is annotated for, in milliseconds. */
+const annotateFor = 24000;
+
+/** How long between one observation of a handler being annotated and the next. */
+const annotateEvery = 8000;
+
+/** How long a handler's annotation takes to fade out, in milliseconds. */
+const fade = 5000;
+
+/** How long after a handler's annotation has faded out before another fades in. */
+const pause = 3000;
+
+/** How long a handler's annotation takes to fade in, in milliseconds. */
+const fadeIn = 5000;
+
+/**
+ * ease returns how far along a fade is, from 0 to 1, for how far along its
+ * time it is, from 0 to 1, starting and ending gently.
+ */
+function ease(x: number): number {
+	const v = Math.min(1, Math.max(0, x));
+	return v * v * (3 - 2 * v);
 }
 
 /** The color of what is drawn by hand on the sky. */
@@ -467,40 +798,182 @@ const sky = "#d9dde6";
 /** A side of the eyepiece. */
 type Side = "left" | "right";
 
-/** A note in a margin, and what it is about. */
-interface Note {
+/** An annotation in a margin, and what it is about. */
+interface Annotation {
 	id: string;
-	lines: string[];
+	el: HTMLElement;
 
-	/** The middle of what the note is about, and how far its circle reaches. */
+	/** The middle of what the annotation is about, and how far its circle reaches. */
 	x: number;
 	y: number;
 	reach: number;
 
 	side?: Side;
-	top?: number;
+	tall: number;
+	top: number;
 }
 
-/** describe returns what the margin says of an object of the catalogue. */
-export function describe(o: Notable, catalogue: Notable[]): string {
-	const where = o.site ? `${o.app}, at ${o.site}` : `${o.app}, at no site`;
-	switch (o.why) {
-		case "silent":
-			return `No. ${o.number}, ${where}. No signal received.`;
+/**
+ * describe returns what the margin says of an observation of the survey, in a
+ * restrained Victorian scientific register: earnest, dignified and curious.
+ * Each remark rests on a figure: that there is no signal, or the share of all
+ * the messages handled in the sky that the observation's application handles.
+ * `total` is how many messages a minute the whole sky handles.
+ */
+export function describe(o: Observation, total: number): Part[] {
+	switch (o.kind) {
+		case "disturbance": {
+			const heading = `Disturbance No. ${o.number}: `;
+			if (o.app === undefined) {
+				const where: Part[] = o.site
+					? ["the ", { text: o.site, href: sitePath(o.siteKey) }, " site"]
+					: [
+							{
+								text: "the applications at no site",
+								href: sitePath(undefined),
+							},
+						];
+				return o.over
+					? [
+							heading,
+							...where,
+							". The signal has returned from every application: a most gratifying observation.",
+						]
+					: [
+							heading,
+							...where,
+							`. No signal has reached the Observatory from ${o.silent} of its ${o.of} applications; ${attention(o.silent, o.of, o.id)}.${again(o.recurred)}`,
+						];
+			}
+			return o.over
+				? [
+						heading,
+						...whereOf(o),
+						". The signal has returned: a most gratifying observation.",
+					]
+				: [
+						heading,
+						...whereOf(o),
+						`. No signal has reached the Observatory; ${attention(o.silent, o.of, o.id)}.${again(o.recurred)}`,
+					];
+		}
 		case "failing":
-			return `No. ${o.number}, ${where}. ${o.failing} ${o.failing === 1 ? "message" : "messages"} failing.`;
-		case "busiest":
-			return o === catalogue.find((c) => c.why === "busiest")
-				? `No. ${o.number}, ${where}. The busiest in the sky, ${roughly(o.perMinute, o.app)}.`
-				: `No. ${o.number}, ${where}. ${capitalize(roughly(o.perMinute, o.app))}.`;
+			return [
+				...handlerOf(o),
+				`. ${o.failing} ${o.failing === 1 ? "message" : "messages"} failing; of passing interest.`,
+			];
+		case "busy": {
+			if (o.alone) {
+				return [
+					...handlerOf(o),
+					`. The only one in the known sky, ${roughly(o.perMinute, o.id)}.`,
+				];
+			}
+			// Only the few busiest are ranked; the rest are annotated by their rate
+			// alone.
+			const rank = ordinals[o.rank];
+			const busy =
+				o.rank === 0
+					? `The busiest in the known sky, ${roughly(o.perMinute, o.id)}.`
+					: rank
+						? `The ${rank} busiest, ${roughly(o.perMinute, o.id)}.`
+						: `${capitalize(roughly(o.perMinute, o.id))}.`;
+			const part = total > 0 ? consequence(o.perMinute / total) : undefined;
+			return part
+				? [...handlerOf(o), `. ${busy} ${part}.`]
+				: [...handlerOf(o), `. ${busy}`];
+		}
 	}
 }
 
-/** note returns what the margin says of the star that is pointed at. */
-function note(s: SkyStar, f: Facts): string {
-	const what = `${f.name}, ${/^[aeiou]/.test(f.kind) ? "an" : "a"} ${f.kind} of ${f.app}${f.site ? `, at ${f.site}` : ""}`;
+/**
+ * handlerOf returns a handler's name and kind, then its application's name and
+ * its site's, each a link to its view, as "ledger, an aggregate of accounts, at
+ * the production site".
+ */
+function handlerOf(o: {
+	handler: string;
+	handlerKind: string;
+	app: string;
+	appKey: string;
+	site: string | undefined;
+	siteKey: string | undefined;
+}): Part[] {
+	return [
+		`${o.handler}, ${/^[aeiou]/.test(o.handlerKind) ? "an" : "a"} ${o.handlerKind} of `,
+		...whereOf(o),
+	];
+}
+
+/**
+ * whereOf returns an application's name and its site's, each a link to its
+ * view, as "accounts, at the production site".
+ */
+function whereOf(o: {
+	app?: string;
+	appKey?: string;
+	site: string | undefined;
+	siteKey: string | undefined;
+}): Part[] {
+	const app: Part = {
+		text: o.app ?? "",
+		href: applicationAtSitePath(o.siteKey, o.appKey ?? ""),
+	};
+	return o.site
+		? [app, ", at the ", { text: o.site, href: sitePath(o.siteKey) }, " site"]
+		: [app];
+}
+
+/**
+ * portion returns a share as an observer would write it down, as the nearest
+ * of a few plain fractions and which way it was rounded, such as "nearly a
+ * quarter" or "a little over a third", or nothing for a share of less than a
+ * fifth, which is too small to remark on.
+ */
+function portion(share: number): string | undefined {
+	if (share < 0.18) {
+		return undefined;
+	}
+	const fractions: [number, string][] = [
+		[1, "the whole"],
+		[3 / 4, "three quarters"],
+		[2 / 3, "two thirds"],
+		[1 / 2, "half"],
+		[1 / 3, "a third"],
+		[1 / 4, "a quarter"],
+		[1 / 5, "a fifth"],
+	];
+	let [f, words] = fractions[0] as [number, string];
+	for (const [g, w] of fractions) {
+		if (Math.abs(share - g) < Math.abs(share - f)) {
+			[f, words] = [g, w];
+		}
+	}
+	return share > f * 1.05
+		? `a little over ${words}`
+		: share < f * 0.95
+			? `nearly ${words}`
+			: `about ${words}`;
+}
+
+/** The ordinal words of the few busiest that are ranked, by their index. */
+const ordinals = ["first", "second", "third", "fourth", "fifth"];
+
+/** capitalize returns text with its first letter in capitals. */
+function capitalize(text: string): string {
+	return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * annotationOf returns what the margin says of the star that is pointed at. It has no
+ * links, because the annotation is gone once the pointer leaves the star; clicking
+ * the star goes to its application instead.
+ */
+function annotationOf(s: SkyStar, f: Facts): string {
+	const where = f.site ? `${f.app}, at the ${f.site} site` : f.app;
+	const what = `${f.name}, ${/^[aeiou]/.test(f.kind) ? "an" : "a"} ${f.kind} of ${where}`;
 	return s.state === "out"
-		? `${what}. No signal received.`
+		? `${what}. No signal has reached the Observatory.`
 		: s.state === "failing"
 			? `${what}. ${f.failing} failing.`
 			: `${what}; ${roughly(f.perMinute, f.name)}.`;
@@ -518,7 +991,7 @@ function roughly(perMinute: number, seed: string): string {
 		return pick(["scarcely a message a minute", "hardly stirring"]);
 	}
 	if (perMinute < 1.5) {
-		return pick(["about one a minute", "one a minute, or near it"]);
+		return pick([`about ${"one"} a minute`, `${"one"} a minute, or near it`]);
 	}
 	if (perMinute < 10) {
 		return `${pick(["some", "about", "perhaps"])} ${Math.round(perMinute)} a minute`;
@@ -539,51 +1012,91 @@ function roughly(perMinute: number, seed: string): string {
 	return `${pick(["some", "about", "in the region of"])} ${n} a minute`;
 }
 
-function capitalize(text: string): string {
-	return text.charAt(0).toUpperCase() + text.slice(1);
+/**
+ * attention returns what an annotation remarks of a disturbance, in words that grow
+ * stronger with the share of the applications at its site that have no
+ * signal: `silent` of `of`. They understate it, as an earnest observer would,
+ * so that the gravest is only "of some consequence". Which of the ways of
+ * putting it at each strength comes from `seed`, so it is the same each time.
+ */
+function attention(silent: number, of: number, seed: string): string {
+	const share = of > 0 ? silent / of : 1;
+	const ways =
+		share >= 1
+			? [
+					"a matter of some consequence",
+					"a detail not altogether insignificant",
+					"of no small significance",
+				]
+			: share >= 1 / 2
+				? [
+						"a disturbance of some magnitude",
+						"an appreciable degree of instability",
+						"a development of considerable import",
+					]
+				: share >= 1 / 4
+					? [
+							"a departure of some concern",
+							"not readily dismissed",
+							"a marked deviation from the norm",
+						]
+					: [
+							"a modest perturbation",
+							"a curious irregularity",
+							"a departure from the expected order",
+						];
+	return ways[Math.floor(hash(seed, "attention") * ways.length)] ?? "";
 }
 
-/** wrap breaks text into lines no wider than `width`, in the canvas's font. */
-function wrap(g: CanvasRenderingContext2D, text: string, width: number) {
-	const lines: string[] = [];
-	let line = "";
-	for (const word of text.split(" ")) {
-		const next = line ? `${line} ${word}` : word;
-		if (line && g.measureText(next).width > width) {
-			lines.push(line);
-			line = word;
-		} else {
-			line = next;
-		}
-	}
-	if (line) {
-		lines.push(line);
-	}
-	return lines;
+/**
+ * again returns what an annotation adds of a disturbance whose signal returned and
+ * then went again, or nothing.
+ */
+function again(recurred: boolean): string {
+	return recurred
+		? " The signal returned for a time, and has gone again: a curious thing indeed, which bears further examination."
+		: "";
 }
 
-/** inside reports whether p is inside box. */
-function inside(p: { x: number; y: number } | undefined, box: Box): boolean {
-	return (
-		p !== undefined &&
-		p.x >= box.x &&
-		p.x <= box.x + box.w &&
-		p.y >= box.y &&
-		p.y <= box.y + box.h
+/**
+ * consequence returns what an annotation says of the share of all the sky's messages
+ * that one application handles, in words that grow stronger with the share,
+ * or nothing for a share too small to remark on.
+ */
+function consequence(share: number): string | undefined {
+	const part = portion(share);
+	return part === undefined
+		? undefined
+		: share >= 1 / 3
+			? `Not, by any measure, insignificant: ${part} of the sky's messages`
+			: `Of no small significance: ${part} of the sky's messages`;
+}
+/** totalOf returns how many messages a minute all of the handlers handle. */
+export function totalOf(sites: SkySite[]): number {
+	return sites.reduce(
+		(n, s) =>
+			n +
+			s.applications.reduce(
+				(m, a) => m + a.handlers.reduce((k, h) => k + h.perMinute, 0),
+				0,
+			),
+		0,
 	);
 }
 
-/** What a note says about a handler. */
+/** What an annotation says about a handler. */
 interface Facts {
 	name: string;
 	kind: string;
 	app: string;
+	appKey: string;
 	site: string | undefined;
+	siteKey: string | undefined;
 	perMinute: number;
 	failing: number;
 }
 
-/** factsOf returns what a note says about each handler, by its star's ID. */
+/** factsOf returns what an annotation says about each handler, by its star's ID. */
 function factsOf(sites: SkySite[]): Map<string, Facts> {
 	const out = new Map<string, Facts>();
 	for (const site of sites) {
@@ -593,7 +1106,9 @@ function factsOf(sites: SkySite[]): Map<string, Facts> {
 					name: h.name,
 					kind: h.kind,
 					app: app.name,
+					appKey: app.key,
 					site: site.site?.name,
+					siteKey: site.site?.key,
 					perMinute: h.perMinute,
 					failing: h.failing,
 				});
@@ -636,31 +1151,19 @@ function handCircle(
 }
 
 /**
- * troubleOf returns the part of the sky where the most is wrong: the box around
- * the largest group of failing or silent stars that are near each other, or
- * nothing if nothing is wrong.
+ * wander returns where the telescope looks while nothing needs it: a part of
+ * the sky three fifths the size of the whole, though never smaller than one
+ * application seen up close, whose middle drifts slowly and without stopping
+ * across the whole, by the time in seconds.
  */
-function troubleOf(
-	stars: SkyStar[],
-	places: Map<string, { x: number; y: number }>,
-): Box | undefined {
-	const wrong = stars
-		.filter((s) => s.state !== "ok")
-		.map((s) => places.get(s.id) ?? { x: 0, y: 0 });
-	if (wrong.length === 0) {
-		return undefined;
-	}
-	const reach = 60;
-	const near = (p: { x: number; y: number }) =>
-		wrong.filter((q) => Math.hypot(p.x - q.x, p.y - q.y) <= reach);
-	let most = near(wrong[0] as { x: number; y: number });
-	for (const p of wrong) {
-		const n = near(p);
-		if (n.length > most.length) {
-			most = n;
-		}
-	}
-	return fitView(most);
+function wander(whole: Box, seconds: number): Box {
+	const w = Math.min(whole.w, Math.max(120, whole.w * 0.6));
+	const h = Math.min(whole.h, Math.max(80, whole.h * 0.6));
+	const x =
+		whole.x + whole.w / 2 + ((whole.w - w) / 2) * Math.sin(seconds / 37);
+	const y =
+		whole.y + whole.h / 2 + ((whole.h - h) / 2) * Math.sin(seconds / 53 + 1);
+	return { x: x - w / 2, y: y - h / 2, w, h };
 }
 
 /** The tints of the grains and of the faint stars behind. */

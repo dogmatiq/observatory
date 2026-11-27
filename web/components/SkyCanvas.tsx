@@ -18,7 +18,7 @@ export type Painter = (
 
 /**
  * SkyCanvas is a canvas as big as the window below the title bar, which the
- * universe view's skies are painted on, one frame each time the browser draws
+ * survey's sky are painted on, one frame each time the browser draws
  * one. It is decoration, so assistive technology reads it as one image, whose
  * label says what it shows.
  *
