@@ -13,7 +13,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"time"
 
 	"github.com/dogmatiq/observatory/internal/demo"
 	"github.com/dogmatiq/observatory/internal/observe"
@@ -44,19 +43,7 @@ func run(ctx context.Context) error {
 	observer := observe.NewObserver()
 	recorder := observe.NewRecorder()
 
-	go func() {
-		ticker := time.NewTicker(time.Second)
-		defer ticker.Stop()
-
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case now := <-ticker.C:
-				recorder.Record(now, observer.Nodes())
-			}
-		}
-	}()
+	go observe.Maintain(ctx, observer, recorder)
 
 	go func() {
 		if err := demo.Run(ctx, observer, *combinations); err != nil {

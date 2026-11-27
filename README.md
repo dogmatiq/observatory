@@ -20,6 +20,20 @@ doing. Dogma engines connect to it and report on the applications they run.
 
 See the [v1 plan] for the design.
 
+## Running the Observatory
+
+The `observatory` command serves the Observatory over plain HTTP, on the address
+that its `-listen` flag gives, which is `:8080` unless you give another. Put a
+proxy or load balancer that terminates TLS in front of it, so that browsers and
+engines reach it over HTTPS.
+
+- A browser opens the Observatory at its root address, `/`.
+- An engine connects to it by opening a tunnel to `/-/tunnel`.
+
+The Observatory doesn't yet check who opens a tunnel, so anything that can reach
+it can report made-up data. Don't expose it where you don't trust everything
+that can reach it.
+
 <!-- references -->
 
 [dogma]: https://github.com/dogmatiq/dogma

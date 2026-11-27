@@ -4,3 +4,5 @@
 apm_modules/
 /apm.lock.yaml
 .vscode/settings.json
+/internal/page/dist/*
+!/internal/page/dist/.gitkeep

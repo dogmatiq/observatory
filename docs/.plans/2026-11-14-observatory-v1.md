@@ -918,9 +918,13 @@ needs:
   dev server's plugin that kept the review's decisions, and the explainers' review-only comparisons are gone. The
   explainers keep their example cards, which use the overview fixture: an explainer shows what a card means, with
   example numbers, and never as the cluster's own. `docs/reviewing.md` says how to bring the review page back.
-- [ ] **A command that runs the Observatory**: the repository has only `cmd/demo`, which serves the API with a
-  simulated cluster for development, and nothing serves the built page. The release needs a command that serves the
-  API, the tunnel and the page, built into it, with no simulated cluster.
+- [x] **A command that runs the Observatory**: the repository had only `cmd/demo`, which serves the API with a
+  simulated cluster for development, and nothing served the built page. Decided on 28 Nov: the first release is one Go
+  binary, `cmd/observatory`, which serves the tunnel, the API and the page, which is built into it, with a flag for
+  the address it listens on; a container image can follow. It serves plain HTTP, for now, and a proxy or load balancer
+  in front of it terminates TLS. Done: `internal/page` serves the page that the makefile copies from Vite's build into
+  `internal/page/dist` before it builds a binary, and `observe.Maintain` records the charts and forgets idle clusters
+  once a second, for both commands. `Observer.ForgetIdle` wasn't called anywhere before.
 - [ ] **Polling**: a page's live figures and the list of clusters each come from one stream per page. A lookup that
   decides which page an address shows is asked once, and again only when the answer is "not known", every 5 seconds,
   or when the page's stream ends. A failed request is tried again after a second, never overlapping. Data only goes
