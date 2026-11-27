@@ -900,7 +900,29 @@ Tick each item when it is done, and write the pull request or commit that did it
 - [ ] **Near release, dogmatiq/protobuf**: the spec is added as a stable package, and runkit and the Observatory switch to
   it.
 
-## Open
+
+## First release
+
+Decided on 28 Nov: the work heads for a first release that is production ready, built only from what the nodes
+report, with no made-up figures and no temporary pages, and with no new features until the navigation between the
+existing pages is sorted and every page runs on real data. The tasks, in order, which are not all that the release
+needs:
+
+- [ ] **dogmatiq/protobuf 0.13.0**: read metrics as typed samples with typed subjects, add up a handler's counts across
+  its message types, follow the renamed and removed queue metrics, and read message types and routes by ID in
+  `configpb`. The demo sends the new protocol. Reading the spec is full scrutiny.
+- [ ] **No made-up data or temporary pages**: remove the temporary sky page, the prototype comparison page, the review
+  page and the fixtures that only they use. How a design was reviewed stays in `docs/reviewing.md`, with where the review
+  page's code can be found in the history, so that a review can be run again.
+- [ ] **Polling**: a page's live figures and the list of clusters each come from one stream per page. A lookup that
+  decides which page an address shows is asked once, and again only when the answer is "not known", every 5 seconds,
+  or when the page's stream ends. A failed request is tried again after a second, never overlapping. Data only goes
+  from the Observatory to the page, so server-sent events, not WebSockets.
+- [ ] **Navigation** between the existing pages, with the survey at `/`.
+- [ ] **The design doc**: keep in `docs/ui-design.md` the words and terms, the judgements and their cut-offs, and the
+  reasons; move each rule that belongs to one component into that component's doc comment, and into its types or tests
+  where it can be enforced, and take it out of the doc.
+- [ ] **Release**: the changelog, a version and the release.
 - Decided and built: a person browses by the application at a site. Its page's address is the application's key and the
   site, and it is what the clusters page links to. Each cluster that runs it is a drill-down beneath it, by the
   cluster's ID, so two clusters of one application at one site, as in a blue/green deploy, are side by side and not
