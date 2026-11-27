@@ -62,7 +62,8 @@ export function HandlerDigest({
 	// The chart has the color of the messages that it counts.
 	const chartSubsystem = charted === "commands" ? "queues" : "streams";
 	const { summary, history } = handler;
-	const failing = useCurrent(summary.failing) > 0;
+	const failing =
+		useCurrent(summary.failing + (summary.failingEvents ?? 0)) > 0;
 
 	const classes = cn(
 		cardClasses,
@@ -220,10 +221,22 @@ function Summary({
 	const eventsPending = () => {
 		const { unhandledEvents } = summary;
 		if (unhandledEvents !== undefined) {
+			// The events that are failing are among those that the handler has yet
+			// to handle, because it hasn't got past them, so they are taken out of
+			// the number and set apart after it, as in "2 +1", and the two add up
+			// to every event that it has yet to handle.
+			const { failingEvents } = summary;
 			stats.push({
 				id: "events",
 				icon: "event",
-				number: unhandledEvents,
+				number:
+					failingEvents === undefined
+						? unhandledEvents
+						: Math.max(0, unhandledEvents - failingEvents),
+				after:
+					failingEvents === undefined ? undefined : (
+						<Failing count={failingEvents} size="stat" />
+					),
 				label: "events",
 				end: true,
 			});

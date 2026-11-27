@@ -9,8 +9,11 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/dogmatiq/protobuf/configpb"
 	"github.com/dogmatiq/protobuf/identitypb"
+	"github.com/dogmatiq/protobuf/metricsgrpc"
 	"github.com/dogmatiq/protobuf/uuidpb"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/dogmatiq/observatory/internal/observe"
 	. "github.com/dogmatiq/observatory/internal/server"
@@ -74,6 +77,43 @@ func TestServerSky(t *testing.T) {
 				}
 				if _, ok := account["rate"]; ok {
 					t.Fatalf("got a rate for a handler that no node reports one for")
+				}
+			})
+		})
+
+		t.Run("it gives a handler's failing messages as its failing deadlines and its failing events, added up", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+
+				o, r := observe.NewObserver(), observe.NewRecorder()
+				key := uuidpb.Generate()
+				app := configpb.Application_builder{
+					Identity: identitypb.Identity_builder{Name: "statements", Key: uuidpb.Generate()}.Build(),
+					Handlers: []*configpb.Handler{
+						configpb.Handler_builder{
+							Identity: identitypb.Identity_builder{Name: "schedule", Key: key}.Build(),
+							Type:     configpb.HandlerType_HANDLER_TYPE_PROCESS,
+						}.Build(),
+					},
+				}.Build()
+
+				n := connectNode(t, ctx, o, uuidpb.Generate(), uuidpb.Generate(), app,
+					new(metricsgrpc.HandlerDeadlinesFailing),
+					new(metricsgrpc.HandlerEventsFailing),
+				)
+				subject := metricsgrpc.HandlerMessageTypeSubject_builder{HandlerKey: key, MessageTypeId: uuidpb.Generate()}.Build()
+				n.sample(t, 1, metricsgrpc.HandlerDeadlinesFailing_builder{Subject: subject, CurrentCount: proto.Uint64(1)}.Build())
+				n.sample(t, 1, metricsgrpc.HandlerEventsFailing_builder{Subject: subject, CurrentCount: proto.Uint64(2)}.Build())
+
+				var doc map[string]any
+				if err := json.Unmarshal(get(New(o, r), "/-/api/sky").Body.Bytes(), &doc); err != nil {
+					t.Fatal(err)
+				}
+
+				handler := at(t, doc, "sites", nilUUID, "applications", app.GetIdentity().GetKey().AsString(), "handlers", key.AsString())
+				if got := handler.(map[string]any)["failing"]; got != 3.0 {
+					t.Fatalf("got %v failing, want 3", got)
 				}
 			})
 		})

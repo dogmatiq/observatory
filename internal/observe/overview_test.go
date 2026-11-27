@@ -1120,6 +1120,35 @@ func TestOverview(t *testing.T) {
 				})
 			})
 
+			t.Run("it gives a projection's failing events apart from its failing commands and deadlines", func(t *testing.T) {
+				synctest.Test(t, func(t *testing.T) {
+					ctx, cancel := context.WithCancel(t.Context())
+					o, r := NewObserver(), NewRecorder()
+					c, key := uuidpb.Generate(), uuidpb.Generate()
+					opened, closed := uuidpb.Generate(), uuidpb.Generate()
+					app := appOf("statements", uuidpb.Generate(),
+						handler("balances", key, configpb.HandlerType_HANDLER_TYPE_PROJECTION, nil))
+
+					n := startApp(t, ctx, o, c, app, name(new(metricsgrpc.HandlerEventsFailing)))
+					failing := func(eventType *uuidpb.UUID, v uint64) proto.Message {
+						return metricsgrpc.HandlerEventsFailing_builder{Subject: handlerMessageTypeSubject(key, eventType), CurrentCount: new(v)}.Build()
+					}
+					n.sample(t, 1, failing(opened, 1))
+					n.sample(t, 1, failing(closed, 2))
+
+					s := viewOf(t, r, o, c).Overview.Handlers[0].Summary
+					if s.FailingEvents == nil || *s.FailingEvents != 3 {
+						t.Fatalf("unexpected failing events: %v", s.FailingEvents)
+					}
+					if s.Failing != 0 {
+						t.Fatalf("unexpected failing commands and deadlines: got %d, want 0", s.Failing)
+					}
+
+					cancel()
+					<-n.Engine.Done
+				})
+			})
+
 			t.Run("it doesn't count a process's failing deadline as ready", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())

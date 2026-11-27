@@ -52,7 +52,11 @@ func skyDocumentOf(o *observe.Observer, r *observe.Recorder, now time.Time) map[
 					}
 					handlers[card.Key] = h
 				}
-				h["failing"] = h["failing"].(uint64) + card.Summary.Failing
+				failing := card.Summary.Failing
+				if card.Summary.FailingEvents != nil {
+					failing += *card.Summary.FailingEvents
+				}
+				h["failing"] = h["failing"].(uint64) + failing
 
 				// The rate is the latest point of the handler's chart on the
 				// cluster view, which the Observatory derives from the counts that

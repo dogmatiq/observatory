@@ -72,7 +72,9 @@
 //     deadlines.
 //   - "handlers": each handler, {"name", "kind", "disabled",
 //     "minimizesConcurrency", "failing", "instances", "queued",
-//     "unhandledEvents", "schedulesDeadlines", "charted", "bindings"}. A fact
+//     "unhandledEvents", "failingEvents", "schedulesDeadlines", "charted",
+//     "bindings"}. "failing" is the commands and deadlines that are failing,
+//     and "failingEvents" the events, which "unhandledEvents" counts too. A fact
 //     that the nodes don't report, or that the handler doesn't have, is absent,
 //     and so are the flags that are false. "bindings" is keyed by the ID of the
 //     event stream or the queue, each {"instances"}, and is absent if no node
@@ -150,7 +152,9 @@
 //     "noSignal" is true if no node of the application at the site is sending a
 //     signal, and is absent otherwise. "handlers" is each of the application's
 //     handlers, keyed by its key, each {"name", "kind", "failing", "rate"}.
-//     "kind" and "failing" are as they are for the handler on the cluster view.
+//     "kind" is as it is for the handler on the cluster view, and "failing" is
+//     the handler's failing messages: its "failing" and "failingEvents" there,
+//     added up.
 //     "rate" is the latest point of the handler's chart on the cluster view: the
 //     number of messages per second that it works with, counted as that chart
 //     counts them, which the Observatory derives from the counts that the nodes

@@ -597,6 +597,7 @@ function cardOf(
 			failing: maybeNumber(h.failing, "failing") ?? 0,
 			queuedMessages: maybeNumber(h.queued, "queued"),
 			unhandledEvents: maybeNumber(h.unhandledEvents, "unhandledEvents"),
+			failingEvents: maybeNumber(h.failingEvents, "failingEvents"),
 			instances: maybeNumber(h.instances, "instances"),
 			bindings,
 		},
@@ -632,7 +633,12 @@ function cardOf(
 	}
 
 	// A fact that the document doesn't give is left out, not given as undefined.
-	for (const k of ["queuedMessages", "unhandledEvents", "instances"] as const) {
+	for (const k of [
+		"queuedMessages",
+		"unhandledEvents",
+		"failingEvents",
+		"instances",
+	] as const) {
 		if (card.summary[k] === undefined) {
 			delete card.summary[k];
 		}

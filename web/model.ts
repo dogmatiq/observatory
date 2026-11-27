@@ -529,7 +529,10 @@ export interface HandlerNode {
  * for each kind of handler are chosen from.
  */
 export interface HandlerSummary {
-	/** The number of messages that are failing. Zero if it isn't reported. */
+	/**
+	 * The number of commands or deadlines that are failing. Zero if it isn't
+	 * reported.
+	 */
 	failing: number;
 
 	/**
@@ -558,6 +561,13 @@ export interface HandlerSummary {
 	 * engine doesn't report it.
 	 */
 	unhandledEvents?: number;
+
+	/**
+	 * The number of events that a process or a projection has yet to handle and
+	 * whose delivery to it has failed at least once, which `unhandledEvents`
+	 * counts too. Absent if the engine doesn't report it.
+	 */
+	failingEvents?: number;
 
 	/** True if a process handler schedules deadlines. */
 	schedulesDeadlines?: boolean;
@@ -662,6 +672,7 @@ export interface HandlerDocument {
 	instances?: number;
 	queued?: number;
 	unhandledEvents?: number;
+	failingEvents?: number;
 	schedulesDeadlines?: boolean;
 
 	/** The kind of message that the handler's time series counts. */

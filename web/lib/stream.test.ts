@@ -750,6 +750,28 @@ function cardsOf(handlers: Record<string, unknown>) {
 	return selectCluster(s, 0)?.overview.handlers ?? [];
 }
 
+test("a projection's failing events are given apart from the failing commands and deadlines, and are left out when the document doesn't give them", () => {
+	const cards = cardsOf({
+		p: {
+			name: "balances",
+			kind: "projection",
+			failing: 0,
+			unhandledEvents: 5,
+			failingEvents: 2,
+		},
+		q: { name: "ledger", kind: "projection", unhandledEvents: 1 },
+	});
+
+	expect(cards.find((c) => c.key === "p")?.summary).toEqual({
+		failing: 0,
+		unhandledEvents: 5,
+		failingEvents: 2,
+	});
+	expect(cards.find((c) => c.key === "q")?.summary).not.toHaveProperty(
+		"failingEvents",
+	);
+});
+
 test("an integration and a projection have the nodes that handled their messages, in the order of the nodes' IDs", () => {
 	const cards = cardsOf({
 		i: {

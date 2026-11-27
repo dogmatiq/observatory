@@ -622,6 +622,11 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
     to be delivered now, and the "+N" counts those that are failing. A command
     is ready as soon as it waits, so for commands the two add up to every
     command that waits. A deadline isn't ready until it is due.
+  - A process's or a projection's events that it has yet to handle are counted
+    the same way: the number is those that aren't failing, and the "+N" those
+    that are, which add up to every event that it has yet to handle. A handler
+    with failing events has the failing accent, as one with failing commands
+    or deadlines does, and the survey counts them among its failing messages.
   - When a "+N" first appears, it grows from nothing beside the number and
     glitches once. For a viewer who asks for less motion, it just appears.
 

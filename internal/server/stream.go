@@ -452,6 +452,9 @@ func documentOf(view observe.ClusterView) map[string]any {
 		if s.UnhandledEvents != nil {
 			h["unhandledEvents"] = *s.UnhandledEvents
 		}
+		if s.FailingEvents != nil {
+			h["failingEvents"] = *s.FailingEvents
+		}
 		if s.SchedulesDeadlines {
 			h["schedulesDeadlines"] = true
 		}

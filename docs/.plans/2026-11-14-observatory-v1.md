@@ -191,7 +191,7 @@ These are the terms that this plan uses. A person who is new to Dogma does not n
   rates only within one call. Event stream lengths are not cumulative counts, and are comparable across calls and
   nodes.
 - The spec carries the metrics that the cluster view and the health rules use, and some that no v1 view reads: the
-  failing events of a handler, `HandlerEventsFailing`, the deadlines that are scheduled for later,
+  deadlines that are scheduled for later,
   `QueueDeadlinesScheduled` and `HandlerDeadlinesScheduled`, and the staleness of a handler's events,
   `HandlerEventStreamStaleness`. A handler's pending events are its
   lag on each event stream, `HandlerEventStreamLag`, which counts the events of any type after the offset that it has
@@ -783,7 +783,6 @@ but isn't shown, and decide towards the end which of them to show and where.
 | A workload's description | `ClusterWorkload` in the engine API | The cluster tile shows only the number of workloads. |
 | The name and version of the engine's software, and the version of the application | `implementation` and `application.version` in the engine API's preamble | Nothing shows them yet. The footer and the statuses about versions are where they would go. |
 | How the nodes of a cluster share its work | `ClusterModel` in the engine API's preamble | The page shows a cluster whose nodes compete for work as one whose nodes assign themselves workloads and don't report them. |
-| A handler's failing events | `HandlerEventsFailing` | The card's failing messages are its commands and deadlines. |
 | The compactions and reset operations of a projection, and whether a projection supports them | the messages about projections of `WatchEngine`, `ProjectionAPI`, and `configpb` | No view reads them. |
 | A handler's lag on each event stream | `HandlerEventStreamLag` | The card shows the total over the streams. |
 | A handler's and an application's Go type, the application's message types, and a handler's routes | `configpb` | Only a handler's name, type and key are used, and its routes only to say whether it schedules deadlines or records events. |

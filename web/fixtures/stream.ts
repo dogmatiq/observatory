@@ -105,6 +105,7 @@ function handlerOf(h: HandlerData): HandlerDocument {
 		instances: summary.instances,
 		queued: summary.queuedMessages,
 		unhandledEvents: summary.unhandledEvents,
+		failingEvents: summary.failingEvents,
 		schedulesDeadlines: summary.schedulesDeadlines,
 		charted: h.history ? (h.charted ?? "events") : undefined,
 		bindings: summary.bindings

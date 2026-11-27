@@ -251,6 +251,10 @@ type state struct {
 	commandsQueued, deadlinesQueued int
 	failing, failingDeadlines       int
 
+	// failingEvents is the events that the balances projection is failing to
+	// handle, which are among the events that it has yet to handle.
+	failingEvents int
+
 	eventsPending int
 
 	// reconciling is the number of instances of the reconciliation process that
@@ -480,6 +484,13 @@ func (c *cluster) advance() {
 	if at := c.ticks % 40; at >= 20 {
 		c.state.failingDeadlines = 1 + (at-20)/7
 	}
+
+	// An event fails for the balances projection for ten seconds in every
+	// forty, while nothing else is failing.
+	c.state.failingEvents = 0
+	if at := c.ticks % 40; at < 10 {
+		c.state.failingEvents = 1
+	}
 }
 
 // supported is the metrics that each node reports, and whether it reports each
@@ -503,6 +514,7 @@ var supported = []struct {
 	{new(metricsgrpc.HandlerEventStreamLag), true},
 	{new(metricsgrpc.HandlerCommandsFailing), true},
 	{new(metricsgrpc.HandlerDeadlinesFailing), true},
+	{new(metricsgrpc.HandlerEventsFailing), true},
 	{new(metricsgrpc.HandlerCommandsHandled), false},
 	{new(metricsgrpc.HandlerDeadlinesHandled), false},
 	{new(metricsgrpc.HandlerDeadlinesCanceled), false},
@@ -661,7 +673,11 @@ func (c *cluster) readings(node int) []reading {
 	add(metricsgrpc.HandlerDeadlinesScheduled_builder{Subject: handlerMessageType(c.schedule, c.statementDue), CurrentCount: new(uint64(scheduled))}.Build(), c.schedule, c.statementDue)
 	add(metricsgrpc.HandlerDeadlinesFailing_builder{Subject: handlerMessageType(c.schedule, c.statementDue), CurrentCount: new(uint64(c.state.failingDeadlines))}.Build(), c.schedule, c.statementDue)
 	add(metricsgrpc.HandlerEventStreamLag_builder{Subject: handlerEventStream(c.schedule, c.streams[0]), Gauge: new(uint64(c.state.eventsPending))}.Build(), c.schedule, c.streams[0])
-	add(metricsgrpc.HandlerEventStreamLag_builder{Subject: handlerEventStream(c.balances, c.streams[0]), Gauge: new(uint64(c.state.eventsPending / 2))}.Build(), c.balances, c.streams[0])
+	add(metricsgrpc.HandlerEventStreamLag_builder{Subject: handlerEventStream(c.balances, c.streams[0]), Gauge: new(uint64(c.state.eventsPending/2 + c.state.failingEvents))}.Build(), c.balances, c.streams[0])
+	add(metricsgrpc.HandlerEventsFailing_builder{Subject: handlerMessageType(c.balances, c.accountOpened), CurrentCount: new(uint64(c.state.failingEvents))}.Build(), c.balances, c.accountOpened)
+	add(metricsgrpc.HandlerEventsFailing_builder{Subject: handlerMessageType(c.schedule, c.accountOpened), CurrentCount: proto.Uint64(0)}.Build(), c.schedule, c.accountOpened)
+	add(metricsgrpc.HandlerEventsFailing_builder{Subject: handlerMessageType(c.reconciliation, c.accountOpened), CurrentCount: proto.Uint64(0)}.Build(), c.reconciliation, c.accountOpened)
+	add(metricsgrpc.HandlerEventsFailing_builder{Subject: handlerMessageType(c.archive, c.accountOpened), CurrentCount: proto.Uint64(0)}.Build(), c.archive, c.accountOpened)
 
 	add(metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageType(c.account, c.openAccount), CumulativeCount: new(part("commands.account"))}.Build(), c.account, c.openAccount)
 	add(metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageType(c.mailer, c.sendStatement), CumulativeCount: new(part("commands.mailer"))}.Build(), c.mailer, c.sendStatement)

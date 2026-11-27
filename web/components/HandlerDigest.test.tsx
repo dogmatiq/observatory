@@ -129,6 +129,38 @@ test("an integration counts its ready commands with its failing ones beside them
 	expect(stats(container).commands).toMatch(/^3\+2/);
 });
 
+test("a projection counts the events that aren't failing, and then those that are, and has the failing accent", () => {
+	const { container } = digest("projection", {
+		unhandledEvents: 5,
+		failingEvents: 2,
+	});
+
+	expect(stats(container)).toEqual({
+		events: "3+2 and 2 messages failing",
+	});
+	expect(screen.getByRole("article").className).toContain("failing");
+});
+
+test("a process's failing events are set apart after its events, and its failing deadlines after its deadlines", () => {
+	const { container } = digest("process", {
+		schedulesDeadlines: true,
+		unhandledEvents: 4,
+		failingEvents: 1,
+		queuedMessages: 3,
+		failing: 2,
+	});
+
+	expect(stats(container).events).toMatch(/^3\+1/);
+	expect(stats(container).deadlines).toMatch(/^3\+2/);
+});
+
+test("a projection whose engine doesn't report failing events shows every event that it has yet to handle, with nothing set apart", () => {
+	const { container } = digest("projection", { unhandledEvents: 5 });
+
+	expect(stats(container)).toEqual({ events: "5" });
+	expect(screen.getByRole("article").className).not.toContain("failing");
+});
+
 test("a process that schedules no deadlines has no deadlines or bar", () => {
 	const { container } = digest("process", {
 		bindings: [{ id: "aaaaaaaa", instances: 4 }],

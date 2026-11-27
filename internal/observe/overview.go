@@ -605,8 +605,8 @@ type NodeRate struct {
 // supports the metric that it is derived from, or while the cluster has not
 // reported it.
 type HandlerSummary struct {
-	// Failing is the number of messages for the handler whose latest delivery
-	// attempt failed.
+	// Failing is the number of commands or deadlines that wait to be delivered
+	// to the handler and whose delivery has failed at least once.
 	Failing uint64 `json:"failing"`
 
 	// Instances is the number of an aggregate's instances. It is nil for other
@@ -621,6 +621,15 @@ type HandlerSummary struct {
 	// UnhandledEvents is the number of events that a process or a projection has
 	// yet to handle or skip, which is its lag summed over the event streams.
 	UnhandledEvents *uint64 `json:"unhandledEvents,omitempty"`
+
+	// FailingEvents is the number of events that a process or a projection has
+	// yet to handle and whose delivery to it has failed at least once. It is nil
+	// for other handlers.
+	//
+	// They are among UnhandledEvents too, because a handler reaches an offset on
+	// an event stream only when it has handled or skipped every event up to it,
+	// so a failing event is after the offset that the handler has reached.
+	FailingEvents *uint64 `json:"failingEvents,omitempty"`
 
 	// SchedulesDeadlines is true for a process that schedules deadlines.
 	SchedulesDeadlines bool `json:"schedulesDeadlines,omitempty"`
@@ -693,6 +702,11 @@ type handlerFigures struct {
 	// eventsUnhandled the events that it has yet to handle or skip. Each is nil
 	// if no sample gives it.
 	commandsReady, deadlinesReady, eventsUnhandled *uint64
+
+	// eventsFailing is the events that the handler has yet to handle and whose
+	// delivery has failed at least once, or nil if no sample gives it. failing
+	// is the commands and deadlines that are failing.
+	eventsFailing *uint64
 
 	failing                                        uint64
 	eventsRecorded, eventsHandled, commandsHandled summedRate
@@ -785,6 +799,8 @@ func figuresOf(samples []ClusterSample) figures {
 			handler(m.GetSubject().GetHandlerKey()).failing += v
 		case *metricsgrpc.HandlerDeadlinesFailing:
 			handler(m.GetSubject().GetHandlerKey()).failing += v
+		case *metricsgrpc.HandlerEventsFailing:
+			count(&handler(m.GetSubject().GetHandlerKey()).eventsFailing, v)
 		case *metricsgrpc.HandlerCommandsHandled:
 			handler(m.GetSubject().GetHandlerKey()).commandsHandled.add(s)
 			f.handled.add(s)
@@ -1105,6 +1121,7 @@ func handlerCards(
 		case configpb.HandlerType_HANDLER_TYPE_PROCESS:
 			s.QueuedMessages = figs.deadlinesReady
 			s.UnhandledEvents = figs.eventsUnhandled
+			s.FailingEvents = figs.eventsFailing
 			recorded = &figs.eventsHandled
 			s.SchedulesDeadlines = routes(h, configpb.RouteType_ROUTE_TYPE_SCHEDULES_DEADLINE)
 			if supported[metric(new(metricsgrpc.ProcessInstanceQueueBindings))] {
@@ -1124,6 +1141,7 @@ func handlerCards(
 
 		case configpb.HandlerType_HANDLER_TYPE_PROJECTION:
 			s.UnhandledEvents = figs.eventsUnhandled
+			s.FailingEvents = figs.eventsFailing
 			recorded = &figs.eventsHandled
 		}
 
