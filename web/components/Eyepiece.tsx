@@ -74,9 +74,11 @@ export function Eyepiece({
 	);
 	const backdrop = useMemo(() => backdropOf(whole), [whole]);
 	const total = useMemo(() => totalOf(sites), [sites]);
+	// The telescope stays on a disturbance for as long as it is annotated, which
+	// is a while after its signal returns, so that it turns away once.
 	const disturbed = useMemo(() => {
 		const ids = observations.flatMap((e) =>
-			e.kind === "disturbance" && !e.over ? e.stars : [],
+			e.kind === "disturbance" ? e.stars : [],
 		);
 		return ids.length === 0
 			? undefined
@@ -116,7 +118,21 @@ export function Eyepiece({
 
 		const target = disturbed ?? (still ? whole : wander(whole, seconds));
 		const v = view.current;
-		const slow = dt / 3;
+		// The telescope turns to a new part of the sky slowly, in about fifteen
+		// seconds, and while it turns, nothing new is annotated, the arrows are
+		// lifted and the handlers' annotations fade: an annotation stays where it
+		// was written, and what it points at moves under it.
+		const slow = dt / 15;
+		const turning =
+			v !== undefined &&
+			!still &&
+			Math.max(
+				Math.abs(v.x + v.w / 2 - (target.x + target.w / 2)),
+				Math.abs(v.y + v.h / 2 - (target.y + target.h / 2)),
+				Math.abs(v.w - target.w),
+				Math.abs(v.h - target.h),
+			) >
+				target.w * 0.03;
 		view.current =
 			v === undefined || still
 				? target
@@ -316,7 +332,9 @@ export function Eyepiece({
 				goneAt.current = t;
 			} else if (
 				t < w.until &&
-				(!inView(o) || (t - w.from > fadeIn + readFor && untrue(o.o, w.seen)))
+				(turning ||
+					!inView(o) ||
+					(t - w.from > fadeIn + readFor && untrue(o.o, w.seen)))
 			) {
 				w.until = t;
 			}
@@ -330,6 +348,7 @@ export function Eyepiece({
 		const fading = rota.current.size > showing.length;
 		if (
 			!still &&
+			!turning &&
 			margins &&
 			showing.length < 3 &&
 			!fading &&
@@ -762,9 +781,11 @@ export function Eyepiece({
 				ty - Math.sin(head + 0.45) * 7,
 			);
 			// An arrow goes while what it is about is out of the eyepiece's view,
-			// quickly, even while its words take their time to fade, so that it
-			// never points outside the eyepiece.
-			const inSight = Math.hypot(n.x - cx, n.y - cy) < r * 0.97 ? 1 : 0;
+			// or while the telescope turns, quickly, even while its words take
+			// their time to fade, so that it never points outside the eyepiece or
+			// sweeps across it.
+			const inSight =
+				!turning && Math.hypot(n.x - cx, n.y - cy) < r * 0.97 ? 1 : 0;
 			const aimed = still
 				? inSight
 				: approach(aims.current.get(n.id) ?? inSight, inSight, dt * 4);

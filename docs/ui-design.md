@@ -929,11 +929,21 @@ looking at, not for finding one's way, but everything in it is real.
   stars, which has an annotation of its own._
 
 - While there is a disturbance, the telescope is fitted to all of the
-  disturbances and stays there. Otherwise, it wanders the sky slowly, without
-  stopping.
+  disturbances and stays there, for as long as any of them is annotated, which
+  is a while after its signal returns. Otherwise, it wanders the sky slowly,
+  without stopping, crossing it in about 25 minutes.
 
   _Why: turning back and forth between the whole sky and what was wrong was
   annoying._
+
+- The telescope turns to a new part of the sky slowly, in about fifteen
+  seconds. While it turns, nothing new is annotated, the arrows are lifted at
+  once, and the handlers' annotations fade. An arrow is also lifted as soon as
+  its star leaves the eyepiece's view.
+
+  _Why: an annotation stays where it was written, so while the sky moves under
+  it, its arrow would sweep across the eyepiece, cross others, or point outside
+  it._
 
 - Faint stars behind the sky stand for nothing, so they are smaller and
   dimmer than any handler's star.
