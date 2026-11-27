@@ -1,13 +1,12 @@
 import type { HandlerKind } from "../model.ts";
 import { names } from "./site.ts";
-import { universe } from "./universe.ts";
 
 /**
- * What the universe view shows, down to each handler, for designing it at three
- * scales: a small installation of three applications at no site, a middling one
- * of one site, and the largest that the Observatory is designed for, of ten
- * sites. It is not live data. The numbers and the routes are made up, and are
- * the same each time.
+ * What the universe view shows, down to each handler, for designing it: an
+ * installation of production and staging, and installations of any size, from
+ * one application to the largest that the Observatory is designed for. It is
+ * not live data. The numbers and the routes are made up, and are the same each
+ * time.
  */
 
 /** SkyHandler is one handler of an application. */
@@ -207,17 +206,6 @@ function withFailing(app: SkyApplication, n: number): SkyApplication {
 	};
 }
 
-/** A small installation: three applications at no site, one with failing messages. */
-export const smallSky: SkySite[] = [
-	{
-		applications: [
-			applicationOf("accounts", keyOf(1), 11),
-			withFailing(applicationOf("payments", keyOf(2), 23), 3),
-			applicationOf("notifications", keyOf(3), 37),
-		],
-	},
-];
-
 /**
  * A middling installation, whose sites are environments rather than places: the
  * same six applications in production and in staging, where they are much
@@ -250,23 +238,6 @@ export const middleSky: SkySite[] = [
 	},
 	{ applications: [applicationOf("sandbox", keyOf(10), 101, 0.3)] },
 ];
-
-/**
- * The largest installation: the ten sites of the site fixtures, each application
- * with its handlers.
- */
-export const largeSky: SkySite[] = universe.map((s, i) => ({
-	site: s.site,
-	applications: s.applications.map((a, j) => ({
-		...applicationOf(
-			a.application.name,
-			a.application.key,
-			i * 1000 + j + 1 + names.indexOf(a.application.name),
-		),
-		nodes: a.nodes,
-		coverage: a.coverage,
-	})),
-}));
 
 /** The sites that an installation adds as it grows, in order, after production and staging. */
 const regions = [

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { installationOf } from "../fixtures/sky.ts";
 import { nounFor } from "../lib/format.ts";
-import { UniverseSky } from "./UniverseSky.tsx";
+import { StarField } from "./StarField.tsx";
 
 /**
  * The numbers of applications that the timelapse shows, one for each of its
@@ -78,7 +78,7 @@ export function UniverseTimelapse() {
 					{nounFor(handlers, "handler", "handlers")}
 				</span>
 			</div>
-			<UniverseSky sites={sites} />
+			<StarField sites={sites} />
 		</div>
 	);
 }

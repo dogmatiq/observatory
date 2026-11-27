@@ -152,7 +152,7 @@ function historyOf(last: number, seed: number): Chart {
  * figures that vary from one application to another as a real site's do: most
  * are quiet, and a few are busy.
  */
-export function applicationAt(i: number): SiteApplication {
+function applicationAt(i: number): SiteApplication {
 	const r = random(i + 1);
 	const busy = r() ** 3;
 	const nodes = 1 + Math.floor(r() * 6);
