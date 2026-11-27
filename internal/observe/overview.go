@@ -628,7 +628,9 @@ type HandlerSummary struct {
 	//
 	// They are among UnhandledEvents too, because a handler reaches an offset on
 	// an event stream only when it has handled or skipped every event up to it,
-	// so a failing event is after the offset that the handler has reached.
+	// so a failing event is after the offset that the handler has reached. The
+	// engine measures the two at different moments, so for a moment after one
+	// changes, FailingEvents can be more than UnhandledEvents.
 	FailingEvents *uint64 `json:"failingEvents,omitempty"`
 
 	// SchedulesDeadlines is true for a process that schedules deadlines.

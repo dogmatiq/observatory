@@ -1026,7 +1026,6 @@ const sky = "#d9dde6";
 /** A side of the eyepiece. */
 type Side = "left" | "right";
 
-/** An annotation in a margin, and what it is about. */
 /** Spot is where an annotation is written in a margin. */
 interface Spot {
 	side: Side;
@@ -1034,6 +1033,7 @@ interface Spot {
 	tall: number;
 }
 
+/** An annotation in a margin, and what it is about. */
 interface Annotation {
 	id: string;
 	el: HTMLElement;

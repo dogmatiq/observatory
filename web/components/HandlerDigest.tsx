@@ -224,7 +224,9 @@ function Summary({
 			// The events that are failing are among those that the handler has yet
 			// to handle, because it hasn't got past them, so they are taken out of
 			// the number and set apart after it, as in "2 +1", and the two add up
-			// to every event that it has yet to handle.
+			// to every event that it has yet to handle. The engine measures the two
+			// counts at different moments, so the number is never less than zero
+			// while one has changed and the other hasn't yet.
 			const { failingEvents } = summary;
 			stats.push({
 				id: "events",
