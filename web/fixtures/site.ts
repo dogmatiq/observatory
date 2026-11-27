@@ -7,7 +7,7 @@ import type { Chart, SiteApplication, SiteData } from "../model.ts";
  */
 
 /** The names of the applications, in the order of their names. */
-const names = [
+export const names = [
 	"accounts",
 	"address-book",
 	"alerts",
@@ -152,7 +152,7 @@ function historyOf(last: number, seed: number): Chart {
  * figures that vary from one application to another as a real site's do: most
  * are quiet, and a few are busy.
  */
-function applicationAt(i: number): SiteApplication {
+export function applicationAt(i: number): SiteApplication {
 	const r = random(i + 1);
 	const busy = r() ** 3;
 	const nodes = 1 + Math.floor(r() * 6);

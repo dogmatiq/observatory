@@ -6,6 +6,7 @@ import {
 	siteOf,
 	withSignal,
 } from "../fixtures/site.ts";
+import { universe } from "../fixtures/universe.ts";
 import { cn } from "../lib/cn.ts";
 import { Covered } from "../lib/distrust.tsx";
 import { LiveData } from "../lib/live.tsx";
@@ -45,6 +46,7 @@ import {
 } from "./SiteView.tsx";
 import { noSignalFromEngine } from "./statuses.ts";
 import { TitleBar } from "./TitleBar.tsx";
+import { UniverseView } from "./UniverseView.tsx";
 
 /**
  * ReviewPage shows every state of the tiles that are being worked on, or that
@@ -62,6 +64,47 @@ import { TitleBar } from "./TitleBar.tsx";
 export function ReviewPage() {
 	return (
 		<Review>
+			<Tile
+				code="UV"
+				title="Universe view: layout"
+				note="The home page: every site that the Observatory sees, with each of its applications as a star, so that a reader takes in everything at a glance and goes from there to a site or an application. It is designed here in chunks, one at a time; this chunk is the layout only. The figures are made up, at the scale that the view is designed for: ten sites, with from about a hundred applications down to ten, and four applications at no site."
+			>
+				<Part
+					step={0}
+					title="The sky of sites"
+					deciding="How the sites and their applications are laid out: as constellations side by side, as slices of one round star chart, or as round fields of view side by side."
+					notDeciding="What a star's size, color and blur mean, which come in the states chunk; the words of the readout and of the labels, such as &quot;no site&quot;; the colors of the view; whether the page has anything above or below the sky, such as totals; how the view moves when an application's signal stops."
+					note="In each, a star is an application: its size is its events per minute, it is orange while it has failing messages, a red ring while there is no signal from it, and blurred while only some of its nodes send one. Point at a star to see its name and figure in the readout at the top right, or press it to go to its application; press a site's name to go to its site. On a touch screen, the first tap on a star shows its readout, and a second tap goes to its application. eu-west has two applications with no signal and one partly sending a signal; us-east and ap-east have one each with no signal; and eu-west, ap-south and sa-east have some with failing messages."
+				>
+					<State
+						label="Constellations"
+						recommendation="Approve. Each site is its own constellation, with its name under it, so a reader finds a site by name and sees how big and how busy it is, and the faint figure joining its busiest stars makes it read as a sky rather than a chart."
+						wide
+					>
+						<UniverseView sites={universe} layout="constellations" />
+					</State>
+					<Choices
+						of="A"
+						title="the layout"
+						framed={false}
+						choices={[
+							[
+								"One round star chart, a slice for each site, busier applications nearer the middle",
+								<UniverseView
+									key="planisphere"
+									sites={universe}
+									layout="planisphere"
+								/>,
+							],
+							[
+								"A round field of view for each site, side by side",
+								<UniverseView key="fields" sites={universe} layout="fields" />,
+							],
+						]}
+					/>
+				</Part>
+			</Tile>
+
 			<Tile
 				code="SL"
 				title="Site view: layout"

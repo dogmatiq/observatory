@@ -1224,6 +1224,8 @@ Tick each item when it is done, and write the pull request or commit that did it
   translation, with its translator.
 - Later: a home page that shows everything the Observatory sees at once, in a very stylized way, themed as a star field
   or an observatory, as the skies and the moon are.
+- Later: the general navigation between the views, which needs sorting out (said on 27 Nov, when the universe view was
+  started first).
 - Decided: the line under a tile's headline, which gives the headline's unit and the figures that go with it, is called
   its particulars, in place of "detail line", in the design doc and in the code (`MetricTile`'s `particulars`).
 - Later: feedback on whether things are getting better. Wherever a bar's card gives advice, such as "An even spread across
