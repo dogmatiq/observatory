@@ -88,6 +88,7 @@ export function Eyepiece({
 	const last = useRef(0);
 	const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
 	const shown = useRef(new Map<string, number>());
+	const aims = useRef(new Map<string, number>());
 	const elements = useRef(new Map<string, HTMLElement>());
 	const rota = useRef(new Map<string, Annotated>());
 	const nextAt = useRef(firstAnnotation);
@@ -760,7 +761,22 @@ export function Eyepiece({
 				tx - Math.cos(head + 0.45) * 7,
 				ty - Math.sin(head + 0.45) * 7,
 			);
-			arrows.push({ alpha, path });
+			// An arrow goes while what it is about is out of the eyepiece's view,
+			// quickly, even while its words take their time to fade, so that it
+			// never points outside the eyepiece.
+			const inSight = Math.hypot(n.x - cx, n.y - cy) < r * 0.97 ? 1 : 0;
+			const aimed = still
+				? inSight
+				: approach(aims.current.get(n.id) ?? inSight, inSight, dt * 4);
+			aims.current.set(n.id, aimed);
+			if (aimed > 0.01) {
+				arrows.push({ alpha: alpha * aimed, path });
+			}
+		}
+		for (const id of [...aims.current.keys()]) {
+			if (!annotations.some((n) => n.id === id)) {
+				aims.current.delete(id);
+			}
 		}
 
 		// An arrow is in the margin's ink where it crosses the margin, and in
@@ -1414,15 +1430,17 @@ function handCircle(
  * wander returns where the telescope looks while nothing needs it: a part of
  * the sky three fifths the size of the whole, though never smaller than one
  * application seen up close, whose middle drifts slowly and without stopping
- * across the whole, by the time in seconds.
+ * across the whole, by the time in seconds. It goes from one side to the other
+ * and back in about 25 minutes, and from the top to the bottom and back in
+ * about 35, so that it is seen to have moved, not seen moving.
  */
 function wander(whole: Box, seconds: number): Box {
 	const w = Math.min(whole.w, Math.max(120, whole.w * 0.6));
 	const h = Math.min(whole.h, Math.max(80, whole.h * 0.6));
 	const x =
-		whole.x + whole.w / 2 + ((whole.w - w) / 2) * Math.sin(seconds / 120);
+		whole.x + whole.w / 2 + ((whole.w - w) / 2) * Math.sin(seconds / 240);
 	const y =
-		whole.y + whole.h / 2 + ((whole.h - h) / 2) * Math.sin(seconds / 170 + 1);
+		whole.y + whole.h / 2 + ((whole.h - h) / 2) * Math.sin(seconds / 340 + 1);
 	return { x: x - w / 2, y: y - h / 2, w, h };
 }
 
