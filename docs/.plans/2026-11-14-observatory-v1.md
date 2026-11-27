@@ -1252,6 +1252,7 @@ needs:
   `Survey` draws it from the API's stream of the sky at `/-/survey`; it is still to become the home page, at `/`, with the general navigation.
 - Later: the general navigation between the views, which needs sorting out (said on 27 Nov, when the universe view was
   started first).
+- Later: a faint texture on the page's background (said on 28 Nov).
 - Later: support for `HandlerEventStreamStaleness`, which the spec defines from dogmatiq/protobuf 0.13.0 and the
   Observatory doesn't read yet (said on 28 Nov). Its value is a time, not a count, so it needs its own reading and its
   own rule for combining the nodes' samples, and a place in the views.

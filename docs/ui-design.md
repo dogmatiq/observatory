@@ -887,6 +887,13 @@ looking at, not for finding one's way, but everything in it is real.
   annotation takes a gap in the margin and never moves an older one. A
   disturbance's annotation is shown for as long as it is in view.
 
+- An annotation stays where it was first written until it fades, as a note
+  in a margin would; only its arrow follows its star as the sky drifts. It is
+  placed again only when the window changes size.
+
+  _Why: words that move about read as a machine rearranging itself, not as a
+  hand-written note._
+
 - Where the window is too narrow for margins, nothing is annotated but the
   star that is pointed at or tapped. Its annotation is written inside the
   eyepiece, in the sky's ink, near its top or bottom edge or beside the star

@@ -87,13 +87,15 @@ export function Eyepiece({
 	const born = useRef(new Map<string, number>());
 	const last = useRef(0);
 	const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
-	const sides = useRef(new Map<string, Side>());
 	const shown = useRef(new Map<string, number>());
 	const elements = useRef(new Map<string, HTMLElement>());
 	const rota = useRef(new Map<string, Annotated>());
 	const nextAt = useRef(firstAnnotation);
 	const goneAt = useRef(Number.NEGATIVE_INFINITY);
-	const tops = useRef(new Map<string, number>());
+	// spots is where each annotation in the margins was written, for the size
+	// of the canvas that spotsFor gives.
+	const spots = useRef(new Map<string, Spot>());
+	const spotsFor = useRef("");
 	const lastNoted = useRef(new Map<string, number>());
 	const [noting, setNoting] = useState<{ id: string; parts: Part[] }[]>([]);
 	const cornerEl = useRef<HTMLDivElement>(null);
@@ -564,6 +566,9 @@ export function Eyepiece({
 			cornerFits.current = roomy;
 			tellCorner.current?.(roomy);
 		}
+		// The corner's last line is level with the bottom of the eyepiece,
+		// wherever that is in the canvas.
+		const foot = Math.max(0, height - (cy + rim));
 		if (c) {
 			const display = roomy ? "" : "none";
 			if (c.style.display !== display) {
@@ -574,9 +579,6 @@ export function Eyepiece({
 			if (c.style.width !== w) {
 				c.style.width = w;
 			}
-			// The corner's last line is level with the bottom of the eyepiece,
-			// wherever that is in the canvas.
-			const foot = Math.max(0, height - (cy + rim));
 			const b = `${foot.toFixed(1)}px`;
 			if (c.style.bottom !== b) {
 				c.style.bottom = b;
@@ -600,7 +602,13 @@ export function Eyepiece({
 		if (!margins) {
 			return;
 		}
-		const cornerTall = roomy ? (c?.offsetHeight ?? 0) : 0;
+		// The annotations on the right keep clear of the top of the corner, which
+		// is as far above the bottom of the eyepiece as the corner is tall. An
+		// annotation on the right is tilted down from the eyepiece, so its
+		// far end hangs lower than its box by as much as the tilt drops it over
+		// its width, and it keeps clear of the corner by that much more.
+		const cornerTop = roomy && c ? height - foot - c.offsetHeight : undefined;
+		const tilt = room * Math.sin((3 * Math.PI) / 180);
 
 		// Each annotation is as wide as the margin has room for, and its height is
 		// read once they all are.
@@ -614,97 +622,73 @@ export function Eyepiece({
 			n.tall = n.el.offsetHeight;
 		}
 
-		// Each annotation is on the side of its object, and stays there until the
-		// object is well over to the other side, so that it doesn't flip back and
-		// forth.
-		for (const n of annotations) {
-			const was = sides.current.get(n.id);
-			n.side =
-				was === "left" && n.x < cx + r * 0.15
-					? "left"
-					: was === "right" && n.x > cx - r * 0.15
-						? "right"
-						: n.x < cx
-							? "left"
-							: "right";
-			sides.current.set(n.id, n.side);
-		}
-
-		// A side whose annotations don't fit, such as the right with the corner in it,
-		// gives its annotations nearest the middle to the other side until they do,
-		// while the other side has room.
+		// An annotation is written in one place, as a note in a margin is: it
+		// stays where it was first put until it fades, and only its arrow
+		// follows what it is about as the sky drifts. A new annotation goes on
+		// the side of what it is about, as near to level with it as the
+		// annotations already there leave room for, or on the other side if
+		// there is no room, so that it finds a gap and never pushes another
+		// aside. The places are chosen again only when the canvas changes size.
 		const gap = 14;
-		const space = {
-			left: height - 16,
-			right: height - 16 - (cornerTall > 0 ? cornerTall + gap : 0),
+		const floors = {
+			left: height - 8,
+			right: cornerTop === undefined ? height - 8 : cornerTop - gap - tilt,
 		};
-		const used = (side: Side) =>
-			annotations
-				.filter((n) => n.side === side)
-				.reduce((t, n) => t + n.tall + gap, -gap);
-		for (const [from, to] of [
-			["right", "left"],
-			["left", "right"],
-		] as const) {
-			const movable = annotations
-				.filter((n) => n.side === from)
-				.sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx));
-			for (const n of movable) {
-				if (used(from) <= space[from] || used(to) + gap + n.tall > space[to]) {
-					break;
-				}
-				n.side = to;
-				sides.current.set(n.id, to);
+		const layout = `${width}x${height}`;
+		if (spotsFor.current !== layout) {
+			spotsFor.current = layout;
+			spots.current.clear();
+		}
+		for (const id of [...spots.current.keys()]) {
+			if (!annotations.some((n) => n.id === id)) {
+				spots.current.delete(id);
 			}
 		}
-
-		// The annotations on each side are placed oldest first: a disturbance's, then
-		// the handlers' in the order that they came. Each goes as near to level
-		// with what it is about as the annotations placed before it leave room for, so
-		// that a new annotation finds a gap and never pushes an older one aside. An
-		// annotation glides to its place as what it is about drifts.
 		const age = (n: Annotation) =>
 			n.id === "pointed"
 				? Number.POSITIVE_INFINITY
 				: (rota.current.get(n.id)?.from ?? Number.NEGATIVE_INFINITY);
-		for (const side of ["left", "right"] as const) {
-			const floor =
-				height -
-				8 -
-				(side === "right" && cornerTall > 0 ? cornerTall + gap : 0);
-			const placed: { top: number; bottom: number }[] = [];
-			const column = annotations
-				.filter((n) => n.side === side)
-				.sort((a, b) => age(a) - age(b));
-			for (const n of column) {
-				const clamp = (v: number) => Math.min(Math.max(v, 8), floor - n.tall);
-				const want = clamp(n.y - n.tall / 2);
+		for (const n of [...annotations].sort((a, b) => age(a) - age(b))) {
+			const spot = spots.current.get(n.id);
+			if (spot) {
+				n.side = spot.side;
+				n.top = spot.top;
+				continue;
+			}
+			const near = n.x < cx ? "left" : "right";
+			const far = near === "left" ? "right" : "left";
+			const place = (side: Side) => {
+				const floor = floors[side];
+				const taken = [...spots.current.values()].filter(
+					(p) => p.side === side,
+				);
+				const want = Math.min(Math.max(n.y - n.tall / 2, 8), floor - n.tall);
 				const fits = (top: number) =>
 					top >= 8 &&
 					top + n.tall <= floor &&
-					placed.every(
-						(p) => top + n.tall + gap <= p.top || top >= p.bottom + gap,
+					taken.every(
+						(p) => top + n.tall + gap <= p.top || top >= p.top + p.tall + gap,
 					);
 				const options = [
 					want,
-					...placed.flatMap((p) => [p.top - gap - n.tall, p.bottom + gap]),
+					...taken.flatMap((p) => [p.top - gap - n.tall, p.top + p.tall + gap]),
 				].filter(fits);
-				const target = options.length
+				return options.length
 					? options.reduce((a, b) =>
 							Math.abs(b - want) < Math.abs(a - want) ? b : a,
 						)
-					: want;
-				const was = tops.current.get(n.id);
-				n.top =
-					was === undefined || still ? target : approach(was, target, dt / 2);
-				tops.current.set(n.id, n.top);
-				placed.push({ top: target, bottom: target + n.tall });
-			}
-		}
-		for (const id of [...tops.current.keys()]) {
-			if (!annotations.some((n) => n.id === id)) {
-				tops.current.delete(id);
-			}
+					: undefined;
+			};
+			// Where neither side has room, the annotation goes as near to level
+			// with what it is about as its own side allows, over the others.
+			const top = place(near);
+			const other = top === undefined ? place(far) : undefined;
+			n.side = top === undefined && other !== undefined ? far : near;
+			n.top =
+				top ??
+				other ??
+				Math.min(Math.max(n.y - n.tall / 2, 8), floors[near] - n.tall);
+			spots.current.set(n.id, { side: n.side, top: n.top, tall: n.tall });
 		}
 
 		// Annotations fade in as their objects come into view, and fade back while a
@@ -1032,6 +1016,13 @@ const sky = "#d9dde6";
 type Side = "left" | "right";
 
 /** An annotation in a margin, and what it is about. */
+/** Spot is where an annotation is written in a margin. */
+interface Spot {
+	side: Side;
+	top: number;
+	tall: number;
+}
+
 interface Annotation {
 	id: string;
 	el: HTMLElement;
