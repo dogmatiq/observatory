@@ -440,8 +440,9 @@ export function CompactDigests({
  * red at the right of its name, as `alert` says. Its figures keep their places,
  * as zeros that are not available, which glitch when the signal stops, so that
  * the blur alone says how far a figure is trusted and the red alone says that
- * there is no signal. An application with failing messages has the orange
- * accent. While only some of its nodes are sending a signal, its figures are
+ * there is no signal. An application with failing messages in its queues,
+ * or with handlers that are failing to handle events, has the orange accent.
+ * While only some of its nodes are sending a signal, its figures are
  * blurred by how few are, by the coverage rule.
  */
 function CompactDigest({
@@ -454,7 +455,10 @@ function CompactDigest({
 	alert: DigestAlert;
 }) {
 	const out = app.nodes === 0;
-	const failing = app.queues?.failing ?? 0;
+	// The accent counts the failing events of the application's handlers as
+	// well as the failing messages in its queues, though only the queues'
+	// figure is shown.
+	const failing = (app.queues?.failing ?? 0) + (app.failingEvents ?? 0);
 	const accent = out ? "bad" : failing > 0 ? "failing" : undefined;
 
 	const nameId = useId();

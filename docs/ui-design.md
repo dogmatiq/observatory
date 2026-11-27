@@ -626,7 +626,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
     the same way: the number is those that aren't failing, and the "+N" those
     that are, which add up to every event that it has yet to handle. A handler
     with failing events has the failing accent, as one with failing commands
-    or deadlines does, and the survey counts them among its failing messages.
+    or deadlines does, and so does its application's digest on the site view.
+    The survey counts them among the handler's failing messages.
   - When a "+N" first appears, it grows from nothing beside the number and
     glitches once. For a viewer who asks for less motion, it just appears.
 

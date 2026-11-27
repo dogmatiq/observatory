@@ -128,13 +128,17 @@
 //     "rates.throughput" is for a cluster, without "of". "coverage" is as it
 //     is for "events".
 //   - "applications": each application at the site, keyed by its key, each
-//     {"name", "nodes", "coverage", "events", "queues"}. "nodes" is the nodes
+//     {"name", "nodes", "coverage", "events", "queues", "failingEvents"}.
+//     "nodes" is the nodes
 //     of every cluster that runs the application at the site, keyed by ID, each
 //     {"noSignal"} as it is for a cluster. "coverage" is the lowest share of the
 //     application's nodes that report the metrics of its figures, and is absent
 //     if every node does. "events" is {"rate", "streams"} and "queues" is
 //     {"messages", "failing", "queues"}, as they are for the site, and each is
 //     absent if the application's engine doesn't support them.
+//     "failingEvents" is the events that the application's processes and
+//     projections are failing to handle, as "failingEvents" is for a handler
+//     on the cluster view, added up, and is absent if no node reports them.
 //
 // The time series are "events" and "throughput", the sums of those of every
 // cluster at the site.

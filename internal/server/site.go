@@ -222,6 +222,10 @@ func siteDocumentOf(view observe.SiteView) map[string]any {
 			app["queues"] = queues
 		}
 
+		if a.FailingEvents != nil {
+			app["failingEvents"] = *a.FailingEvents
+		}
+
 		applications[a.Application.Key] = app
 	}
 	doc["applications"] = applications

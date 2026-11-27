@@ -1047,6 +1047,25 @@ test("selectSite leaves out the site's rate of events when no engine supports it
 	});
 });
 
+test("selectSite gives an application's failing events, and leaves them out when the document doesn't give them", () => {
+	const s = applied([
+		changed({
+			site: { name: "eu-west", key: "s1" },
+			applications: {
+				a1: { name: "statements", nodes: {}, failingEvents: 2 },
+				a2: { name: "billing", nodes: {} },
+			},
+		}),
+		0,
+	]);
+
+	const apps = selectSite(s, 0)?.applications ?? [];
+	expect(apps.find((a) => a.application.key === "a1")?.failingEvents).toBe(2);
+	expect(apps.find((a) => a.application.key === "a2")).not.toHaveProperty(
+		"failingEvents",
+	);
+});
+
 test("selectSite doesn't give a site view of a document with no applications", () => {
 	const s = applied([changed({ site: { name: "eu-west", key: "s1" } }), 0]);
 

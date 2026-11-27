@@ -1028,6 +1028,11 @@ function siteApplicationOf(
 		}
 	}
 
+	const failingEvents = maybeNumber(a.failingEvents, "failingEvents");
+	if (failingEvents !== undefined) {
+		app.failingEvents = failingEvents;
+	}
+
 	return app;
 }
 

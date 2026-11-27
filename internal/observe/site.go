@@ -101,6 +101,12 @@ type SiteApplication struct {
 	// Queues is the application's messages in queues, if its engine supports
 	// them.
 	Queues *ApplicationQueues `json:"queues,omitempty"`
+
+	// FailingEvents is the number of events that the application's processes
+	// and projections have yet to handle and whose delivery has failed at least
+	// once, as [HandlerSummary.FailingEvents] counts them, added up. It is nil
+	// if no node of a live cluster reports them for any handler.
+	FailingEvents *uint64 `json:"failingEvents,omitempty"`
 }
 
 // ApplicationEvents is the events of one application at a site.
@@ -119,7 +125,8 @@ type ApplicationQueues struct {
 	// Messages is the number of messages that are ready to be delivered now.
 	Messages uint64 `json:"messages"`
 
-	// Failing is the number of messages whose latest delivery attempt failed.
+	// Failing is the number of messages in the queues whose delivery has
+	// failed at least once.
 	Failing uint64 `json:"failing"`
 
 	// Queues is the number of the application's queues. It is nil if its engine
@@ -199,6 +206,17 @@ func SiteViewOf(site *Site, applications [][]ClusterView) SiteView {
 					app.Queues.Failing += q.Failing
 					if q.Queues != nil {
 						app.Queues.Queues = addCount(app.Queues.Queues, len(q.Queues))
+					}
+				}
+			}
+
+			if live {
+				for _, h := range o.Handlers {
+					if f := h.Summary.FailingEvents; f != nil {
+						if app.FailingEvents == nil {
+							app.FailingEvents = new(uint64)
+						}
+						*app.FailingEvents += *f
 					}
 				}
 			}

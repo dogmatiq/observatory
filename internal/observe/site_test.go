@@ -211,6 +211,37 @@ func TestSiteViewOf(t *testing.T) {
 		}
 	})
 
+	t.Run("it adds up the failing events of an application's handlers over its live clusters", func(t *testing.T) {
+		withHandlers := func(view ClusterView, failing ...*uint64) ClusterView {
+			for _, f := range failing {
+				view.Overview.Handlers = append(view.Overview.Handlers, HandlerCard{Summary: HandlerSummary{FailingEvents: f}})
+			}
+			return view
+		}
+
+		view := SiteViewOf(nil, [][]ClusterView{
+			{
+				withHandlers(cluster(statements, []string{"a"}, nil, nil), new(uint64(1)), nil, new(uint64(2))),
+				withHandlers(cluster(statements, []string{"b"}, nil, nil), new(uint64(4))),
+				down(withHandlers(cluster(statements, []string{"c"}, nil, nil), new(uint64(8)))),
+			},
+			{
+				withHandlers(cluster(billing, []string{"d"}, nil, nil), nil),
+			},
+		})
+
+		failing := map[string]*uint64{}
+		for _, a := range view.Applications {
+			failing[a.Application.Name] = a.FailingEvents
+		}
+		if got := failing["statements"]; got == nil || *got != 7 {
+			t.Fatalf("got %v failing events for statements, want 7", got)
+		}
+		if got := failing["billing"]; got != nil {
+			t.Fatalf("got %v failing events for billing, want none", *got)
+		}
+	})
+
 	t.Run("it counts a cluster that is down as one node that doesn't report", func(t *testing.T) {
 		view := SiteViewOf(nil, [][]ClusterView{
 			{cluster(statements, []string{"a"}, &EventsTile{}, nil)},

@@ -171,6 +171,13 @@ export interface SiteApplication {
 	 * failing, if the engine supports them.
 	 */
 	queues?: { messages: number; failing: number; queues?: number };
+
+	/**
+	 * The number of events that the application's processes and projections
+	 * have yet to handle and whose delivery has failed at least once. Absent if
+	 * the engine doesn't report it.
+	 */
+	failingEvents?: number;
 }
 
 /**

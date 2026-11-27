@@ -151,6 +151,20 @@ test("a compact digest has no flag while its rate is known and its application s
 	expect(within(digest).queryByText(/samples|signal/)).toBeNull();
 });
 
+test("a compact digest has the failing accent while its application's handlers are failing to handle events, though its queues have none failing", () => {
+	const app = siteApplications[0] as (typeof siteApplications)[number];
+	const quiet = { ...app, queues: app.queues && { ...app.queues, failing: 0 } };
+	const { rerender } = render(<SiteBreakdown data={siteOf([quiet], euWest)} />);
+	const digest = () =>
+		screen.getByRole("article", { name: app.application.name });
+	expect(digest().className).not.toContain("failing");
+
+	rerender(
+		<SiteBreakdown data={siteOf([{ ...quiet, failingEvents: 1 }], euWest)} />,
+	);
+	expect(digest().className).toContain("failing");
+});
+
 test("a compact digest whose figures only some of its application's nodes report says so by its flag", async () => {
 	const app = siteApplications[0] as (typeof siteApplications)[number];
 	render(<SiteBreakdown data={siteOf([{ ...app, coverage: 0.5 }], euWest)} />);
