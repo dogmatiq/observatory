@@ -911,7 +911,7 @@ needs:
 - [x] **dogmatiq/protobuf 0.13.0** (26b4cc4): read metrics as typed samples with typed subjects, add up a handler's counts across
   its message types, follow the renamed and removed queue metrics, and read message types and routes by ID in
   `configpb`. The demo sends the new protocol. Reading the spec is full scrutiny.
-- [x] **No made-up data or temporary pages**: remove the temporary sky page, the prototype comparison page, the review
+- [x] **No made-up data or temporary pages** (bb6d8d8): remove the temporary sky page, the prototype comparison page, the review
   page and the fixtures that only they use. How a design was reviewed stays in `docs/reviewing.md`, with where the review
   page's code can be found in the history, so that a review can be run again.
   Done: the review page, the prototype comparison page at `/-/fixture`, the temporary sky page, the sky fixture, the
