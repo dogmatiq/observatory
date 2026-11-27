@@ -33,11 +33,16 @@ export interface NavItem {
  * The bar stays at the top as the page scrolls. Its background spans the window,
  * and its content has the page's width and is centered, so the brand lines up
  * with the left edge of the page and the controls with its right edge.
+ *
+ * A `bare` bar has the same content, but no background or line under it, and
+ * doesn't stay at the top as the page scrolls, for a page that is a picture
+ * more than a document, such as the survey.
  */
 export function TitleBar({
 	trail,
 	nav = [],
 	aside,
+	bare = false,
 }: {
 	/**
 	 * Where the page is, as a trail of links, such as the site and the
@@ -52,9 +57,18 @@ export function TitleBar({
 
 	/** What the page shows at the right of the bar, before the color mode control. */
 	aside?: ReactNode;
+
+	/** True for a bar with no background or line under it. See above. */
+	bare?: boolean;
 }) {
 	return (
-		<header className="sticky top-0 z-10 border-b border-line bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] [backdrop-filter:saturate(1.4)_blur(10px)]">
+		<header
+			className={
+				bare
+					? "border-b border-transparent"
+					: "sticky top-0 z-10 border-b border-line bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] [backdrop-filter:saturate(1.4)_blur(10px)]"
+			}
+		>
 			<div className="mx-auto flex h-13 max-w-page items-center gap-6 px-6 max-narrow:h-auto max-narrow:flex-wrap max-narrow:gap-x-3 max-narrow:gap-y-1.5 max-narrow:px-4 max-narrow:py-2">
 				<a
 					className="flex items-center whitespace-nowrap text-fg no-underline hover:no-underline"

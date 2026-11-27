@@ -254,7 +254,10 @@ function SurveyOfTheSky() {
 		case "ready":
 		case "stale":
 			return (
-				<Page stopped={watched.status === "stale" ? updatesStopped : undefined}>
+				<Page
+					bare
+					stopped={watched.status === "stale" ? updatesStopped : undefined}
+				>
 					<Survey sites={watched.data} linger={lingerFor} />
 				</Page>
 			);

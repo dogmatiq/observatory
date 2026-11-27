@@ -14,6 +14,8 @@ import { type NavItem, TitleBar } from "./TitleBar.tsx";
  * given, the title bar has a red alert flag, which glitches as it appears and
  * whose tooltip says it, as a card's flag says its statuses, and a screen reader
  * announces it.
+ *
+ * A `bare` page has a bare title bar, with no background or line under it.
  */
 export function Page({
 	trail,
@@ -21,6 +23,7 @@ export function Page({
 	versions,
 	stopped,
 	aside,
+	bare = false,
 	children,
 }: {
 	/** Where the page is, as a trail of links, for the title bar. */
@@ -32,6 +35,9 @@ export function Page({
 	/** What the title bar shows at its right, before the color mode control. */
 	aside?: ReactNode;
 
+	/** True for a title bar with no background or line under it. */
+	bare?: boolean;
+
 	children: ReactNode;
 }) {
 	return (
@@ -40,6 +46,7 @@ export function Page({
 				<TitleBar
 					trail={trail}
 					nav={nav}
+					bare={bare}
 					aside={
 						<>
 							{aside}
