@@ -29,6 +29,7 @@ test.each([
 	["/-/cluster/a%20b", { page: "cluster", id: "a b" }],
 	["/-/fixture", { page: "fixture" }],
 	["/-/review", { page: "review" }],
+	["/-/survey", { page: "survey" }],
 	["/-/review/x", { page: "not-found" }],
 	["/-/fixture/x", { page: "not-found" }],
 	["/-", { page: "not-found" }],

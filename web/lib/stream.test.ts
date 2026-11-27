@@ -9,6 +9,7 @@ import {
 	type StreamEvent,
 	selectCluster,
 	selectSite,
+	selectSky,
 	siteWatchReducer,
 	type WatchAction,
 	type WatchState,
@@ -1126,4 +1127,58 @@ test("a site's burst is well formed only if its document has the applications", 
 			message("synced", {}),
 		).status,
 	).toBe("failed");
+});
+
+test("selectSky gives each site, each application at it and each of its handlers, in the order of their keys", () => {
+	const s = applied([
+		changed({
+			sites: {
+				"00000000-0000-0000-0000-000000000000": {
+					applications: { a1: { name: "billing", handlers: {} } },
+				},
+				s1: {
+					name: "eu-west",
+					applications: {
+						a2: {
+							name: "statements",
+							noSignal: true,
+							handlers: {
+								h2: { name: "ledger", kind: "projection", failing: 0 },
+								h1: { name: "account", kind: "aggregate", failing: 2, rate: 3 },
+								h3: { name: "broken", kind: "unknown", failing: 0 },
+							},
+						},
+						a1: { handlers: {} },
+					},
+				},
+			},
+		}),
+		0,
+	]);
+
+	expect(selectSky(s)).toEqual([
+		{
+			applications: [
+				{ name: "billing", key: "a1", signal: true, handlers: [] },
+			],
+		},
+		{
+			site: { name: "eu-west", key: "s1" },
+			applications: [
+				{
+					name: "statements",
+					key: "a2",
+					signal: false,
+					handlers: [
+						{ name: "account", kind: "aggregate", perMinute: 180, failing: 2 },
+						{ name: "ledger", kind: "projection", perMinute: 0, failing: 0 },
+					],
+				},
+			],
+		},
+	]);
+});
+
+test("selectSky gives nothing for a document with no sites", () => {
+	expect(selectSky(empty)).toBeUndefined();
 });

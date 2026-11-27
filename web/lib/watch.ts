@@ -3,19 +3,24 @@ import type { ClusterData, SiteData } from "../model.ts";
 import {
 	checkCluster,
 	checkSite,
+	checkSky,
 	NotFound,
 	siteWatchPath,
+	skyWatchPath,
 	watchPath,
 } from "./api.ts";
 import { browserClock, type Clock } from "./live.tsx";
 import type { Polled } from "./poll.ts";
+import type { SkySite } from "./sky.ts";
 import {
 	initialWatchState,
 	messageNames,
 	type Snapshot,
 	selectCluster,
 	selectSite,
+	selectSky,
 	siteWatchReducer,
+	skyWatchReducer,
 	type WatchAction,
 	type WatchState,
 	watchReducer,
@@ -59,7 +64,16 @@ export function useWatched(
 	id: string,
 	clock: Clock = browserClock,
 ): Polled<ClusterData> {
-	return useStream(clusterStream, id, clock);
+	const stream = useMemo(
+		(): Stream<ClusterData> => ({
+			path: watchPath(id),
+			check: (signal) => checkCluster(id, signal),
+			reducer: watchReducer,
+			select: selectCluster,
+		}),
+		[id],
+	);
+	return useStream(stream, clock);
 }
 
 /**
@@ -72,19 +86,38 @@ export function useWatchedSite(
 	key: string,
 	clock: Clock = browserClock,
 ): Polled<SiteData> {
-	return useStream(siteStream, key, clock);
+	const stream = useMemo(
+		(): Stream<SiteData> => ({
+			path: siteWatchPath(key),
+			check: (signal) => checkSite(key, signal),
+			reducer: siteWatchReducer,
+			select: selectSite,
+		}),
+		[key],
+	);
+	return useStream(stream, clock);
 }
 
 /**
- * Stream is how to watch one kind of thing, such as a cluster, by its ID or its
- * key.
+ * useWatchedSky returns everything that the Observatory sees, as the survey
+ * draws it, which the Observatory keeps up to date, in the same way as
+ * {@link useWatched} does for a cluster.
+ */
+export function useWatchedSky(clock: Clock = browserClock): Polled<SkySite[]> {
+	return useStream(skyStream, clock);
+}
+
+/**
+ * Stream is how to watch one thing, such as a cluster or the sky. A hook makes
+ * it once for each thing that it watches, so that the stream is opened again
+ * only when the thing changes.
  */
 interface Stream<T> {
-	/** Returns the path of the stream of the thing. */
-	path: (id: string) => string;
+	/** The path of the stream of the thing. */
+	path: string;
 
 	/** Finds out whether the Observatory knows the thing, as `checkCluster` does. */
-	check: (id: string, signal: AbortSignal) => Promise<void>;
+	check: (signal: AbortSignal) => Promise<void>;
 
 	reducer: (state: WatchState, action: WatchAction) => WatchState;
 
@@ -92,22 +125,15 @@ interface Stream<T> {
 	select: (snapshot: Snapshot, ref: number) => T | undefined;
 }
 
-const clusterStream: Stream<ClusterData> = {
-	path: watchPath,
-	check: checkCluster,
-	reducer: watchReducer,
-	select: selectCluster,
+const skyStream: Stream<SkySite[]> = {
+	path: skyWatchPath(),
+	check: checkSky,
+	reducer: skyWatchReducer,
+	select: selectSky,
 };
 
-const siteStream: Stream<SiteData> = {
-	path: siteWatchPath,
-	check: checkSite,
-	reducer: siteWatchReducer,
-	select: selectSite,
-};
-
-/** useStream watches the thing with the given ID, as {@link useWatched} says. */
-function useStream<T>(stream: Stream<T>, id: string, clock: Clock): Polled<T> {
+/** useStream watches the thing that the stream is about, as {@link useWatched} says. */
+function useStream<T>(stream: Stream<T>, clock: Clock): Polled<T> {
 	const [state, dispatch] = useReducer(stream.reducer, initialWatchState);
 
 	useEffect(() => {
@@ -118,7 +144,7 @@ function useStream<T>(stream: Stream<T>, id: string, clock: Clock): Polled<T> {
 		let timer: number | undefined;
 
 		const watch = () => {
-			const events = new EventSource(stream.path(id));
+			const events = new EventSource(stream.path);
 			source = events;
 
 			events.addEventListener("open", () => dispatch({ type: "connected" }));
@@ -147,7 +173,7 @@ function useStream<T>(stream: Stream<T>, id: string, clock: Clock): Polled<T> {
 
 		const check = async () => {
 			try {
-				await stream.check(id, controller.signal);
+				await stream.check(controller.signal);
 				if (!controller.signal.aborted) {
 					watch();
 				}
@@ -176,7 +202,7 @@ function useStream<T>(stream: Stream<T>, id: string, clock: Clock): Polled<T> {
 			window.clearTimeout(timer);
 			source?.close();
 		};
-	}, [stream, id, clock]);
+	}, [stream, clock]);
 
 	const data = useMemo(
 		() =>

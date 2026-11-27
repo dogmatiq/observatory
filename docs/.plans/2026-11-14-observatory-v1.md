@@ -1224,7 +1224,7 @@ Tick each item when it is done, and write the pull request or commit that did it
   translation, with its translator.
 - Later: a home page that shows everything the Observatory sees at once, in a very stylized way, themed as a star field
   or an observatory, as the skies and the moon are. Its design is settled as the survey (see the design doc), and
-  `Survey` draws it from fixture data; it is still to be served at `/`, from the API.
+  `Survey` draws it from the API's stream of the sky at `/-/survey`; it is still to become the home page, at `/`, with the general navigation.
 - Later: the general navigation between the views, which needs sorting out (said on 27 Nov, when the universe view was
   started first).
 - Decided: the line under a tile's headline, which gives the headline's unit and the figures that go with it, is called

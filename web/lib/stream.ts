@@ -15,6 +15,7 @@ import type {
 	SpreadPart,
 	Streams,
 } from "../model.ts";
+import type { SkyApplication, SkyHandler, SkySite } from "./sky.ts";
 
 /**
  * How long the page keeps the points of a chart, in milliseconds. The charts
@@ -356,6 +357,13 @@ export const watchReducer = watchReducerFor((doc) => isObject(doc.application));
 export const siteWatchReducer = watchReducerFor((doc) =>
 	isObject(doc.applications),
 );
+
+/**
+ * skyWatchReducer returns what the survey knows of the sky after something
+ * happens, as {@link watchReducerFor} says. A burst is well formed if its
+ * document has the sites.
+ */
+export const skyWatchReducer = watchReducerFor((doc) => isObject(doc.sites));
 
 function reduce(
 	complete: (document: Record<string, unknown>) => boolean,
@@ -1015,4 +1023,71 @@ function siteApplicationOf(
 	}
 
 	return app;
+}
+
+/** The key that the stream of the sky gives the applications at no site. */
+const noSiteKey = "00000000-0000-0000-0000-000000000000";
+
+/**
+ * selectSky returns what the survey draws from a snapshot of the stream of the
+ * sky: each site, with each application at it and each of its handlers. The
+ * sites, the applications and the handlers are in the order of their keys, so
+ * that the sky is the same each time for the same document.
+ *
+ * An application, or a handler, whose part of the document isn't well formed
+ * is left out, so that it fails on its own. It returns undefined if the
+ * document has no sites.
+ */
+export function selectSky(snapshot: Snapshot): SkySite[] | undefined {
+	const doc = snapshot.document;
+	if (!isObject(doc) || !isObject(doc.sites)) {
+		return undefined;
+	}
+
+	return entries(doc.sites, "sites")
+		.sort(byId)
+		.map(([key, s]): SkySite => {
+			const site: SkySite = { applications: [] };
+			if (key !== noSiteKey && typeof s.name === "string") {
+				site.site = { name: s.name, key };
+			}
+			const apps = attempt(() => entries(s.applications, "applications")) ?? [];
+			for (const [appKey, a] of apps.sort(byId)) {
+				const app = attempt(() => skyApplicationOf(appKey, a));
+				if (app) {
+					site.applications.push(app);
+				}
+			}
+			return site;
+		});
+}
+
+/** skyApplicationOf returns an application of the sky from its part of the document. */
+function skyApplicationOf(
+	key: string,
+	a: Record<string, unknown>,
+): SkyApplication {
+	if (typeof a.name !== "string") {
+		throw new Error(`application ${key} has no name`);
+	}
+	const handlers: SkyHandler[] = [];
+	for (const [hKey, h] of entries(a.handlers, "handlers").sort(byId)) {
+		const handler = attempt((): SkyHandler => {
+			const kind = h.kind as HandlerKind;
+			if (!kindOrder.includes(kind) || typeof h.name !== "string") {
+				throw new Error(`handler ${hKey} has no name or kind`);
+			}
+			const perSecond = maybeNumber(h.rate, "rate");
+			return {
+				name: h.name,
+				kind,
+				perMinute: perSecond === undefined ? 0 : perSecond * 60,
+				failing: maybeNumber(h.failing, "failing") ?? 0,
+			};
+		});
+		if (handler) {
+			handlers.push(handler);
+		}
+	}
+	return { name: a.name, key, signal: a.noSignal !== true, handlers };
 }

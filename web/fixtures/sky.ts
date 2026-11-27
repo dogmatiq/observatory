@@ -1,4 +1,4 @@
-import type { HandlerKind } from "../model.ts";
+import type { SkyApplication, SkyHandler, SkySite } from "../lib/sky.ts";
 import { names } from "./site.ts";
 
 /**
@@ -8,44 +8,6 @@ import { names } from "./site.ts";
  * not live data. The numbers and the routes are made up, and are the same each
  * time.
  */
-
-/** SkyHandler is one handler of an application. */
-export interface SkyHandler {
-	name: string;
-	kind: HandlerKind;
-
-	/** The messages that the handler handles per minute. */
-	perMinute: number;
-
-	/** The handler's failing messages. */
-	failing: number;
-
-	/** The names of the message types that the handler handles. */
-	consumes: string[];
-
-	/** The names of the message types that the handler records or executes. */
-	produces: string[];
-}
-
-/** SkyApplication is one application, with its handlers. */
-export interface SkyApplication {
-	name: string;
-	key: string;
-
-	/** The application's nodes that are sending a signal. Zero if none is. */
-	nodes: number;
-
-	/** The share of its nodes that report its figures, if only some do. */
-	coverage?: number;
-
-	handlers: SkyHandler[];
-}
-
-/** SkySite is one site, or the applications at no site. */
-export interface SkySite {
-	site?: { name: string; key: string };
-	applications: SkyApplication[];
-}
 
 /**
  * random returns a function that returns numbers from 0 to 1 that look random,
@@ -112,10 +74,8 @@ function pick(list: string[], n: number, r: () => number): string[] {
 }
 
 /**
- * applicationOf returns an application with a few handlers of each kind, wired
- * as an application usually is: aggregates record events; projections and
- * processes handle them; processes execute commands, which aggregates and
- * integrations handle; and integrations record events of their own.
+ * applicationOf returns an application with a few handlers of each kind, each
+ * handling a made-up number of messages per minute.
  */
 export function applicationOf(
 	name: string,
@@ -129,37 +89,23 @@ export function applicationOf(
 	const handlers: SkyHandler[] = [];
 
 	const aggregates = pick(words.aggregate, 2 + Math.floor(r() * 4), r);
-	// Message types are named within their application, so that two applications
-	// share a message type only where the fixture says so.
-	const events = aggregates.flatMap((a) => [
-		`${name}.${a}.opened`,
-		`${name}.${a}.changed`,
-	]);
 	for (const a of aggregates) {
 		handlers.push({
 			name: a,
 			kind: "aggregate",
 			perMinute: rate(),
 			failing: 0,
-			consumes: [`${name}.${a}.command`],
-			produces: [`${name}.${a}.opened`, `${name}.${a}.changed`],
 		});
 	}
 
 	const integrations = pick(words.integration, Math.floor(r() * 3), r);
 	const processes = pick(words.process, Math.floor(r() * 3), r);
 	for (const p of processes) {
-		const targets = [
-			...pick(aggregates, 1 + Math.floor(r() * 2), r),
-			...pick(integrations, 1, r),
-		];
 		handlers.push({
 			name: p,
 			kind: "process",
 			perMinute: rate(),
 			failing: 0,
-			consumes: pick(events, 1 + Math.floor(r() * 2), r),
-			produces: targets.map((t) => `${name}.${t}.command`),
 		});
 	}
 	for (const i of integrations) {
@@ -168,8 +114,6 @@ export function applicationOf(
 			kind: "integration",
 			perMinute: rate(),
 			failing: 0,
-			consumes: [`${name}.${i}.command`],
-			produces: [`${name}.${i}.done`],
 		});
 	}
 	for (const p of pick(words.projection, 1 + Math.floor(r() * 4), r)) {
@@ -178,12 +122,10 @@ export function applicationOf(
 			kind: "projection",
 			perMinute: rate(),
 			failing: 0,
-			consumes: pick(events, 1 + Math.floor(r() * 3), r),
-			produces: [],
 		});
 	}
 
-	return { name, key, nodes: 1 + Math.floor(r() * 4), handlers };
+	return { name, key, signal: true, handlers };
 }
 
 /** keyOf returns a made-up UUID for the application with the given number. */
@@ -231,8 +173,8 @@ export const middleSky: SkySite[] = [
 			applicationOf("accounts", keyOf(1), 11, 0.08),
 			applicationOf("payments", keyOf(2), 23, 0.08),
 			applicationOf("notifications", keyOf(3), 37, 0.08),
-			{ ...applicationOf("cards", keyOf(4), 41, 0.08), nodes: 0 },
-			{ ...applicationOf("loans", keyOf(5), 53, 0.08), coverage: 0.5 },
+			{ ...applicationOf("cards", keyOf(4), 41, 0.08), signal: false },
+			applicationOf("loans", keyOf(5), 53, 0.08),
 			applicationOf("ledger", keyOf(8), 83, 0.08),
 		],
 	},
@@ -297,7 +239,7 @@ export function installationOf(count: number): SkySite[] {
 		site: { name: "staging", key: siteKeyOf("staging") },
 		// The fourth application has no signal.
 		applications: Array.from({ length: n }, (_, i) =>
-			i === 3 ? { ...appAt(i, 0.08), nodes: 0 } : appAt(i, 0.08),
+			i === 3 ? { ...appAt(i, 0.08), signal: false } : appAt(i, 0.08),
 		),
 	});
 	if (count < 60) {

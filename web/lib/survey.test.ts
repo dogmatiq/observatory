@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { SkyApplication, SkySite } from "../fixtures/sky.ts";
+import type { SkyApplication, SkySite } from "./sky.ts";
 import { type Disturbance, type Observation, Register } from "./survey.ts";
 
 /** app returns an application with one handler, with a signal or without. */
@@ -7,15 +7,13 @@ function app(key: string, signal: boolean): SkyApplication {
 	return {
 		name: key,
 		key,
-		nodes: signal ? 1 : 0,
+		signal,
 		handlers: [
 			{
 				name: `${key}-handler`,
 				kind: "aggregate",
 				perMinute: 10,
 				failing: 0,
-				consumes: [],
-				produces: [],
 			},
 		],
 	};

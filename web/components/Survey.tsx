@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState } from "react";
-import type { SkySite } from "../fixtures/sky.ts";
+import type { SkySite } from "../lib/sky.ts";
 import { Register } from "../lib/survey.ts";
 import { type SurveyQuote, surveyQuotes } from "../lib/survey-quotes.ts";
 import { AnnotationText, describe, Eyepiece, totalOf } from "./Eyepiece.tsx";
 
 /**
- * Survey is the home page: the survey that the Observatory keeps of
- * everything that it sees. Under its title is the view through its telescope,
- * with annotations about the objects of annotation scribbled in the margins on either side.
+ * Survey is the survey that the Observatory keeps of everything that it sees.
+ * Under its title is the view through its telescope, with annotations about
+ * what is observed scribbled in the margins on either side.
  * In the bottom-right corner, beside it, is something that an astronomer said
  * or wrote, picked at random, with where it can be read. The page fills the
  * window without scrolling. Only the hand-lettered annotations speak as the

@@ -1,5 +1,5 @@
-import type { SkyApplication, SkySite } from "../fixtures/sky.ts";
 import type { HandlerKind } from "../model.ts";
+import type { SkyApplication, SkySite } from "./sky.ts";
 import { keyOf } from "./sky.ts";
 
 /**
@@ -115,7 +115,7 @@ export class Register {
 
 		for (const site of sites) {
 			const key = keyOf(site);
-			const silent = site.applications.filter((a) => a.nodes === 0);
+			const silent = site.applications.filter((a) => !a.signal);
 			const wide =
 				silent.length >= 2 &&
 				(this.known.has(key) || silent.length * 2 >= site.applications.length);
@@ -216,7 +216,7 @@ export class Register {
 			site.applications
 				.filter(
 					(app) =>
-						app.nodes > 0 &&
+						app.signal &&
 						!disturbed.has(keyOf(site)) &&
 						!disturbed.has(`${keyOf(site)}/${app.key}`),
 				)
@@ -267,7 +267,7 @@ function lastOf(
 	for (const site of sites) {
 		const key = keyOf(site);
 		const of = site.applications.length;
-		const silent = site.applications.filter((a) => a.nodes === 0).length;
+		const silent = site.applications.filter((a) => !a.signal).length;
 		if (id === key) {
 			return {
 				kind: "disturbance",

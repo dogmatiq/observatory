@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
-import type { SkySite } from "../fixtures/sky.ts";
 import { applicationAtSitePath, sitePath } from "../lib/route.ts";
+import type { SkySite } from "../lib/sky.ts";
 import {
 	approach,
 	type Box,

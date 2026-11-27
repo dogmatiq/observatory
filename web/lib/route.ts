@@ -19,6 +19,7 @@ export type Route =
 	| { page: "moved"; to: string }
 	| { page: "fixture" }
 	| { page: "review" }
+	| { page: "survey" }
 	| { page: "not-found" };
 
 /**
@@ -41,6 +42,7 @@ export const noSite = "00000000-0000-0000-0000-000000000000";
  *   the site whose key is {@link noSite};
  * - `/-/app/{application key}`, the application at every site that it runs at;
  * - `/-/cluster/{id}`, one cluster;
+ * - `/-/survey`, the survey of everything that the Observatory sees;
  * - `/{name}`, the site or the application with that name;
  * - `/{site name}/{application name}`, the application with that name at the
  *   site with that name;
@@ -138,6 +140,10 @@ function ownRouteOf(parts: string[]): Route {
  * address of.
  */
 function pageRouteOf(name: string | undefined): Route {
+	if (name === "survey") {
+		return { page: "survey" };
+	}
+
 	if (name === "fixture") {
 		return { page: "fixture" };
 	}

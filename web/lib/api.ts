@@ -119,6 +119,14 @@ export function checkSite(key: string, signal: AbortSignal): Promise<void> {
 }
 
 /**
+ * checkSky finds out whether the Observatory can be asked about the sky, which
+ * it always can while it answers.
+ */
+export function checkSky(signal: AbortSignal): Promise<void> {
+	return check("/-/api/sky", signal);
+}
+
+/**
  * check finds out whether the Observatory has what is at a path. It fails with
  * {@link NotFound} if it doesn't.
  */
@@ -150,4 +158,12 @@ export function watchPath(id: string): string {
  */
 export function siteWatchPath(key: string): string {
 	return `/-/api/sites/${encodeURIComponent(key)}/watch`;
+}
+
+/**
+ * skyWatchPath returns the path of the stream of events that tells of each
+ * change to everything that the Observatory sees, which the survey draws.
+ */
+export function skyWatchPath(): string {
+	return "/-/api/sky/watch";
 }

@@ -1,5 +1,33 @@
-import type { SkySite } from "../fixtures/sky.ts";
 import type { HandlerKind } from "../model.ts";
+
+/** SkyHandler is one handler of an application, as the survey draws it. */
+export interface SkyHandler {
+	name: string;
+	kind: HandlerKind;
+
+	/** The messages that the handler handles per minute, or 0 if no node reports it. */
+	perMinute: number;
+
+	/** The handler's failing messages. */
+	failing: number;
+}
+
+/** SkyApplication is one application at one site, with its handlers. */
+export interface SkyApplication {
+	name: string;
+	key: string;
+
+	/** True while the application is sending a signal. */
+	signal: boolean;
+
+	handlers: SkyHandler[];
+}
+
+/** SkySite is one site, or the applications at no site, as the survey draws it. */
+export interface SkySite {
+	site?: { name: string; key: string };
+	applications: SkyApplication[];
+}
 
 /**
  * SkyStar is one handler, as the survey's sky draws it: what it is,
@@ -22,9 +50,6 @@ export interface SkyStar {
 
 	/** "failing" while it has failing messages, and "out" while its application has no signal. */
 	state: "ok" | "failing" | "out";
-
-	/** The share of its application's nodes that report its figures, if only some do. */
-	coverage?: number;
 }
 
 /** keyOf returns the key of a site, or of the applications at no site. */
@@ -43,8 +68,7 @@ export function starsOf(sites: SkySite[]): SkyStar[] {
 					app: app.key,
 					kind: h.kind,
 					activity: Math.log10(1 + h.perMinute),
-					state: app.nodes === 0 ? "out" : h.failing > 0 ? "failing" : "ok",
-					coverage: app.coverage,
+					state: !app.signal ? "out" : h.failing > 0 ? "failing" : "ok",
 				}),
 			),
 		),

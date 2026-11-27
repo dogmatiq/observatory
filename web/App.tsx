@@ -6,6 +6,7 @@ import { Message } from "./components/Message.tsx";
 import { Page } from "./components/Page.tsx";
 import { ReviewPage } from "./components/ReviewPage.tsx";
 import { SitePage } from "./components/SitePage.tsx";
+import { Survey } from "./components/Survey.tsx";
 import {
 	application,
 	clusterId as fixtureClusterId,
@@ -28,7 +29,7 @@ import {
 	routeOf,
 	sitePath,
 } from "./lib/route.ts";
-import { useWatched, useWatchedSite } from "./lib/watch.ts";
+import { useWatched, useWatchedSite, useWatchedSky } from "./lib/watch.ts";
 import type { Installation, Site } from "./model.ts";
 
 /**
@@ -96,6 +97,9 @@ export function App({ path = window.location.pathname }: { path?: string }) {
 
 		case "review":
 			return <ReviewPage />;
+
+		case "survey":
+			return <SurveyOfTheSky />;
 
 		case "not-found":
 			return (
@@ -221,6 +225,38 @@ function SiteByKey({ siteKey }: { siteKey: string }) {
 						stopped={watched.status === "stale" ? updatesStopped : undefined}
 					/>
 				</LiveData>
+			);
+	}
+}
+
+/**
+ * lingerFor is how long, in milliseconds, the survey still notes a disturbance
+ * after its signal returns, so that it keeps its number if the signal goes again.
+ */
+const lingerFor = 5 * 60 * 1000;
+
+/** SurveyOfTheSky is the survey of everything that the Observatory sees. */
+function SurveyOfTheSky() {
+	const watched = useWatchedSky();
+
+	switch (watched.status) {
+		case "loading":
+		case "unknown":
+			return <Loading />;
+
+		case "failed":
+			return (
+				<Message title="The survey can't be read">
+					The Observatory can't be reached.
+				</Message>
+			);
+
+		case "ready":
+		case "stale":
+			return (
+				<Page stopped={watched.status === "stale" ? updatesStopped : undefined}>
+					<Survey sites={watched.data} linger={lingerFor} />
+				</Page>
 			);
 	}
 }

@@ -136,6 +136,28 @@
 //
 // The time series are "events" and "throughput", the sums of those of every
 // cluster at the site.
+//
+// # The stream of the sky
+//
+// GET /-/api/sky/watch serves a stream of the same events about a document of
+// everything that the Observatory sees, which the survey draws. It has no time
+// series and no heartbeat events. The document has one field:
+//
+//   - "sites": each site, keyed by its key, which is the nil UUID for the
+//     applications at no site, each {"name", "applications"}. "name" is absent
+//     for the applications at no site. "applications" is each application at
+//     the site, keyed by its key, each {"name", "noSignal", "handlers"}.
+//     "noSignal" is true if no node of the application at the site is sending a
+//     signal, and is absent otherwise. "handlers" is each of the application's
+//     handlers, keyed by its key, each {"name", "kind", "failing", "rate"}.
+//     "kind" and "failing" are as they are for the handler on the cluster view.
+//     "rate" is the latest point of the handler's chart on the cluster view: the
+//     number of messages per second that it works with, counted as that chart
+//     counts them, which the Observatory derives from the counts that the nodes
+//     report. It is absent if no node reports them.
+//
+// An application that runs as several clusters at one site is one application
+// in the document, whose handlers' figures are the sums of its clusters'.
 package server
 
 import (
@@ -178,6 +200,9 @@ const noSite = "00000000-0000-0000-0000-000000000000"
 //     date, as a stream of server-sent events. See the package documentation.
 //     It fails with the status 404 if the Observatory has never had a node at
 //     the site.
+//   - GET /-/api/sky gives the document of the stream of the sky, as JSON.
+//   - GET /-/api/sky/watch keeps what the survey draws up to date, as a stream
+//     of server-sent events. See the package documentation.
 //   - GET /-/api/installations lists the installations that the Observatory
 //     knows, as an array of [observe.Installation], in the order that
 //     [observe.Observer.Installations] gives. Each query parameter leaves out the
@@ -238,6 +263,14 @@ func New(o *observe.Observer, r *observe.Recorder) http.Handler {
 
 	mux.HandleFunc("GET /-/api/sites/{key}/watch", func(w http.ResponseWriter, req *http.Request) {
 		serveSiteStream(w, req, o, r)
+	})
+
+	mux.HandleFunc("GET /-/api/sky", func(w http.ResponseWriter, _ *http.Request) {
+		respond(w, skyDocumentOf(o, r, time.Now()))
+	})
+
+	mux.HandleFunc("GET /-/api/sky/watch", func(w http.ResponseWriter, req *http.Request) {
+		serveSkyStream(w, req, o, r)
 	})
 
 	mux.HandleFunc("GET /-/api/installations", func(w http.ResponseWriter, req *http.Request) {
