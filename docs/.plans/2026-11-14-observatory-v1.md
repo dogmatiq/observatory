@@ -909,7 +909,7 @@ report, with no made-up figures and no temporary pages, and with no new features
 existing pages is sorted and every page runs on real data. The tasks, in order, which are not all that the release
 needs:
 
-- [ ] **dogmatiq/protobuf 0.13.0**: read metrics as typed samples with typed subjects, add up a handler's counts across
+- [x] **dogmatiq/protobuf 0.13.0** (26b4cc4): read metrics as typed samples with typed subjects, add up a handler's counts across
   its message types, follow the renamed and removed queue metrics, and read message types and routes by ID in
   `configpb`. The demo sends the new protocol. Reading the spec is full scrutiny.
 - [ ] **No made-up data or temporary pages**: remove the temporary sky page, the prototype comparison page, the review
