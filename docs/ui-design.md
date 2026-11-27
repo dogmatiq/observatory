@@ -730,6 +730,39 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   repository: the wordmark, its sizes and clear space, and its lockup with the
   product's name.
 
+## The survey
+
+The home page is the survey: "A Survey of the Known Universe", the view through
+the Observatory's telescope of a sky with a star for every handler. It is for
+looking at, not for finding one's way, but everything in it is real.
+
+- It is in the site's own look: the ordinary page ground, type and colors,
+  with the round eyepiece as the only dark thing, as an explainer's card is.
+
+  _Why: a plate in colors of its own, a navy ground and cream words, read as
+  a different product._
+
+- Its notes are scribbled in the margins on either side of the eyepiece, as
+  an explainer's annotations are, in the same hand, size, tilt and ink, with
+  a hand-drawn arrow to what each is about. An arrow's ink turns light where
+  it crosses into the eyepiece. A note about something wrong comes with a
+  loose pencil circle around it in the sky. The page has no key.
+
+  _Why: words in the hand font set straight, in lists, looked like a
+  costume, not like notes._
+
+- Its words are a record kept on behalf of whoever reads it, never in the
+  first person, as "No. 1, approvals, at staging. No signal received." A
+  figure is rounded as an observer would write it down, in one of several
+  ways that say which way it was rounded, such as "some 90 a minute",
+  "nearly 3,200 a minute" or "upwards of 3,100 a minute".
+
+- The telescope rests on the whole sky, and turns, slowly, to where the most
+  is wrong, and back again.
+
+- Faint stars behind the sky stand for nothing, so they are smaller and
+  dimmer than any handler's star.
+
 ## Making the components enforce these rules
 
 To do: a component library that makes the right design the easy one and a wrong

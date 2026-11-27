@@ -16,7 +16,6 @@ import type {
 	Software,
 } from "../model.ts";
 import { Explained } from "./Explainer.tsx";
-import { Eyepiece } from "./Eyepiece.tsx";
 import {
 	cardExplainers,
 	engineExplainer,
@@ -46,7 +45,6 @@ import {
 } from "./SiteView.tsx";
 import { noSignalFromEngine } from "./statuses.ts";
 import { TitleBar } from "./TitleBar.tsx";
-import { UniverseTimelapse } from "./UniverseTimelapse.tsx";
 
 /**
  * ReviewPage shows every state of the tiles that are being worked on, or that
@@ -64,24 +62,6 @@ import { UniverseTimelapse } from "./UniverseTimelapse.tsx";
 export function ReviewPage() {
 	return (
 		<Review>
-			<Tile
-				code="UV"
-				title="Universe view: layout"
-				note="The home page: a sky of everything that the Observatory sees, to look at rather than to use. Each handler is a star, each application is a cluster of stars, and each site is a galaxy of clusters. A site may be a place, or an environment such as production or staging. Nothing in it can be pointed at or pressed, and it has no names; it is a pleasure in plain sight, and the views of sites and applications are where the work is done. The figures are made up."
-			>
-				<Part
-					step={0}
-					title="The sky through a telescope"
-					deciding="The idea of the view: a hand-drawn view through a telescope's eyepiece, of a calm sky with a star for every handler, in which what belongs together is drawn together, only what is wrong moves more than a twinkle, the telescope turns to where the most is wrong, and pointing at a star locks onto it and says what it is."
-					notDeciding="The exact colors, and what a star's color says about its handler's state; the words of the readout; whether anything else is on the page; how the view gets from the sky to a site or an application."
-					note="Each site is a nebula, each application a cluster of stars in it, and each handler a star, each at a place that comes from its key. A star is brighter the busier its handler is, on the same scale for every installation. A handler with failing messages breathes, slowly, in orange, and the stars of an application with no signal breathe in red: here, the sixth application in production, and the fourth in staging. The telescope rests on the whole sky, and every so often turns, slowly, to where the most is wrong, and locks onto the worst star there. Point at a star, or tap it, to lock onto it. Press Play, or drag the slider: from one application to about five hundred and fifty."
-				>
-					<State label="Through an eyepiece" wide>
-						<UniverseTimelapse sky={(sites) => <Eyepiece sites={sites} />} />
-					</State>
-				</Part>
-			</Tile>
-
 			<Tile
 				code="SL"
 				title="Site view: layout"

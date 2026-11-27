@@ -29,9 +29,16 @@ export function SkyCanvas({
 	label,
 	paint,
 	onPoint,
+	bare = false,
 }: {
 	label: string;
 	paint: Painter;
+
+	/**
+	 * True to draw the canvas alone, filling what holds it, rather than in a
+	 * card as big as the window.
+	 */
+	bare?: boolean;
 
 	/**
 	 * Called with where the canvas is pointed at, in CSS pixels from its top
@@ -94,6 +101,36 @@ export function SkyCanvas({
 		};
 	}, []);
 
+	const drawn = (
+		<canvas
+			ref={canvas}
+			className="block size-full"
+			onPointerMove={(e) => {
+				if (onPoint && e.pointerType !== "touch") {
+					const box = e.currentTarget.getBoundingClientRect();
+					onPoint({ x: e.clientX - box.left, y: e.clientY - box.top });
+				}
+			}}
+			onPointerDown={(e) => {
+				if (onPoint && e.pointerType === "touch") {
+					const box = e.currentTarget.getBoundingClientRect();
+					onPoint({ x: e.clientX - box.left, y: e.clientY - box.top });
+				}
+			}}
+			onPointerLeave={(e) => {
+				if (onPoint && e.pointerType !== "touch") {
+					onPoint(undefined);
+				}
+			}}
+		/>
+	);
+	if (bare) {
+		return (
+			<div role="img" aria-label={label} className="size-full">
+				{drawn}
+			</div>
+		);
+	}
 	return (
 		<section
 			role="img"
@@ -104,27 +141,7 @@ export function SkyCanvas({
 				"h-[calc(100dvh-8rem)] min-h-96 bg-[#2e2e2e]",
 			)}
 		>
-			<canvas
-				ref={canvas}
-				className={cn("block size-full", onPoint && "cursor-crosshair")}
-				onPointerMove={(e) => {
-					if (onPoint && e.pointerType !== "touch") {
-						const box = e.currentTarget.getBoundingClientRect();
-						onPoint({ x: e.clientX - box.left, y: e.clientY - box.top });
-					}
-				}}
-				onPointerDown={(e) => {
-					if (onPoint && e.pointerType === "touch") {
-						const box = e.currentTarget.getBoundingClientRect();
-						onPoint({ x: e.clientX - box.left, y: e.clientY - box.top });
-					}
-				}}
-				onPointerLeave={(e) => {
-					if (onPoint && e.pointerType !== "touch") {
-						onPoint(undefined);
-					}
-				}}
-			/>
+			{drawn}
 		</section>
 	);
 }

@@ -1223,7 +1223,8 @@ Tick each item when it is done, and write the pull request or commit that did it
   against its published text, with a link to where it can be read, and a quote in another language has a published
   translation, with its translator.
 - Later: a home page that shows everything the Observatory sees at once, in a very stylized way, themed as a star field
-  or an observatory, as the skies and the moon are.
+  or an observatory, as the skies and the moon are. Its design is settled as the survey (see the design doc), and
+  `Observatory` draws it from fixture data; it is still to be served at `/`, from the API.
 - Later: the general navigation between the views, which needs sorting out (said on 27 Nov, when the universe view was
   started first).
 - Decided: the line under a tile's headline, which gives the headline's unit and the figures that go with it, is called
