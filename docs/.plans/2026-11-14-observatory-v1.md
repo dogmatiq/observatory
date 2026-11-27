@@ -460,7 +460,7 @@ parts. An item that says "Done" is built.
   "handled", "removed", "commands handled" or "deadlines handled", the card is "Message handling rate", "Message removal
   rate", "Command handling rate" or "Deadline handling rate", and says what it counts and, for a kind of message, that
   it is only a part, and the chart's readout is "handled/min", "removals/min", "commands/min" or "deadlines/min". When nodes
-  report none of them, the chart is left out. `go run ./cmd/demo -combinations` also serves a cluster of one node for
+  report none of them, the chart is left out. `go run ./demo -combinations` also serves a cluster of one node for
   each of the sixteen combinations of what the queues tile is made from, and one for each of the four combinations of what the events tile is made from (its rate, and the lengths of the streams), named by their tile and by what they report, so that each tile
   can be seen for each. The number of messages waiting stays the
   tile's headline and its bar. A level and a rate on one chart was considered and not done, because they are in different
@@ -876,7 +876,7 @@ Tick each item when it is done, and write the pull request or commit that did it
   - [ ] **Engines through tenet**: accepting engines through tenet once its two sides work, and checking engines' server
     certificates once their gRPC connections use mutual TLS.
     The accepting side is written: `internal/tunnel` has the HTTP handler that takes a node's tunnel from tenet and gives
-    it to `Observer.Serve`, and `cmd/demo` serves it at `/-/tunnel`. A node must serve its gRPC server on the network and
+    it to `Observer.Serve`, and `demo` serves it at `/-/tunnel`. A node must serve its gRPC server on the network and
     address that `internal/tunnel` names: network `dogma`, address `engine`, which runkit serves its gRPC server on
     through the tunnel. A node that doesn't send its preamble within 10 seconds is dropped, because a tunnel can be
     opened by anything that reaches the Observatory. The spec promises no time, and is not amended: the limit is the
@@ -892,7 +892,7 @@ Tick each item when it is done, and write the pull request or commit that did it
     `ClusterView` of a cluster from what its nodes report: the tiles and the handler cards, with a section left out when
     no node supports its metrics, and a number left out until it can be given. `internal/server` serves `GET
     /-/api/clusters` and `GET /-/api/clusters/{id}` as JSON, and `GET /-/api/clusters/{id}/watch` as a stream of changes to what the page draws. The pages are `/`, a plain
-    list of the clusters, each with its site or else the start of its ID, that stands in for the universe view, and `/-/cluster/{id}`. `cmd/demo` serves the API with a
+    list of the clusters, each with its site or else the start of its ID, that stands in for the universe view, and `/-/cluster/{id}`. `demo` serves the API with a
     simulated cluster, which is the source of moving data for developing the page. The heartbeat levels and the scrolling
     sparklines are on the page.
   - [ ] **Smoke test**: a real engine with the Observatory, managed by the Observatory's CI.
@@ -918,7 +918,7 @@ needs:
   dev server's plugin that kept the review's decisions, and the explainers' review-only comparisons are gone. The
   explainers keep their example cards, which use the overview fixture: an explainer shows what a card means, with
   example numbers, and never as the cluster's own. `docs/reviewing.md` says how to bring the review page back.
-- [x] **A command that runs the Observatory** (1f64760): the repository had only `cmd/demo`, which serves the API with a
+- [x] **A command that runs the Observatory** (1f64760): the repository had only `demo`, which serves the API with a
   simulated cluster for development, and nothing served the built page. Decided on 28 Nov: the first release is one Go
   binary, `cmd/observatory`, which serves the tunnel, the API and the page, which is built into it; a container image
   can follow. Its settings are environment variables, read with dogmatiq/ferrite, and `ENVIRONMENT.md` describes them:
@@ -934,6 +934,10 @@ needs:
 - [ ] **The design doc**: keep in `docs/ui-design.md` the words and terms, the judgements and their cut-offs, and the
   reasons; move each rule that belongs to one component into that component's doc comment, and into its types or tests
   where it can be enforced, and take it out of the doc.
+- [ ] **A real engine**: the first release must work with a real engine, runkit, through tenet (decided on 28 Nov).
+  runkit doesn't serve the metrics API yet, and James is adding it separately, so the pages must be useful with what
+  the engine API alone gives, and gain the rest once the engine serves the metrics API. Whether the release waits for
+  mutual TLS inside the tunnel is not decided.
 - [ ] **Branding**: check the colour tokens and the other values that the UI takes from dogmatiq/branding against that
   repository again, because they have changed since they were last taken (said on 28 Nov), and bring the UI up to date.
 - [ ] **Release**: the changelog, a version and the release.

@@ -1,5 +1,7 @@
 // Command demo serves the Observatory's API with a simulated cluster, so that
-// the user interface can be developed and tried without an engine.
+// the user interface can be developed and tried without an engine. Start it
+// with "go run ./demo". It is outside the "cmd" directory so that a release
+// doesn't build it.
 //
 // It listens on localhost:8080. Run the user interface's development server
 // beside it, which proxies "/-/api" to this address.
