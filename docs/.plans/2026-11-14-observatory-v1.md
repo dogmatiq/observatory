@@ -918,7 +918,7 @@ needs:
   dev server's plugin that kept the review's decisions, and the explainers' review-only comparisons are gone. The
   explainers keep their example cards, which use the overview fixture: an explainer shows what a card means, with
   example numbers, and never as the cluster's own. `docs/reviewing.md` says how to bring the review page back.
-- [x] **A command that runs the Observatory**: the repository had only `cmd/demo`, which serves the API with a
+- [x] **A command that runs the Observatory** (1f64760): the repository had only `cmd/demo`, which serves the API with a
   simulated cluster for development, and nothing served the built page. Decided on 28 Nov: the first release is one Go
   binary, `cmd/observatory`, which serves the tunnel, the API and the page, which is built into it, with a flag for
   the address it listens on; a container image can follow. It serves plain HTTP, for now, and a proxy or load balancer
