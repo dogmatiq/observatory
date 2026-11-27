@@ -9,6 +9,7 @@ import (
 
 	"github.com/dogmatiq/protobuf/metricsgrpc"
 	"github.com/dogmatiq/protobuf/uuidpb"
+	"google.golang.org/protobuf/proto"
 
 	. "github.com/dogmatiq/observatory/internal/observe"
 )
@@ -175,12 +176,12 @@ func TestDown(t *testing.T) {
 				name(new(metricsgrpc.HandlerEventsRecorded)),
 			)
 			h := uuidpb.Generate()
-			n.sample(t, 0, "s", 1, metricsgrpc.EventStreamLength_builder{EventStreamId: stream, Watermark: 50}.Build())
-			n.sample(t, 1, "h", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h, CumulativeCount: 100}.Build())
+			n.sample(t, 1, metricsgrpc.EventStreamLength_builder{Subject: eventStreamSubject(stream), Watermark: proto.Uint64(50)}.Build())
+			n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h, eventType), CumulativeCount: proto.Uint64(100)}.Build())
 			r.Record(time.Now(), o.Nodes())
 
 			time.Sleep(10 * time.Second)
-			n.sample(t, 1, "h", 2, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h, CumulativeCount: 160}.Build())
+			n.sample(t, 2, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h, eventType), CumulativeCount: proto.Uint64(160)}.Build())
 			r.Record(time.Now(), o.Nodes())
 
 			live := viewOf(t, r, o, c)
@@ -225,7 +226,7 @@ func TestDown(t *testing.T) {
 			n2 := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
 				name(new(metricsgrpc.EventStreamLength)),
 			)
-			n2.sample(t, 0, "s", 1, metricsgrpc.EventStreamLength_builder{EventStreamId: stream, Watermark: 51}.Build())
+			n2.sample(t, 1, metricsgrpc.EventStreamLength_builder{Subject: eventStreamSubject(stream), Watermark: proto.Uint64(51)}.Build())
 			if v := viewOf(t, r, o, c); v.Down {
 				t.Fatal("expected a view that is not down")
 			}

@@ -22,8 +22,8 @@ const queueRemoved = "dogma.metrics.v1alpha1.QueueCommandsRemoved"
 // a cumulative count.
 func removed(queue *uuidpb.UUID, value uint64) proto.Message {
 	return metricsgrpc.QueueCommandsRemoved_builder{
-		QueueId:         queue,
-		CumulativeCount: value,
+		Subject:         queueSubject(queue),
+		CumulativeCount: new(value),
 	}.Build()
 }
 
@@ -38,7 +38,7 @@ func rateOf(t testing.TB, o *Observer, queue *uuidpb.UUID) *float64 {
 			continue
 		}
 		m := s.Message.(*metricsgrpc.QueueCommandsRemoved)
-		if m.GetQueueId().AsString() == queue.AsString() {
+		if m.GetSubject().GetQueueId().AsString() == queue.AsString() {
 			got = append(got, s.PerSecond)
 		}
 	}
@@ -75,9 +75,9 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 10))
+			n.sample(t, 1, removed(q, 10))
 			time.Sleep(10 * time.Second)
-			n.sample(t, 0, "q", 2, removed(q, 40))
+			n.sample(t, 2, removed(q, 40))
 
 			expectRate(t, rateOf(t, o, q), 3)
 
@@ -93,7 +93,7 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 10))
+			n.sample(t, 1, removed(q, 10))
 
 			measuring := func() bool {
 				t.Helper()
@@ -128,7 +128,7 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 10))
+			n.sample(t, 1, removed(q, 10))
 
 			time.Sleep(4 * time.Second)
 			expectNoRate(t, rateOf(t, o, q))
@@ -148,9 +148,9 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 10))
+			n.sample(t, 1, removed(q, 10))
 			time.Sleep(10 * time.Second)
-			n.sample(t, 0, "q", 2, removed(q, 100))
+			n.sample(t, 2, removed(q, 100))
 
 			time.Sleep(30 * time.Second) // 40 seconds since the first value
 			expectRate(t, rateOf(t, o, q), 90.0/40)
@@ -170,9 +170,9 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 10))
+			n.sample(t, 1, removed(q, 10))
 			time.Sleep(50 * time.Second)
-			n.sample(t, 0, "q", 2, removed(q, 100))
+			n.sample(t, 2, removed(q, 100))
 
 			// The window began 10 seconds after the first value, when the total
 			// was still 10.
@@ -191,9 +191,9 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 10))
+			n.sample(t, 1, removed(q, 10))
 			time.Sleep(2 * time.Minute)
-			n.sample(t, 0, "q", 2, removed(q, 100))
+			n.sample(t, 2, removed(q, 100))
 
 			time.Sleep(10 * time.Second)
 			expectRate(t, rateOf(t, o, q), 90.0/60)
@@ -210,14 +210,14 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 1000))
+			n.sample(t, 1, removed(q, 1000))
 			time.Sleep(10 * time.Second)
-			n.sample(t, 0, "q", 2, removed(q, 5))
+			n.sample(t, 2, removed(q, 5))
 
 			expectNoRate(t, rateOf(t, o, q))
 
 			time.Sleep(10 * time.Second)
-			n.sample(t, 0, "q", 3, removed(q, 25))
+			n.sample(t, 3, removed(q, 25))
 
 			expectRate(t, rateOf(t, o, q), 2)
 
@@ -233,7 +233,7 @@ func TestRates(t *testing.T) {
 			q := uuidpb.Generate()
 
 			n := startNode(t, ctx, o, uuidpb.Generate(), queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 10))
+			n.sample(t, 1, removed(q, 10))
 			time.Sleep(10 * time.Second)
 			expectRate(t, rateOf(t, o, q), 0)
 
@@ -243,7 +243,7 @@ func TestRates(t *testing.T) {
 
 			n.Metrics = <-n.Engine.Calls
 			n.sendPreamble(t, n.ID, n.Cluster, queueRemoved)
-			n.sample(t, 0, "q", 1, removed(q, 5000))
+			n.sample(t, 1, removed(q, 5000))
 
 			expectNoRate(t, rateOf(t, o, q))
 
@@ -257,8 +257,8 @@ func TestRates(t *testing.T) {
 			ctx, cancel := context.WithCancel(t.Context())
 			o := NewObserver()
 
-			n := startNode(t, ctx, o, uuidpb.Generate(), queuePending)
-			n.sample(t, 0, "q", 1, pending(uuidpb.Generate(), 10))
+			n := startNode(t, ctx, o, uuidpb.Generate(), queueReady)
+			n.sample(t, 1, ready(uuidpb.Generate(), 10))
 			time.Sleep(time.Minute)
 
 			samples := Combine(time.Now(), o.Nodes())
@@ -283,11 +283,11 @@ func TestRates(t *testing.T) {
 				first := startNode(t, ctx, o, cluster, queueRemoved)
 				second := startNode(t, ctx, o, cluster, queueRemoved)
 
-				first.sample(t, 0, "x", 1, removed(q, 0))
-				second.sample(t, 0, "x", 1, removed(q, 100))
+				first.sample(t, 1, removed(q, 0))
+				second.sample(t, 1, removed(q, 100))
 				time.Sleep(10 * time.Second)
-				first.sample(t, 0, "x", 2, removed(q, 20))
-				second.sample(t, 0, "x", 2, removed(q, 130))
+				first.sample(t, 2, removed(q, 20))
+				second.sample(t, 2, removed(q, 130))
 
 				expectRate(t, rateOf(t, o, q), 5)
 
@@ -307,9 +307,9 @@ func TestRates(t *testing.T) {
 				first := startNode(t, ctx, o, cluster, queueRemoved)
 				second := startNode(t, ctx, o, cluster, queueRemoved)
 
-				first.sample(t, 0, "x", 1, removed(q, 0))
+				first.sample(t, 1, removed(q, 0))
 				time.Sleep(10 * time.Second)
-				second.sample(t, 0, "x", 1, removed(q, 100))
+				second.sample(t, 1, removed(q, 100))
 
 				expectNoRate(t, rateOf(t, o, q))
 
@@ -335,11 +335,11 @@ func TestRates(t *testing.T) {
 				second := startNode(t, ctx, o, cluster, queueRemoved)
 				call := first.startClusterCall(t, queueRemoved)
 
-				sendSample(t, call, 0, "x", 1, removed(q, 0))
-				second.sample(t, 0, "x", 1, removed(q, 500))
+				sendSample(t, call, 1, removed(q, 0))
+				second.sample(t, 1, removed(q, 500))
 				time.Sleep(10 * time.Second)
-				sendSample(t, call, 0, "x", 2, removed(q, 20))
-				second.sample(t, 0, "x", 2, removed(q, 900))
+				sendSample(t, call, 2, removed(q, 20))
+				second.sample(t, 2, removed(q, 900))
 
 				expectRate(t, rateOf(t, o, q), 2)
 

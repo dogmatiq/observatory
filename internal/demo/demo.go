@@ -26,6 +26,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -143,8 +144,8 @@ func combinationClusters() []*cluster {
 
 	return append(out, combinationsOf("Queues", []ingredient{
 		{"sizes", []proto.Message{
-			new(metricsgrpc.QueueCommandsDue),
-			new(metricsgrpc.QueueDeadlinesDue),
+			new(metricsgrpc.QueueCommandsReady),
+			new(metricsgrpc.QueueDeadlinesReady),
 		}},
 		{"removals", []proto.Message{
 			new(metricsgrpc.QueueCommandsRemoved),
@@ -200,8 +201,15 @@ type cluster struct {
 
 	// reconciliation is a process that schedules no deadlines.
 	reconciliation *uuidpb.UUID
-	randomness     *rand.Rand
-	m              sync.Mutex
+
+	// openAccount, accountOpened, statementDue and sendStatement are the IDs of
+	// the application's message types. The account handles openAccount and
+	// records accountOpened. The schedule schedules statementDue and executes
+	// sendStatement, which the mailer handles.
+	openAccount, accountOpened, statementDue, sendStatement *uuidpb.UUID
+
+	randomness *rand.Rand
+	m          sync.Mutex
 
 	// live is whether each node is up. The nodes that are up share the workloads,
 	// and changed is closed, and replaced, each time that it changes.
@@ -227,19 +235,23 @@ type cluster struct {
 	fixed []proto.Message
 }
 
-// deadlinesDue returns the number of the cluster's deadlines whose scheduled
-// time has arrived, which is a fifth of those that wait, as most are scheduled
-// ahead.
-func (c *cluster) deadlinesDue() int {
+// deadlinesReady returns the number of the cluster's deadlines whose scheduled
+// time has arrived and that aren't failing, which is a fifth of the deadlines
+// that aren't failing, as most are scheduled ahead.
+func (c *cluster) deadlinesReady() int {
 	return c.state.deadlinesQueued / 5
 }
 
 // state is the part of the cluster's state that is a number at a moment, not a
 // running total.
 type state struct {
+	// commandsQueued and deadlinesQueued are the commands and the deadlines that
+	// wait and aren't failing, and failing and failingDeadlines are those that
+	// are failing, so that each one that waits is counted once.
 	commandsQueued, deadlinesQueued int
 	failing, failingDeadlines       int
-	eventsPending                   int
+
+	eventsPending int
 
 	// reconciling is the number of instances of the reconciliation process that
 	// are in progress.
@@ -262,6 +274,10 @@ func newCluster(name string, nodes int, fixed []proto.Message) *cluster {
 		balances:       uuidpb.Generate(),
 		archive:        uuidpb.Generate(),
 		reconciliation: uuidpb.Generate(),
+		openAccount:    uuidpb.Generate(),
+		accountOpened:  uuidpb.Generate(),
+		statementDue:   uuidpb.Generate(),
+		sendStatement:  uuidpb.Generate(),
 		randomness:     rand.New(rand.NewPCG(1, 2)),
 		accumulated:    map[string]float64{},
 		totals:         map[string]uint64{},
@@ -278,24 +294,40 @@ func newCluster(name string, nodes int, fixed []proto.Message) *cluster {
 	}
 	c.changed = make(chan struct{})
 
+	handles := func(id *uuidpb.UUID, t configpb.RouteType) *configpb.Route {
+		return configpb.Route_builder{MessageTypeId: id, RouteType: t}.Build()
+	}
 	c.app = configpb.Application_builder{
 		Identity: identity(name, uuidpb.Generate()),
 		Version:  applicationVersion,
 		Handlers: []*configpb.Handler{
-			handler("account", c.account, configpb.HandlerType_HANDLER_TYPE_AGGREGATE, nil),
+			handler("account", c.account, configpb.HandlerType_HANDLER_TYPE_AGGREGATE,
+				handles(c.openAccount, configpb.RouteType_ROUTE_TYPE_HANDLES_COMMAND),
+				handles(c.accountOpened, configpb.RouteType_ROUTE_TYPE_RECORDS_EVENT),
+			),
 			handler("statement-schedule", c.schedule, configpb.HandlerType_HANDLER_TYPE_PROCESS,
-				map[string]*configpb.MessageUsage{
-					"statements.StatementDue": configpb.MessageUsage_builder{
-						IsProduced: true, IsConsumed: true,
-					}.Build(),
-				}),
-			minimizingHandler("mailer", c.mailer, configpb.HandlerType_HANDLER_TYPE_INTEGRATION),
-			handler("balances", c.balances, configpb.HandlerType_HANDLER_TYPE_PROJECTION, nil),
-			handler("archive", c.archive, configpb.HandlerType_HANDLER_TYPE_PROJECTION, nil),
-			handler("reconciliation", c.reconciliation, configpb.HandlerType_HANDLER_TYPE_PROCESS, nil),
+				handles(c.accountOpened, configpb.RouteType_ROUTE_TYPE_HANDLES_EVENT),
+				handles(c.statementDue, configpb.RouteType_ROUTE_TYPE_SCHEDULES_DEADLINE),
+				handles(c.sendStatement, configpb.RouteType_ROUTE_TYPE_EXECUTES_COMMAND),
+			),
+			minimizingHandler("mailer", c.mailer, configpb.HandlerType_HANDLER_TYPE_INTEGRATION,
+				handles(c.sendStatement, configpb.RouteType_ROUTE_TYPE_HANDLES_COMMAND),
+			),
+			handler("balances", c.balances, configpb.HandlerType_HANDLER_TYPE_PROJECTION,
+				handles(c.accountOpened, configpb.RouteType_ROUTE_TYPE_HANDLES_EVENT),
+			),
+			handler("archive", c.archive, configpb.HandlerType_HANDLER_TYPE_PROJECTION,
+				handles(c.accountOpened, configpb.RouteType_ROUTE_TYPE_HANDLES_EVENT),
+			),
+			handler("reconciliation", c.reconciliation, configpb.HandlerType_HANDLER_TYPE_PROCESS,
+				handles(c.accountOpened, configpb.RouteType_ROUTE_TYPE_HANDLES_EVENT),
+			),
 		},
-		Messages: map[string]configpb.MessageKind{
-			"statements.StatementDue": configpb.MessageKind_MESSAGE_KIND_DEADLINE,
+		MessageTypes: []*configpb.MessageType{
+			messageType(c.openAccount, "OpenAccount", configpb.MessageKind_MESSAGE_KIND_COMMAND),
+			messageType(c.accountOpened, "AccountOpened", configpb.MessageKind_MESSAGE_KIND_EVENT),
+			messageType(c.statementDue, "StatementDue", configpb.MessageKind_MESSAGE_KIND_DEADLINE),
+			messageType(c.sendStatement, "SendStatement", configpb.MessageKind_MESSAGE_KIND_COMMAND),
 		},
 	}.Build()
 
@@ -310,21 +342,38 @@ func handler(
 	name string,
 	key *uuidpb.UUID,
 	t configpb.HandlerType,
-	messages map[string]*configpb.MessageUsage,
+	routes ...*configpb.Route,
 ) *configpb.Handler {
 	return configpb.Handler_builder{
 		Identity: identity(name, key),
 		Type:     t,
-		Messages: messages,
+		Routes:   routes,
 	}.Build()
 }
 
 // minimizingHandler is a handler that asks the engine to minimize concurrency.
-func minimizingHandler(name string, key *uuidpb.UUID, t configpb.HandlerType) *configpb.Handler {
+func minimizingHandler(
+	name string,
+	key *uuidpb.UUID,
+	t configpb.HandlerType,
+	routes ...*configpb.Route,
+) *configpb.Handler {
 	return configpb.Handler_builder{
 		Identity:              identity(name, key),
 		Type:                  t,
+		Routes:                routes,
 		ConcurrencyPreference: configpb.ConcurrencyPreference_CONCURRENCY_PREFERENCE_MINIMIZE,
+	}.Build()
+}
+
+// messageType describes one of the application's message types, in the
+// "statements" package.
+func messageType(id *uuidpb.UUID, name string, kind configpb.MessageKind) *configpb.MessageType {
+	return configpb.MessageType_builder{
+		Id:            id,
+		Name:          name,
+		QualifiedName: "statements." + name,
+		Kind:          kind,
 	}.Build()
 }
 
@@ -441,17 +490,16 @@ var supported = []struct {
 	cluster bool
 }{
 	{new(metricsgrpc.EventStreamLength), true},
-	{new(metricsgrpc.QueueCommandsPending), true},
-	{new(metricsgrpc.QueueDeadlinesPending), true},
-	{new(metricsgrpc.QueueCommandsDue), true},
-	{new(metricsgrpc.QueueDeadlinesDue), true},
+	{new(metricsgrpc.QueueCommandsReady), true},
+	{new(metricsgrpc.QueueDeadlinesReady), true},
+	{new(metricsgrpc.QueueDeadlinesScheduled), true},
 	{new(metricsgrpc.QueueCommandsFailing), true},
 	{new(metricsgrpc.QueueDeadlinesFailing), true},
 	{new(metricsgrpc.QueueCommandsRemoved), false},
 	{new(metricsgrpc.QueueDeadlinesRemoved), false},
-	{new(metricsgrpc.HandlerCommandsPending), true},
-	{new(metricsgrpc.HandlerDeadlinesPending), true},
-	{new(metricsgrpc.HandlerDeadlinesDue), true},
+	{new(metricsgrpc.HandlerCommandsReady), true},
+	{new(metricsgrpc.HandlerDeadlinesReady), true},
+	{new(metricsgrpc.HandlerDeadlinesScheduled), true},
 	{new(metricsgrpc.HandlerEventStreamLag), true},
 	{new(metricsgrpc.HandlerCommandsFailing), true},
 	{new(metricsgrpc.HandlerDeadlinesFailing), true},
@@ -477,10 +525,9 @@ var profiles = [][]proto.Message{
 	// Only the rates of events and of removing messages, and no totals of them.
 	{
 		new(metricsgrpc.EventStreamLength),
-		new(metricsgrpc.QueueCommandsPending),
-		new(metricsgrpc.QueueDeadlinesPending),
-		new(metricsgrpc.QueueCommandsDue),
-		new(metricsgrpc.QueueDeadlinesDue),
+		new(metricsgrpc.QueueCommandsReady),
+		new(metricsgrpc.QueueDeadlinesReady),
+		new(metricsgrpc.QueueDeadlinesScheduled),
 	},
 
 	// Only the totals, and none of the rates.
@@ -578,76 +625,75 @@ func (c *cluster) readings(node int) []reading {
 		return uint64(c.shares[name][node])
 	}
 
+	queue := func(id *uuidpb.UUID) *metricsgrpc.QueueSubject {
+		return metricsgrpc.QueueSubject_builder{QueueId: id}.Build()
+	}
+	handlerMessageType := func(key, messageType *uuidpb.UUID) *metricsgrpc.HandlerMessageTypeSubject {
+		return metricsgrpc.HandlerMessageTypeSubject_builder{HandlerKey: key, MessageTypeId: messageType}.Build()
+	}
+	handlerEventStream := func(key, id *uuidpb.UUID) *metricsgrpc.HandlerEventStreamSubject {
+		return metricsgrpc.HandlerEventStreamSubject_builder{HandlerKey: key, EventStreamId: id}.Build()
+	}
+
 	for i, id := range c.streams {
 		add(metricsgrpc.EventStreamLength_builder{
-			EventStreamId: id,
-			Watermark:     c.totals[fmt.Sprintf("stream.%d", i)],
+			Subject:   metricsgrpc.EventStreamSubject_builder{EventStreamId: id}.Build(),
+			Watermark: new(c.totals[fmt.Sprintf("stream.%d", i)]),
 		}.Build(), id)
 	}
 
-	add(metricsgrpc.QueueCommandsPending_builder{QueueId: c.commandsQ, CurrentCount: uint64(max(c.state.commandsQueued, c.state.failing))}.Build(), c.commandsQ)
-	add(metricsgrpc.QueueDeadlinesPending_builder{QueueId: c.deadlinesQ, CurrentCount: uint64(c.state.deadlinesQueued)}.Build(), c.deadlinesQ)
-	// A failing command waits for its next attempt, so it isn't ready, and most
-	// deadlines are scheduled ahead, so only some of them are ready.
-	add(metricsgrpc.QueueCommandsDue_builder{QueueId: c.commandsQ, CurrentCount: uint64(c.state.commandsQueued - min(c.state.commandsQueued, c.state.failing))}.Build(), c.commandsQ)
-	add(metricsgrpc.QueueDeadlinesDue_builder{QueueId: c.deadlinesQ, CurrentCount: uint64(c.deadlinesDue())}.Build(), c.deadlinesQ)
-	add(metricsgrpc.QueueCommandsFailing_builder{QueueId: c.commandsQ, CurrentCount: uint64(c.state.failing)}.Build(), c.commandsQ)
-	add(metricsgrpc.QueueDeadlinesFailing_builder{QueueId: c.deadlinesQ, CurrentCount: uint64(c.state.failingDeadlines)}.Build(), c.deadlinesQ)
-	add(metricsgrpc.QueueCommandsRemoved_builder{QueueId: c.commandsQ, CumulativeCount: part("removed.commands")}.Build(), c.commandsQ)
-	add(metricsgrpc.QueueDeadlinesRemoved_builder{QueueId: c.deadlinesQ, CumulativeCount: part("removed.deadlines")}.Build(), c.deadlinesQ)
+	// Each command or deadline that waits is counted once: a command as ready
+	// or failing, and a deadline as scheduled ahead, ready or failing.
+	ready := c.deadlinesReady()
+	scheduled := c.state.deadlinesQueued - ready
+	add(metricsgrpc.QueueCommandsReady_builder{Subject: queue(c.commandsQ), CurrentCount: new(uint64(c.state.commandsQueued))}.Build(), c.commandsQ)
+	add(metricsgrpc.QueueDeadlinesReady_builder{Subject: queue(c.deadlinesQ), CurrentCount: new(uint64(ready))}.Build(), c.deadlinesQ)
+	add(metricsgrpc.QueueDeadlinesScheduled_builder{Subject: queue(c.deadlinesQ), CurrentCount: new(uint64(scheduled))}.Build(), c.deadlinesQ)
+	add(metricsgrpc.QueueCommandsFailing_builder{Subject: queue(c.commandsQ), CurrentCount: new(uint64(c.state.failing))}.Build(), c.commandsQ)
+	add(metricsgrpc.QueueDeadlinesFailing_builder{Subject: queue(c.deadlinesQ), CurrentCount: new(uint64(c.state.failingDeadlines))}.Build(), c.deadlinesQ)
+	add(metricsgrpc.QueueCommandsRemoved_builder{Subject: queue(c.commandsQ), CumulativeCount: new(part("removed.commands"))}.Build(), c.commandsQ)
+	add(metricsgrpc.QueueDeadlinesRemoved_builder{Subject: queue(c.deadlinesQ), CumulativeCount: new(part("removed.deadlines"))}.Build(), c.deadlinesQ)
 
-	add(metricsgrpc.HandlerCommandsPending_builder{HandlerKey: c.account, CurrentCount: 0}.Build(), c.account)
-	// A message that is failing is still waiting, so there are always at least as
-	// many waiting as there are failing.
-	add(metricsgrpc.HandlerCommandsPending_builder{HandlerKey: c.mailer, CurrentCount: uint64(max(c.state.commandsQueued, c.state.failing))}.Build(), c.mailer)
-	add(metricsgrpc.HandlerCommandsFailing_builder{HandlerKey: c.mailer, CurrentCount: uint64(c.state.failing)}.Build(), c.mailer)
-	add(metricsgrpc.HandlerDeadlinesPending_builder{HandlerKey: c.schedule, CurrentCount: uint64(c.state.deadlinesQueued)}.Build(), c.schedule)
-	add(metricsgrpc.HandlerDeadlinesDue_builder{HandlerKey: c.schedule, CurrentCount: uint64(c.deadlinesDue())}.Build(), c.schedule)
-	add(metricsgrpc.HandlerDeadlinesFailing_builder{HandlerKey: c.schedule, CurrentCount: uint64(c.state.failingDeadlines)}.Build(), c.schedule)
-	add(metricsgrpc.HandlerEventStreamLag_builder{HandlerKey: c.schedule, EventStreamId: c.streams[0], Gauge: uint64(c.state.eventsPending)}.Build(), c.schedule, c.streams[0])
-	add(metricsgrpc.HandlerEventStreamLag_builder{HandlerKey: c.balances, EventStreamId: c.streams[0], Gauge: uint64(c.state.eventsPending / 2)}.Build(), c.balances, c.streams[0])
+	add(metricsgrpc.HandlerCommandsReady_builder{Subject: handlerMessageType(c.account, c.openAccount), CurrentCount: proto.Uint64(0)}.Build(), c.account, c.openAccount)
+	add(metricsgrpc.HandlerCommandsReady_builder{Subject: handlerMessageType(c.mailer, c.sendStatement), CurrentCount: new(uint64(c.state.commandsQueued))}.Build(), c.mailer, c.sendStatement)
+	add(metricsgrpc.HandlerCommandsFailing_builder{Subject: handlerMessageType(c.mailer, c.sendStatement), CurrentCount: new(uint64(c.state.failing))}.Build(), c.mailer, c.sendStatement)
+	add(metricsgrpc.HandlerDeadlinesReady_builder{Subject: handlerMessageType(c.schedule, c.statementDue), CurrentCount: new(uint64(ready))}.Build(), c.schedule, c.statementDue)
+	add(metricsgrpc.HandlerDeadlinesScheduled_builder{Subject: handlerMessageType(c.schedule, c.statementDue), CurrentCount: new(uint64(scheduled))}.Build(), c.schedule, c.statementDue)
+	add(metricsgrpc.HandlerDeadlinesFailing_builder{Subject: handlerMessageType(c.schedule, c.statementDue), CurrentCount: new(uint64(c.state.failingDeadlines))}.Build(), c.schedule, c.statementDue)
+	add(metricsgrpc.HandlerEventStreamLag_builder{Subject: handlerEventStream(c.schedule, c.streams[0]), Gauge: new(uint64(c.state.eventsPending))}.Build(), c.schedule, c.streams[0])
+	add(metricsgrpc.HandlerEventStreamLag_builder{Subject: handlerEventStream(c.balances, c.streams[0]), Gauge: new(uint64(c.state.eventsPending / 2))}.Build(), c.balances, c.streams[0])
 
-	add(metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: c.account, CumulativeCount: part("commands.account")}.Build(), c.account)
-	add(metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: c.mailer, CumulativeCount: part("commands.mailer")}.Build(), c.mailer)
-	add(metricsgrpc.HandlerDeadlinesHandled_builder{HandlerKey: c.schedule, CumulativeCount: part("deadlines.schedule")}.Build(), c.schedule)
-	add(metricsgrpc.HandlerDeadlinesCanceled_builder{HandlerKey: c.schedule, CumulativeCount: part("canceled.schedule")}.Build(), c.schedule)
-	add(metricsgrpc.ProcessInstancesEnded_builder{HandlerKey: c.schedule, CumulativeCount: part("ended.schedule")}.Build(), c.schedule)
-	add(metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: c.account, CumulativeCount: part("recorded.account")}.Build(), c.account)
-	add(metricsgrpc.HandlerEventsHandled_builder{HandlerKey: c.schedule, CumulativeCount: part("handled.schedule")}.Build(), c.schedule)
-	add(metricsgrpc.HandlerEventsHandled_builder{HandlerKey: c.balances, CumulativeCount: part("handled.balances")}.Build(), c.balances)
-	add(metricsgrpc.HandlerEventsHandled_builder{HandlerKey: c.reconciliation, CumulativeCount: part("handled.reconciliation")}.Build(), c.reconciliation)
-	add(metricsgrpc.HandlerEventStreamLag_builder{HandlerKey: c.reconciliation, EventStreamId: c.streams[0], Gauge: uint64(c.state.eventsPending / 3)}.Build(), c.reconciliation, c.streams[0])
+	add(metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageType(c.account, c.openAccount), CumulativeCount: new(part("commands.account"))}.Build(), c.account, c.openAccount)
+	add(metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageType(c.mailer, c.sendStatement), CumulativeCount: new(part("commands.mailer"))}.Build(), c.mailer, c.sendStatement)
+	add(metricsgrpc.HandlerDeadlinesHandled_builder{Subject: handlerMessageType(c.schedule, c.statementDue), CumulativeCount: new(part("deadlines.schedule"))}.Build(), c.schedule, c.statementDue)
+	add(metricsgrpc.HandlerDeadlinesCanceled_builder{Subject: handlerMessageType(c.schedule, c.statementDue), CumulativeCount: new(part("canceled.schedule"))}.Build(), c.schedule, c.statementDue)
+	add(metricsgrpc.ProcessInstancesEnded_builder{Subject: metricsgrpc.HandlerSubject_builder{HandlerKey: c.schedule}.Build(), CumulativeCount: new(part("ended.schedule"))}.Build(), c.schedule)
+	add(metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageType(c.account, c.accountOpened), CumulativeCount: new(part("recorded.account"))}.Build(), c.account, c.accountOpened)
+	add(metricsgrpc.HandlerEventsHandled_builder{Subject: handlerMessageType(c.schedule, c.accountOpened), CumulativeCount: new(part("handled.schedule"))}.Build(), c.schedule, c.accountOpened)
+	add(metricsgrpc.HandlerEventsHandled_builder{Subject: handlerMessageType(c.balances, c.accountOpened), CumulativeCount: new(part("handled.balances"))}.Build(), c.balances, c.accountOpened)
+	add(metricsgrpc.HandlerEventsHandled_builder{Subject: handlerMessageType(c.reconciliation, c.accountOpened), CumulativeCount: new(part("handled.reconciliation"))}.Build(), c.reconciliation, c.accountOpened)
+	add(metricsgrpc.HandlerEventStreamLag_builder{Subject: handlerEventStream(c.reconciliation, c.streams[0]), Gauge: new(uint64(c.state.eventsPending / 3))}.Build(), c.reconciliation, c.streams[0])
 
 	// The archive projection never has anything to do, so its chart is empty.
-	add(metricsgrpc.HandlerEventsHandled_builder{HandlerKey: c.archive, CumulativeCount: 0}.Build(), c.archive)
-	add(metricsgrpc.HandlerEventStreamLag_builder{HandlerKey: c.archive, EventStreamId: c.streams[0], Gauge: 0}.Build(), c.archive, c.streams[0])
+	add(metricsgrpc.HandlerEventsHandled_builder{Subject: handlerMessageType(c.archive, c.accountOpened), CumulativeCount: proto.Uint64(0)}.Build(), c.archive, c.accountOpened)
+	add(metricsgrpc.HandlerEventStreamLag_builder{Subject: handlerEventStream(c.archive, c.streams[0]), Gauge: proto.Uint64(0)}.Build(), c.archive, c.streams[0])
 
 	for i, instances := range []uint64{63, 37} {
-		out = append(out, reading{
-			indexOf(new(metricsgrpc.AggregateInstanceEventStreamBindings)),
-			c.account.AsString() + c.streams[i].AsString(),
-			metricsgrpc.AggregateInstanceEventStreamBindings_builder{
-				HandlerKey: c.account, EventStreamId: c.streams[i], CurrentCount: instances,
-			}.Build(),
-		})
+		add(metricsgrpc.AggregateInstanceEventStreamBindings_builder{
+			Subject: handlerEventStream(c.account, c.streams[i]), CurrentCount: new(instances),
+		}.Build(), c.account, c.streams[i])
 	}
-	out = append(out, reading{
-		indexOf(new(metricsgrpc.ProcessInstanceQueueBindings)),
-		c.schedule.AsString() + c.deadlinesQ.AsString(),
-		metricsgrpc.ProcessInstanceQueueBindings_builder{
-			HandlerKey: c.schedule, QueueId: c.deadlinesQ, CurrentCount: uint64(c.state.deadlinesQueued),
-		}.Build(),
-	})
+	add(metricsgrpc.ProcessInstanceQueueBindings_builder{
+		Subject:      metricsgrpc.HandlerQueueSubject_builder{HandlerKey: c.schedule, QueueId: c.deadlinesQ}.Build(),
+		CurrentCount: new(uint64(c.state.deadlinesQueued)),
+	}.Build(), c.schedule, c.deadlinesQ)
 
 	// The reconciliation process schedules no deadlines, so its instances in
 	// progress are bound to no queue.
-	out = append(out, reading{
-		indexOf(new(metricsgrpc.ProcessInstanceQueueBindings)),
-		c.reconciliation.AsString(),
-		metricsgrpc.ProcessInstanceQueueBindings_builder{
-			HandlerKey: c.reconciliation, CurrentCount: uint64(c.state.reconciling),
-		}.Build(),
-	})
+	add(metricsgrpc.ProcessInstanceQueueBindings_builder{
+		Subject:      metricsgrpc.HandlerQueueSubject_builder{HandlerKey: c.reconciliation}.Build(),
+		CurrentCount: new(uint64(c.state.reconciling)),
+	}.Build(), c.reconciliation)
 
 	return out
 }
@@ -987,7 +1033,7 @@ func (s *metricsServer) watch(
 				continue
 			}
 
-			value, err := proto.Marshal(r.value)
+			value, err := proto.MarshalOptions{Deterministic: true}.Marshal(r.value)
 			if err != nil {
 				return err
 			}
@@ -998,14 +1044,12 @@ func (s *metricsServer) watch(
 			}
 			sent[k] = value
 
-			err = stream.Send(metricsgrpc.WatchMetricsResponse_builder{
-				Sample: metricsgrpc.WatchMetricsResponse_Sample_builder{
-					MetricIndex: index,
-					Subject:     []byte(r.subject),
-					Value:       value,
-					Revision:    revision,
-				}.Build(),
-			}.Build())
+			sample := metricsgrpc.WatchMetricsResponse_Sample_builder{Revision: revision}.Build()
+			if err := setMetric(sample, r.value); err != nil {
+				return err
+			}
+
+			err = stream.Send(metricsgrpc.WatchMetricsResponse_builder{Sample: sample}.Build())
 			if err != nil {
 				return err
 			}
@@ -1017,4 +1061,19 @@ func (s *metricsServer) watch(
 		case <-ticker.C:
 		}
 	}
+}
+
+// setMetric sets the case of a sample's metric oneof that holds messages of
+// the type of m to m.
+func setMetric(sample *metricsgrpc.WatchMetricsResponse_Sample, m proto.Message) error {
+	r := sample.ProtoReflect()
+	fields := r.Descriptor().Oneofs().ByName("metric").Fields()
+	for i := range fields.Len() {
+		f := fields.Get(i)
+		if f.Message() != nil && f.Message().FullName() == m.ProtoReflect().Descriptor().FullName() {
+			r.Set(f, protoreflect.ValueOfMessage(m.ProtoReflect()))
+			return nil
+		}
+	}
+	return fmt.Errorf("a sample has no case for %s", m.ProtoReflect().Descriptor().FullName())
 }

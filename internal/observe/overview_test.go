@@ -2,7 +2,6 @@ package observe_test
 
 import (
 	"context"
-	"fmt"
 	"math"
 	"testing"
 	"testing/synctest"
@@ -30,25 +29,47 @@ func handler(
 	name string,
 	key *uuidpb.UUID,
 	t configpb.HandlerType,
-	messages map[string]*configpb.MessageUsage,
+	routes []*configpb.Route,
 ) *configpb.Handler {
 	return configpb.Handler_builder{
 		Identity: identity(name, key),
 		Type:     t,
-		Messages: messages,
+		Routes:   routes,
 	}.Build()
 }
 
-// appOf is an application with the given handlers, which has one deadline
-// message type.
+// route is a handler's route of the given type for the message type with the
+// given ID.
+func route(messageType *uuidpb.UUID, t configpb.RouteType) *configpb.Route {
+	return configpb.Route_builder{MessageTypeId: messageType, RouteType: t}.Build()
+}
+
+// The IDs of the message types of an application that appOf returns.
+var (
+	commandType  = uuidpb.MustParse("6f1c8a52-2b3e-4f0a-9d47-1e5c3b7a0001")
+	eventType    = uuidpb.MustParse("6f1c8a52-2b3e-4f0a-9d47-1e5c3b7a0002")
+	deadlineType = uuidpb.MustParse("6f1c8a52-2b3e-4f0a-9d47-1e5c3b7a0003")
+)
+
+// appOf is an application with the given handlers, which has one command, one
+// event and one deadline message type.
 func appOf(name string, key *uuidpb.UUID, handlers ...*configpb.Handler) *configpb.Application {
+	messageType := func(id *uuidpb.UUID, name string, kind configpb.MessageKind) *configpb.MessageType {
+		return configpb.MessageType_builder{
+			Id:            id,
+			Name:          name,
+			QualifiedName: "example." + name,
+			Kind:          kind,
+		}.Build()
+	}
+
 	return configpb.Application_builder{
 		Identity: identity(name, key),
 		Handlers: handlers,
-		Messages: map[string]configpb.MessageKind{
-			"example.Deadline": configpb.MessageKind_MESSAGE_KIND_DEADLINE,
-			"example.Command":  configpb.MessageKind_MESSAGE_KIND_COMMAND,
-			"example.Event":    configpb.MessageKind_MESSAGE_KIND_EVENT,
+		MessageTypes: []*configpb.MessageType{
+			messageType(commandType, "Command", configpb.MessageKind_MESSAGE_KIND_COMMAND),
+			messageType(eventType, "Event", configpb.MessageKind_MESSAGE_KIND_EVENT),
+			messageType(deadlineType, "Deadline", configpb.MessageKind_MESSAGE_KIND_DEADLINE),
 		},
 	}.Build()
 }
@@ -353,18 +374,18 @@ func TestOverview(t *testing.T) {
 						name(new(metricsgrpc.EventStreamLength)),
 						name(new(metricsgrpc.HandlerEventsRecorded)),
 					)
-					n.sample(t, 0, "s1", 1, metricsgrpc.EventStreamLength_builder{EventStreamId: s1, Watermark: 50}.Build())
-					n.sample(t, 0, "s2", 1, metricsgrpc.EventStreamLength_builder{EventStreamId: s2, Watermark: 20}.Build())
-					n.sample(t, 1, "h1", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h1, CumulativeCount: 100}.Build())
-					n.sample(t, 1, "h2", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h2, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.EventStreamLength_builder{Subject: eventStreamSubject(s1), Watermark: proto.Uint64(50)}.Build())
+					n.sample(t, 1, metricsgrpc.EventStreamLength_builder{Subject: eventStreamSubject(s2), Watermark: proto.Uint64(20)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h1, eventType), CumulativeCount: proto.Uint64(100)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h2, eventType), CumulativeCount: proto.Uint64(0)}.Build())
 
 					if v := viewOf(t, r, o, c); v.Overview.Events.Rate == nil || v.Overview.Events.Rate.PerSecond != nil {
 						t.Fatalf("unexpected rate before five seconds: %+v", v.Overview.Events.Rate)
 					}
 
 					time.Sleep(10 * time.Second)
-					n.sample(t, 1, "h1", 2, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h1, CumulativeCount: 160}.Build())
-					n.sample(t, 1, "h2", 2, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h2, CumulativeCount: 20}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h1, eventType), CumulativeCount: proto.Uint64(160)}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h2, eventType), CumulativeCount: proto.Uint64(20)}.Build())
 
 					e := viewOf(t, r, o, c).Overview.Events
 					// h1 grew by 60 and h2 by 20 over 10 seconds.
@@ -393,16 +414,16 @@ func TestOverview(t *testing.T) {
 					q1, q2 := uuidpb.Generate(), uuidpb.Generate()
 
 					n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
-						name(new(metricsgrpc.QueueCommandsDue)),
-						name(new(metricsgrpc.QueueDeadlinesDue)),
+						name(new(metricsgrpc.QueueCommandsReady)),
+						name(new(metricsgrpc.QueueDeadlinesReady)),
 						name(new(metricsgrpc.QueueCommandsFailing)),
 						name(new(metricsgrpc.QueueDeadlinesFailing)),
 					)
-					n.sample(t, 0, "q1", 1, metricsgrpc.QueueCommandsDue_builder{QueueId: q1, CurrentCount: 3}.Build())
-					n.sample(t, 1, "q1", 1, metricsgrpc.QueueDeadlinesDue_builder{QueueId: q1, CurrentCount: 4}.Build())
-					n.sample(t, 1, "q2", 1, metricsgrpc.QueueDeadlinesDue_builder{QueueId: q2, CurrentCount: 5}.Build())
-					n.sample(t, 2, "q1", 1, metricsgrpc.QueueCommandsFailing_builder{QueueId: q1, CurrentCount: 1}.Build())
-					n.sample(t, 3, "q2", 1, metricsgrpc.QueueDeadlinesFailing_builder{QueueId: q2, CurrentCount: 2}.Build())
+					n.sample(t, 1, metricsgrpc.QueueCommandsReady_builder{Subject: queueSubject(q1), CurrentCount: proto.Uint64(3)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesReady_builder{Subject: queueSubject(q1), CurrentCount: proto.Uint64(4)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesReady_builder{Subject: queueSubject(q2), CurrentCount: proto.Uint64(5)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueCommandsFailing_builder{Subject: queueSubject(q1), CurrentCount: proto.Uint64(1)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesFailing_builder{Subject: queueSubject(q2), CurrentCount: proto.Uint64(2)}.Build())
 
 					q := viewOf(t, r, o, c).Overview.Queues
 					sizes := map[string]uint64{}
@@ -424,7 +445,7 @@ func TestOverview(t *testing.T) {
 				})
 			})
 
-			t.Run("it doesn't count a failing message whose next attempt is due as ready", func(t *testing.T) {
+			t.Run("it doesn't count a failing message as ready", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					o, r := NewObserver(), NewRecorder()
@@ -432,16 +453,13 @@ func TestOverview(t *testing.T) {
 					q := uuidpb.Generate()
 
 					n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
-						name(new(metricsgrpc.QueueCommandsDue)),
-						name(new(metricsgrpc.QueueCommandsPending)),
+						name(new(metricsgrpc.QueueCommandsReady)),
 						name(new(metricsgrpc.QueueCommandsFailing)),
 					)
-					// Six commands wait: three that have never failed, and three
-					// that are failing, of which one is due for its next attempt,
-					// so the node counts four as due.
-					n.sample(t, 0, "due", 1, metricsgrpc.QueueCommandsDue_builder{QueueId: q, CurrentCount: 4}.Build())
-					n.sample(t, 1, "pending", 1, metricsgrpc.QueueCommandsPending_builder{QueueId: q, CurrentCount: 6}.Build())
-					n.sample(t, 2, "failing", 1, metricsgrpc.QueueCommandsFailing_builder{QueueId: q, CurrentCount: 3}.Build())
+					// Six commands wait: three that are ready, and three that are
+					// failing.
+					n.sample(t, 1, metricsgrpc.QueueCommandsReady_builder{Subject: queueSubject(q), CurrentCount: proto.Uint64(3)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueCommandsFailing_builder{Subject: queueSubject(q), CurrentCount: proto.Uint64(3)}.Build())
 
 					tile := viewOf(t, r, o, c).Overview.Queues
 					if len(tile.Queues) != 1 || tile.Queues[0].Size != 3 {
@@ -456,7 +474,7 @@ func TestOverview(t *testing.T) {
 				})
 			})
 
-			t.Run("it counts no more deadlines as ready than are due", func(t *testing.T) {
+			t.Run("it doesn't count a deadline that is scheduled for later as ready", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					o, r := NewObserver(), NewRecorder()
@@ -464,15 +482,15 @@ func TestOverview(t *testing.T) {
 					q := uuidpb.Generate()
 
 					n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
-						name(new(metricsgrpc.QueueDeadlinesDue)),
-						name(new(metricsgrpc.QueueDeadlinesPending)),
+						name(new(metricsgrpc.QueueDeadlinesScheduled)),
+						name(new(metricsgrpc.QueueDeadlinesReady)),
 						name(new(metricsgrpc.QueueDeadlinesFailing)),
 					)
-					// Ten deadlines wait, of which six are scheduled for later and
-					// two are failing.
-					n.sample(t, 0, "due", 1, metricsgrpc.QueueDeadlinesDue_builder{QueueId: q, CurrentCount: 2}.Build())
-					n.sample(t, 1, "pending", 1, metricsgrpc.QueueDeadlinesPending_builder{QueueId: q, CurrentCount: 10}.Build())
-					n.sample(t, 2, "failing", 1, metricsgrpc.QueueDeadlinesFailing_builder{QueueId: q, CurrentCount: 2}.Build())
+					// Ten deadlines wait: six that are scheduled for later, two that
+					// are ready, and two that are failing.
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesScheduled_builder{Subject: queueSubject(q), CurrentCount: proto.Uint64(6)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesReady_builder{Subject: queueSubject(q), CurrentCount: proto.Uint64(2)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesFailing_builder{Subject: queueSubject(q), CurrentCount: proto.Uint64(2)}.Build())
 
 					tile := viewOf(t, r, o, c).Overview.Queues
 					if len(tile.Queues) != 1 || tile.Queues[0].Size != 2 {
@@ -484,7 +502,7 @@ func TestOverview(t *testing.T) {
 				})
 			})
 
-			t.Run("it doesn't count the messages that are only waiting", func(t *testing.T) {
+			t.Run("it doesn't show any queues when the nodes report only the deadlines that are scheduled for later", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					o, r := NewObserver(), NewRecorder()
@@ -492,13 +510,11 @@ func TestOverview(t *testing.T) {
 					q := uuidpb.Generate()
 
 					n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
-						name(new(metricsgrpc.QueueCommandsPending)),
-						name(new(metricsgrpc.QueueDeadlinesPending)),
+						name(new(metricsgrpc.QueueDeadlinesScheduled)),
 						name(new(metricsgrpc.QueueCommandsRemoved)),
 					)
-					n.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsPending_builder{QueueId: q, CurrentCount: 3}.Build())
-					n.sample(t, 1, "q", 1, metricsgrpc.QueueDeadlinesPending_builder{QueueId: q, CurrentCount: 4}.Build())
-					n.sample(t, 2, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesScheduled_builder{Subject: queueSubject(q), CurrentCount: proto.Uint64(4)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
 
 					if q := viewOf(t, r, o, c).Overview.Queues; q == nil || q.Queues != nil {
 						t.Fatalf("unexpected queues: %v", q)
@@ -517,15 +533,15 @@ func TestOverview(t *testing.T) {
 					q := uuidpb.Generate()
 
 					n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
-						name(new(metricsgrpc.QueueCommandsDue)),
+						name(new(metricsgrpc.QueueCommandsReady)),
 						name(new(metricsgrpc.QueueCommandsRemoved)),
 						name(new(metricsgrpc.QueueDeadlinesRemoved)),
 					)
-					n.sample(t, 1, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
-					n.sample(t, 2, "q", 1, metricsgrpc.QueueDeadlinesRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
 					time.Sleep(10 * time.Second)
-					n.sample(t, 1, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 30}.Build())
-					n.sample(t, 2, "q", 2, metricsgrpc.QueueDeadlinesRemoved_builder{QueueId: q, CumulativeCount: 10}.Build())
+					n.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(30)}.Build())
+					n.sample(t, 2, metricsgrpc.QueueDeadlinesRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(10)}.Build())
 
 					expectFloat(t, viewOf(t, r, o, c).Overview.Queues.Throughput.PerSecond, 40.0/10)
 
@@ -544,11 +560,11 @@ func TestOverview(t *testing.T) {
 						name(new(metricsgrpc.HandlerCommandsHandled)),
 						name(new(metricsgrpc.HandlerDeadlinesHandled)),
 					)
-					n.sample(t, 0, "c", 1, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: handler, CumulativeCount: 0}.Build())
-					n.sample(t, 1, "d", 1, metricsgrpc.HandlerDeadlinesHandled_builder{HandlerKey: handler, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(handler, commandType), CumulativeCount: proto.Uint64(0)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerDeadlinesHandled_builder{Subject: handlerMessageTypeSubject(handler, deadlineType), CumulativeCount: proto.Uint64(0)}.Build())
 					time.Sleep(10 * time.Second)
-					n.sample(t, 0, "c", 2, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: handler, CumulativeCount: 30}.Build())
-					n.sample(t, 1, "d", 2, metricsgrpc.HandlerDeadlinesHandled_builder{HandlerKey: handler, CumulativeCount: 10}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(handler, commandType), CumulativeCount: proto.Uint64(30)}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerDeadlinesHandled_builder{Subject: handlerMessageTypeSubject(handler, deadlineType), CumulativeCount: proto.Uint64(10)}.Build())
 
 					q := viewOf(t, r, o, c).Overview.Queues
 					if q == nil || q.Queues != nil || q.Counted != "handled" || q.History == nil {
@@ -574,13 +590,13 @@ func TestOverview(t *testing.T) {
 						name(new(metricsgrpc.HandlerCommandsHandled)),
 						name(new(metricsgrpc.HandlerDeadlinesHandled)),
 					)
-					n.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
-					n.sample(t, 1, "c", 1, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: handler, CumulativeCount: 0}.Build())
-					n.sample(t, 2, "d", 1, metricsgrpc.HandlerDeadlinesHandled_builder{HandlerKey: handler, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(handler, commandType), CumulativeCount: proto.Uint64(0)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerDeadlinesHandled_builder{Subject: handlerMessageTypeSubject(handler, deadlineType), CumulativeCount: proto.Uint64(0)}.Build())
 					time.Sleep(10 * time.Second)
-					n.sample(t, 0, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 50}.Build())
-					n.sample(t, 1, "c", 2, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: handler, CumulativeCount: 20}.Build())
-					n.sample(t, 2, "d", 2, metricsgrpc.HandlerDeadlinesHandled_builder{HandlerKey: handler, CumulativeCount: 10}.Build())
+					n.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(50)}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(handler, commandType), CumulativeCount: proto.Uint64(20)}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerDeadlinesHandled_builder{Subject: handlerMessageTypeSubject(handler, deadlineType), CumulativeCount: proto.Uint64(10)}.Build())
 
 					tile := viewOf(t, r, o, c).Overview.Queues
 					if tile == nil || tile.Counted != "handled" {
@@ -605,11 +621,11 @@ func TestOverview(t *testing.T) {
 						name(new(metricsgrpc.QueueCommandsRemoved)),
 						name(new(metricsgrpc.HandlerCommandsHandled)),
 					)
-					n.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
-					n.sample(t, 1, "c", 1, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: handler, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(handler, commandType), CumulativeCount: proto.Uint64(0)}.Build())
 					time.Sleep(10 * time.Second)
-					n.sample(t, 0, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 50}.Build())
-					n.sample(t, 1, "c", 2, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: handler, CumulativeCount: 30}.Build())
+					n.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(50)}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(handler, commandType), CumulativeCount: proto.Uint64(30)}.Build())
 
 					tile := viewOf(t, r, o, c).Overview.Queues
 					if tile == nil || tile.Counted != "removed" {
@@ -632,9 +648,9 @@ func TestOverview(t *testing.T) {
 					n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
 						name(new(metricsgrpc.HandlerDeadlinesHandled)),
 					)
-					n.sample(t, 0, "d", 1, metricsgrpc.HandlerDeadlinesHandled_builder{HandlerKey: handler, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerDeadlinesHandled_builder{Subject: handlerMessageTypeSubject(handler, deadlineType), CumulativeCount: proto.Uint64(0)}.Build())
 					time.Sleep(10 * time.Second)
-					n.sample(t, 0, "d", 2, metricsgrpc.HandlerDeadlinesHandled_builder{HandlerKey: handler, CumulativeCount: 20}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerDeadlinesHandled_builder{Subject: handlerMessageTypeSubject(handler, deadlineType), CumulativeCount: proto.Uint64(20)}.Build())
 
 					tile := viewOf(t, r, o, c).Overview.Queues
 					if tile == nil || tile.Counted != "deadlines handled" {
@@ -807,7 +823,7 @@ func TestOverview(t *testing.T) {
 
 				return startEngine(t, ctx, o, b, appOf("statements", uuidpb.Generate()),
 					name(new(metricsgrpc.EventStreamLength)),
-					name(new(metricsgrpc.QueueCommandsDue)),
+					name(new(metricsgrpc.QueueCommandsReady)),
 				)
 			}
 
@@ -931,24 +947,25 @@ func TestOverview(t *testing.T) {
 						appOf("statements", uuidpb.Generate(),
 							handler("account", key, configpb.HandlerType_HANDLER_TYPE_AGGREGATE, nil)),
 						name(new(metricsgrpc.AggregateInstanceEventStreamBindings)),
-						name(new(metricsgrpc.HandlerCommandsPending)),
+						name(new(metricsgrpc.HandlerCommandsReady)),
 						name(new(metricsgrpc.HandlerCommandsFailing)),
 						name(new(metricsgrpc.HandlerEventsRecorded)),
 					)
 					bind := func(i byte, stream *uuidpb.UUID, instances uint64) {
-						n.sample(t, 0, stream.AsString(), i,
+						n.sample(t, i,
 							metricsgrpc.AggregateInstanceEventStreamBindings_builder{
-								HandlerKey: key, EventStreamId: stream, CurrentCount: instances,
+								Subject:      handlerEventStreamSubject(key, stream),
+								CurrentCount: new(instances),
 							}.Build())
 					}
 					bind(1, s1, 60)
 					bind(1, s2, 40)
 					bind(1, s3, 0)
-					n.sample(t, 1, "account", 1, metricsgrpc.HandlerCommandsPending_builder{HandlerKey: key, CurrentCount: 6}.Build())
-					n.sample(t, 2, "account", 1, metricsgrpc.HandlerCommandsFailing_builder{HandlerKey: key, CurrentCount: 2}.Build())
-					n.sample(t, 3, "account", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: key, CumulativeCount: 0}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerCommandsReady_builder{Subject: handlerMessageTypeSubject(key, commandType), CurrentCount: proto.Uint64(6)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerCommandsFailing_builder{Subject: handlerMessageTypeSubject(key, commandType), CurrentCount: proto.Uint64(2)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(key, eventType), CumulativeCount: proto.Uint64(0)}.Build())
 					time.Sleep(10 * time.Second)
-					n.sample(t, 3, "account", 2, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: key, CumulativeCount: 20}.Build())
+					n.sample(t, 2, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(key, eventType), CumulativeCount: proto.Uint64(20)}.Build())
 
 					card := viewOf(t, r, o, c).Overview.Handlers[0]
 					s := card.Summary
@@ -973,6 +990,72 @@ func TestOverview(t *testing.T) {
 				})
 			})
 
+			t.Run("it adds up each of a handler's counts over the message types that the nodes report it for", func(t *testing.T) {
+				synctest.Test(t, func(t *testing.T) {
+					ctx, cancel := context.WithCancel(t.Context())
+					o, r := NewObserver(), NewRecorder()
+					c := uuidpb.Generate()
+					key := uuidpb.Generate()
+					openAccount, closeAccount := uuidpb.Generate(), uuidpb.Generate()
+					accountOpened, accountClosed := uuidpb.Generate(), uuidpb.Generate()
+
+					n := startApp(t, ctx, o, c,
+						appOf("statements", uuidpb.Generate(),
+							handler("account", key, configpb.HandlerType_HANDLER_TYPE_AGGREGATE, nil)),
+						name(new(metricsgrpc.HandlerCommandsReady)),
+						name(new(metricsgrpc.HandlerCommandsFailing)),
+						name(new(metricsgrpc.HandlerEventsRecorded)),
+					)
+					commandsReady := func(messageType *uuidpb.UUID, value uint64) proto.Message {
+						return metricsgrpc.HandlerCommandsReady_builder{
+							Subject:      handlerMessageTypeSubject(key, messageType),
+							CurrentCount: new(value),
+						}.Build()
+					}
+					commandsFailing := func(messageType *uuidpb.UUID, value uint64) proto.Message {
+						return metricsgrpc.HandlerCommandsFailing_builder{
+							Subject:      handlerMessageTypeSubject(key, messageType),
+							CurrentCount: new(value),
+						}.Build()
+					}
+					eventsRecorded := func(messageType *uuidpb.UUID, value uint64) proto.Message {
+						return metricsgrpc.HandlerEventsRecorded_builder{
+							Subject:         handlerMessageTypeSubject(key, messageType),
+							CumulativeCount: new(value),
+						}.Build()
+					}
+
+					n.sample(t, 1, commandsReady(openAccount, 3))
+					n.sample(t, 1, commandsReady(closeAccount, 4))
+					n.sample(t, 1, commandsFailing(openAccount, 1))
+					n.sample(t, 1, commandsFailing(closeAccount, 2))
+					n.sample(t, 1, eventsRecorded(accountOpened, 0))
+					n.sample(t, 1, eventsRecorded(accountClosed, 0))
+					time.Sleep(10 * time.Second)
+					n.sample(t, 2, eventsRecorded(accountOpened, 30))
+					n.sample(t, 2, eventsRecorded(accountClosed, 10))
+					r.Record(time.Now(), o.Nodes())
+
+					s := viewOf(t, r, o, c).Overview.Handlers[0].Summary
+					if s.QueuedMessages == nil || *s.QueuedMessages != 7 {
+						t.Fatalf("unexpected number of ready commands: %v", s.QueuedMessages)
+					}
+					if s.Failing != 3 {
+						t.Fatalf("unexpected number of failing commands: got %d, want 3", s.Failing)
+					}
+
+					// The chart is of the events that the aggregate records of both
+					// types: 40 over 10 seconds.
+					points := r.Series(c.AsString()).Handlers[key.AsString()]
+					if len(points) != 1 || math.Abs(points[0].Value-4) > 1e-9 {
+						t.Fatalf("unexpected points: %+v", points)
+					}
+
+					cancel()
+					<-n.Engine.Done
+				})
+			})
+
 			t.Run("it shows a process's deadlines, in-progress instances and backlog of events", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
@@ -982,29 +1065,28 @@ func TestOverview(t *testing.T) {
 
 					n := startApp(t, ctx, o, c,
 						appOf("statements", uuidpb.Generate(),
-							handler("schedule", key, configpb.HandlerType_HANDLER_TYPE_PROCESS, map[string]*configpb.MessageUsage{
-								"example.Deadline": configpb.MessageUsage_builder{IsProduced: true, IsConsumed: true}.Build(),
+							handler("schedule", key, configpb.HandlerType_HANDLER_TYPE_PROCESS, []*configpb.Route{
+								route(deadlineType, configpb.RouteType_ROUTE_TYPE_SCHEDULES_DEADLINE),
 							}),
-							handler("other", uuidpb.Generate(), configpb.HandlerType_HANDLER_TYPE_PROCESS, map[string]*configpb.MessageUsage{
-								"example.Command": configpb.MessageUsage_builder{IsProduced: true}.Build(),
+							handler("other", uuidpb.Generate(), configpb.HandlerType_HANDLER_TYPE_PROCESS, []*configpb.Route{
+								route(commandType, configpb.RouteType_ROUTE_TYPE_EXECUTES_COMMAND),
 							})),
 						name(new(metricsgrpc.ProcessInstanceQueueBindings)),
-						name(new(metricsgrpc.HandlerDeadlinesDue)),
+						name(new(metricsgrpc.HandlerDeadlinesReady)),
 					)
-					n.sample(t, 0, "q", 1, metricsgrpc.ProcessInstanceQueueBindings_builder{HandlerKey: key, QueueId: q, CurrentCount: 20}.Build())
+					n.sample(t, 1, metricsgrpc.ProcessInstanceQueueBindings_builder{Subject: handlerQueueSubject(key, q), CurrentCount: proto.Uint64(20)}.Build())
 					// Instances that are in progress and bound to no queue have no queue ID.
-					n.sample(t, 0, "none", 1, metricsgrpc.ProcessInstanceQueueBindings_builder{HandlerKey: key, CurrentCount: 3}.Build())
-					n.sample(t, 1, "schedule", 1, metricsgrpc.HandlerDeadlinesDue_builder{HandlerKey: key, CurrentCount: 20}.Build())
+					n.sample(t, 1, metricsgrpc.ProcessInstanceQueueBindings_builder{Subject: handlerQueueSubject(key, nil), CurrentCount: proto.Uint64(3)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerDeadlinesReady_builder{Subject: handlerMessageTypeSubject(key, deadlineType), CurrentCount: proto.Uint64(20)}.Build())
 
 					// The events that the process has yet to reach are its lag on each
 					// stream, added up. The nodes' own lags can't be added up, so the
 					// cluster's are read.
 					call := n.startClusterCall(t, name(new(metricsgrpc.HandlerEventStreamLag)))
-					for i, lag := range []uint64{4, 3} {
-						sendSample(t, call, 0, fmt.Sprint(i), 1, metricsgrpc.HandlerEventStreamLag_builder{
-							HandlerKey:    key,
-							EventStreamId: uuidpb.Generate(),
-							Gauge:         lag,
+					for _, lag := range []uint64{4, 3} {
+						sendSample(t, call, 1, metricsgrpc.HandlerEventStreamLag_builder{
+							Subject: handlerEventStreamSubject(key, uuidpb.Generate()),
+							Gauge:   new(lag),
 						}.Build())
 					}
 
@@ -1038,7 +1120,7 @@ func TestOverview(t *testing.T) {
 				})
 			})
 
-			t.Run("it doesn't count a process's failing deadline whose next attempt is due as ready", func(t *testing.T) {
+			t.Run("it doesn't count a process's failing deadline as ready", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					o, r := NewObserver(), NewRecorder()
@@ -1047,18 +1129,16 @@ func TestOverview(t *testing.T) {
 
 					n := startApp(t, ctx, o, c,
 						appOf("statements", uuidpb.Generate(),
-							handler("schedule", key, configpb.HandlerType_HANDLER_TYPE_PROCESS, map[string]*configpb.MessageUsage{
-								"example.Deadline": configpb.MessageUsage_builder{IsProduced: true, IsConsumed: true}.Build(),
+							handler("schedule", key, configpb.HandlerType_HANDLER_TYPE_PROCESS, []*configpb.Route{
+								route(deadlineType, configpb.RouteType_ROUTE_TYPE_SCHEDULES_DEADLINE),
 							})),
-						name(new(metricsgrpc.HandlerDeadlinesDue)),
-						name(new(metricsgrpc.HandlerDeadlinesPending)),
+						name(new(metricsgrpc.HandlerDeadlinesReady)),
 						name(new(metricsgrpc.HandlerDeadlinesFailing)),
 					)
-					// Five deadlines wait, all due: three that have never failed,
-					// and two that are failing and due for their next attempts.
-					n.sample(t, 0, "due", 1, metricsgrpc.HandlerDeadlinesDue_builder{HandlerKey: key, CurrentCount: 5}.Build())
-					n.sample(t, 1, "pending", 1, metricsgrpc.HandlerDeadlinesPending_builder{HandlerKey: key, CurrentCount: 5}.Build())
-					n.sample(t, 2, "failing", 1, metricsgrpc.HandlerDeadlinesFailing_builder{HandlerKey: key, CurrentCount: 2}.Build())
+					// Five deadlines wait: three that are ready, and two that are
+					// failing.
+					n.sample(t, 1, metricsgrpc.HandlerDeadlinesReady_builder{Subject: handlerMessageTypeSubject(key, deadlineType), CurrentCount: proto.Uint64(3)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerDeadlinesFailing_builder{Subject: handlerMessageTypeSubject(key, deadlineType), CurrentCount: proto.Uint64(2)}.Build())
 
 					s := viewOf(t, r, o, c).Overview.Handlers[0].Summary
 					if s.QueuedMessages == nil || *s.QueuedMessages != 3 {
@@ -1098,7 +1178,7 @@ func TestOverview(t *testing.T) {
 				})
 			})
 
-			t.Run("it charts the events that an integration records if its routes produce an event, and else the commands that it handles", func(t *testing.T) {
+			t.Run("it charts the events that an integration records if it has a route that records an event, and else the commands that it handles", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					o, r := NewObserver(), NewRecorder()
@@ -1107,22 +1187,20 @@ func TestOverview(t *testing.T) {
 
 					n := startApp(t, ctx, o, c,
 						appOf("statements", uuidpb.Generate(),
-							handler("records", records, configpb.HandlerType_HANDLER_TYPE_INTEGRATION,
-								map[string]*configpb.MessageUsage{
-									"example.Command": configpb.MessageUsage_builder{IsConsumed: true}.Build(),
-									"example.Event":   configpb.MessageUsage_builder{IsProduced: true}.Build(),
-								}),
-							handler("handles", handles, configpb.HandlerType_HANDLER_TYPE_INTEGRATION,
-								map[string]*configpb.MessageUsage{
-									"example.Command": configpb.MessageUsage_builder{IsConsumed: true}.Build(),
-								}),
+							handler("records", records, configpb.HandlerType_HANDLER_TYPE_INTEGRATION, []*configpb.Route{
+								route(commandType, configpb.RouteType_ROUTE_TYPE_HANDLES_COMMAND),
+								route(eventType, configpb.RouteType_ROUTE_TYPE_RECORDS_EVENT),
+							}),
+							handler("handles", handles, configpb.HandlerType_HANDLER_TYPE_INTEGRATION, []*configpb.Route{
+								route(commandType, configpb.RouteType_ROUTE_TYPE_HANDLES_COMMAND),
+							}),
 							handler("silent", silent, configpb.HandlerType_HANDLER_TYPE_INTEGRATION, nil)),
 						name(new(metricsgrpc.HandlerEventsRecorded)),
 						name(new(metricsgrpc.HandlerCommandsHandled)),
 					)
 
-					n.sample(t, 0, "records", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: records, CumulativeCount: 1}.Build())
-					n.sample(t, 1, "handles", 1, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: handles, CumulativeCount: 1}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(records, eventType), CumulativeCount: proto.Uint64(1)}.Build())
+					n.sample(t, 1, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(handles, commandType), CumulativeCount: proto.Uint64(1)}.Build())
 
 					for _, h := range viewOf(t, r, o, c).Overview.Handlers {
 						if (h.Name != "silent") != (h.History != nil) {
@@ -1165,13 +1243,13 @@ func TestOverview(t *testing.T) {
 				a := startApp(t, ctx, o, c, app, handled)
 				b := startApp(t, ctx, o, c, app, handled)
 				total := func(v uint64) proto.Message {
-					return metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: key, CumulativeCount: v}.Build()
+					return metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(key, commandType), CumulativeCount: new(v)}.Build()
 				}
-				a.sample(t, 0, "m", 1, total(0))
-				b.sample(t, 0, "m", 1, total(0))
+				a.sample(t, 1, total(0))
+				b.sample(t, 1, total(0))
 				time.Sleep(10 * time.Second)
-				a.sample(t, 0, "m", 2, total(100))
-				b.sample(t, 0, "m", 2, total(50))
+				a.sample(t, 2, total(100))
+				b.sample(t, 2, total(50))
 
 				r.Record(time.Now(), o.Nodes())
 
@@ -1203,6 +1281,66 @@ func TestOverview(t *testing.T) {
 			})
 		})
 
+		t.Run("it adds up each node's rates over the message types that it reports them for", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				o, r := NewObserver(), NewRecorder()
+				c, key := uuidpb.Generate(), uuidpb.Generate()
+				sendStatement, sendReminder := uuidpb.Generate(), uuidpb.Generate()
+				app := appOf("statements", uuidpb.Generate(),
+					handler("mailer", key, configpb.HandlerType_HANDLER_TYPE_INTEGRATION, nil))
+
+				n := startApp(t, ctx, o, c, app, name(new(metricsgrpc.HandlerCommandsHandled)))
+				total := func(messageType *uuidpb.UUID, v uint64) proto.Message {
+					return metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(key, messageType), CumulativeCount: new(v)}.Build()
+				}
+				n.sample(t, 1, total(sendStatement, 0))
+				n.sample(t, 1, total(sendReminder, 0))
+				time.Sleep(10 * time.Second)
+				n.sample(t, 2, total(sendStatement, 60))
+				n.sample(t, 2, total(sendReminder, 40))
+
+				r.Record(time.Now(), o.Nodes())
+
+				got := nodeRates(viewOf(t, r, o, c).Overview.Handlers[0])
+				if v := got[n.ID.AsString()]; len(got) != 1 || math.Abs(v-10) > 1e-9 {
+					t.Fatalf("unexpected nodes: %v", got)
+				}
+
+				cancel()
+				<-n.Engine.Done
+			})
+		})
+
+		t.Run("it leaves a node out while the rate of one of the message types that it reports isn't known yet", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				o, r := NewObserver(), NewRecorder()
+				c, key := uuidpb.Generate(), uuidpb.Generate()
+				sendStatement, sendReminder := uuidpb.Generate(), uuidpb.Generate()
+				app := appOf("statements", uuidpb.Generate(),
+					handler("mailer", key, configpb.HandlerType_HANDLER_TYPE_INTEGRATION, nil))
+
+				n := startApp(t, ctx, o, c, app, name(new(metricsgrpc.HandlerCommandsHandled)))
+				total := func(messageType *uuidpb.UUID, v uint64) proto.Message {
+					return metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(key, messageType), CumulativeCount: new(v)}.Build()
+				}
+				n.sample(t, 1, total(sendStatement, 0))
+				time.Sleep(10 * time.Second)
+				n.sample(t, 2, total(sendStatement, 60))
+				n.sample(t, 2, total(sendReminder, 1))
+
+				r.Record(time.Now(), o.Nodes())
+
+				if got := nodeRates(viewOf(t, r, o, c).Overview.Handlers[0]); len(got) != 0 {
+					t.Fatalf("unexpected nodes: %v", got)
+				}
+
+				cancel()
+				<-n.Engine.Done
+			})
+		})
+
 		t.Run("it uses the events that a projection has handled", func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				ctx, cancel := context.WithCancel(t.Context())
@@ -1213,11 +1351,11 @@ func TestOverview(t *testing.T) {
 
 				n := startApp(t, ctx, o, c, app, name(new(metricsgrpc.HandlerEventsHandled)))
 				total := func(v uint64) proto.Message {
-					return metricsgrpc.HandlerEventsHandled_builder{HandlerKey: key, CumulativeCount: v}.Build()
+					return metricsgrpc.HandlerEventsHandled_builder{Subject: handlerMessageTypeSubject(key, eventType), CumulativeCount: new(v)}.Build()
 				}
-				n.sample(t, 0, "b", 1, total(0))
+				n.sample(t, 1, total(0))
 				time.Sleep(10 * time.Second)
-				n.sample(t, 0, "b", 2, total(20))
+				n.sample(t, 2, total(20))
 
 				r.Record(time.Now(), o.Nodes())
 
@@ -1240,7 +1378,7 @@ func TestOverview(t *testing.T) {
 					handler("mailer", key, configpb.HandlerType_HANDLER_TYPE_INTEGRATION, nil))
 
 				n := startApp(t, ctx, o, c, app, name(new(metricsgrpc.HandlerCommandsHandled)))
-				n.sample(t, 0, "m", 1, metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: key, CumulativeCount: 1}.Build())
+				n.sample(t, 1, metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(key, commandType), CumulativeCount: proto.Uint64(1)}.Build())
 				r.Record(time.Now(), o.Nodes())
 
 				card := viewOf(t, r, o, c).Overview.Handlers[0]
@@ -1266,13 +1404,13 @@ func TestOverview(t *testing.T) {
 				stays := startApp(t, ctx, o, c, app, handled)
 				leaves := startApp(t, gone, o, c, app, handled)
 				total := func(v uint64) proto.Message {
-					return metricsgrpc.HandlerCommandsHandled_builder{HandlerKey: key, CumulativeCount: v}.Build()
+					return metricsgrpc.HandlerCommandsHandled_builder{Subject: handlerMessageTypeSubject(key, commandType), CumulativeCount: new(v)}.Build()
 				}
-				stays.sample(t, 0, "m", 1, total(0))
-				leaves.sample(t, 0, "m", 1, total(0))
+				stays.sample(t, 1, total(0))
+				leaves.sample(t, 1, total(0))
 				time.Sleep(10 * time.Second)
-				stays.sample(t, 0, "m", 2, total(100))
-				leaves.sample(t, 0, "m", 2, total(100))
+				stays.sample(t, 2, total(100))
+				leaves.sample(t, 2, total(100))
 				r.Record(time.Now(), o.Nodes())
 
 				before := nodeRates(viewOf(t, r, o, c).Overview.Handlers[0])[leaves.ID.AsString()]
@@ -1312,13 +1450,13 @@ func TestOverview(t *testing.T) {
 				)
 
 				// The rate is known once the totals have been seen for long enough.
-				n.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
+				n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
 				time.Sleep(10 * time.Second)
-				n.sample(t, 0, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 30}.Build())
+				n.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(30)}.Build())
 				r.Record(time.Now(), o.Nodes())
 
 				time.Sleep(2 * time.Second)
-				n.sample(t, 0, "q", 3, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 60}.Build())
+				n.sample(t, 3, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(60)}.Build())
 				r.Record(time.Now(), o.Nodes())
 
 				time.Sleep(time.Second)
@@ -1352,14 +1490,14 @@ func TestOverview(t *testing.T) {
 				n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
 					name(new(metricsgrpc.QueueCommandsRemoved)),
 				)
-				n.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
+				n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
 				time.Sleep(10 * time.Second)
-				n.sample(t, 0, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 30}.Build())
+				n.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(30)}.Build())
 
 				start := time.Now()
 				r.Record(start, o.Nodes())
 				time.Sleep(2 * time.Second)
-				n.sample(t, 0, "q", 3, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 60}.Build())
+				n.sample(t, 3, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(60)}.Build())
 				r.Record(time.Now(), o.Nodes())
 
 				series := r.Series(c.AsString())
@@ -1395,12 +1533,12 @@ func TestOverview(t *testing.T) {
 				n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
 					name(new(metricsgrpc.QueueCommandsRemoved)),
 				)
-				n.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
+				n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
 
 				// A total that keeps rising has a rate that keeps being known.
 				for i := range 200 {
 					time.Sleep(time.Second)
-					n.sample(t, 0, "q", byte(i+2), metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: uint64(3 * (i + 1))}.Build())
+					n.sample(t, byte(i+2), metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: new(uint64(3 * (i + 1)))}.Build())
 					r.Record(time.Now(), o.Nodes())
 				}
 
@@ -1427,9 +1565,9 @@ func TestOverview(t *testing.T) {
 				n := startApp(t, ctx, o, c, appOf("statements", uuidpb.Generate()),
 					name(new(metricsgrpc.QueueCommandsRemoved)),
 				)
-				n.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 0}.Build())
+				n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(0)}.Build())
 				time.Sleep(10 * time.Second)
-				n.sample(t, 0, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q, CumulativeCount: 30}.Build())
+				n.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q), CumulativeCount: proto.Uint64(30)}.Build())
 				r.Record(time.Now(), o.Nodes())
 
 				// The Recorder keeps no history for the cluster once the nodes are

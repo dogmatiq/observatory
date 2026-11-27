@@ -546,9 +546,10 @@ export interface HandlerSummary {
 	activeInstances?: { count: number; title: string };
 
 	/**
-	 * The number of commands that are queued for the handler, for an aggregate or
-	 * an integration, or of deadlines that are ready to be delivered to it now,
-	 * for a process. Absent if the engine doesn't report it.
+	 * The number of commands, for an aggregate or an integration, or of
+	 * deadlines, for a process, that are ready to be delivered to the handler
+	 * now. It leaves out the failing ones, which `failing` counts. Absent if the
+	 * engine doesn't report it.
 	 */
 	queuedMessages?: number;
 

@@ -47,7 +47,7 @@ func TestServerSites(t *testing.T) {
 			site := func(name string, key *uuidpb.UUID) *identitypb.Identity {
 				return identitypb.Identity_builder{Name: name, Key: key}.Build()
 			}
-			due := new(metricsgrpc.QueueCommandsDue)
+			readyMetric := new(metricsgrpc.QueueCommandsReady)
 
 			o, r := observe.NewObserver(), observe.NewRecorder()
 			s := sited{
@@ -59,11 +59,11 @@ func TestServerSites(t *testing.T) {
 			statements := app("statements", s.Statements)
 			cluster := uuidpb.Generate()
 
-			s.Statements1 = connectNodeAt(t, ctx, o, cluster, uuidpb.Generate(), euWest, statements, due)
-			s.Statements2 = connectNodeAt(t, ctx, o, cluster, uuidpb.Generate(), euWest, statements, due)
-			s.Billing1 = connectNodeAt(t, ctx, o, uuidpb.Generate(), uuidpb.Generate(), euWest, app("billing", s.Billing), due)
-			s.UsEast = connectNodeAt(t, ctx, o, uuidpb.Generate(), uuidpb.Generate(), site("us-east", uuidpb.Generate()), statements, due)
-			s.Unsited = connectNode(t, ctx, o, uuidpb.Generate(), uuidpb.Generate(), statements, due)
+			s.Statements1 = connectNodeAt(t, ctx, o, cluster, uuidpb.Generate(), euWest, statements, readyMetric)
+			s.Statements2 = connectNodeAt(t, ctx, o, cluster, uuidpb.Generate(), euWest, statements, readyMetric)
+			s.Billing1 = connectNodeAt(t, ctx, o, uuidpb.Generate(), uuidpb.Generate(), euWest, app("billing", s.Billing), readyMetric)
+			s.UsEast = connectNodeAt(t, ctx, o, uuidpb.Generate(), uuidpb.Generate(), site("us-east", uuidpb.Generate()), statements, readyMetric)
+			s.Unsited = connectNode(t, ctx, o, uuidpb.Generate(), uuidpb.Generate(), statements, readyMetric)
 
 			test(t, o, r, s)
 		})
@@ -72,9 +72,9 @@ func TestServerSites(t *testing.T) {
 	// ready sends a sample of the number of commands in a queue that are ready.
 	ready := func(t *testing.T, n *node, revision byte, count uint64) {
 		t.Helper()
-		n.sample(t, 0, "q", revision, metricsgrpc.QueueCommandsDue_builder{
-			QueueId:      uuidpb.MustParse("5a8e1b0e-3f0c-4d9a-9a4b-6f1e2d3c4b5a"),
-			CurrentCount: count,
+		n.sample(t, revision, metricsgrpc.QueueCommandsReady_builder{
+			Subject:      queueSubject(uuidpb.MustParse("5a8e1b0e-3f0c-4d9a-9a4b-6f1e2d3c4b5a")),
+			CurrentCount: new(count),
 		}.Build())
 	}
 

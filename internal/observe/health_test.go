@@ -17,20 +17,16 @@ import (
 )
 
 const (
-	queueFailing = "dogma.metrics.v1alpha1.QueueCommandsFailing"
-	deadlineDue  = "dogma.metrics.v1alpha1.QueueDeadlinesDue"
+	queueFailing  = "dogma.metrics.v1alpha1.QueueCommandsFailing"
+	deadlineReady = "dogma.metrics.v1alpha1.QueueDeadlinesReady"
 )
 
 func failing(queue *uuidpb.UUID, value uint64) proto.Message {
-	return metricsgrpc.QueueCommandsFailing_builder{QueueId: queue, CurrentCount: value}.Build()
+	return metricsgrpc.QueueCommandsFailing_builder{Subject: queueSubject(queue), CurrentCount: new(value)}.Build()
 }
 
-func due(queue *uuidpb.UUID, value uint64) proto.Message {
-	return metricsgrpc.QueueCommandsDue_builder{QueueId: queue, CurrentCount: value}.Build()
-}
-
-func dueDeadlines(queue *uuidpb.UUID, value uint64) proto.Message {
-	return metricsgrpc.QueueDeadlinesDue_builder{QueueId: queue, CurrentCount: value}.Build()
+func readyDeadlines(queue *uuidpb.UUID, value uint64) proto.Message {
+	return metricsgrpc.QueueDeadlinesReady_builder{Subject: queueSubject(queue), CurrentCount: new(value)}.Build()
 }
 
 // liveNodes returns the set of live nodes that a node sends, which holds the
@@ -106,9 +102,9 @@ func TestHealth(t *testing.T) {
 						queueFailing,
 						"dogma.metrics.v1alpha1.QueueDeadlinesFailing",
 					)
-					n.sample(t, 0, "a", 1, failing(a, 2))
-					n.sample(t, 0, "b", 1, failing(b, 0))
-					n.sample(t, 1, "c", 1, metricsgrpc.QueueDeadlinesFailing_builder{QueueId: c, CurrentCount: 1}.Build())
+					n.sample(t, 1, failing(a, 2))
+					n.sample(t, 1, failing(b, 0))
+					n.sample(t, 1, metricsgrpc.QueueDeadlinesFailing_builder{Subject: queueSubject(c), CurrentCount: proto.Uint64(1)}.Build())
 
 					issues := h.Assess(time.Now(), o.Nodes())
 					expectIssues(t, issues,
@@ -133,8 +129,8 @@ func TestHealth(t *testing.T) {
 					a := uuidpb.Generate()
 
 					n := startNode(t, ctx, o, uuidpb.Generate(), queueFailing)
-					n.sample(t, 0, "a", 1, failing(a, 2))
-					n.sample(t, 0, "a", 2, failing(a, 0))
+					n.sample(t, 1, failing(a, 2))
+					n.sample(t, 2, failing(a, 0))
 
 					expectIssues(t, h.Assess(time.Now(), o.Nodes()))
 
@@ -144,15 +140,15 @@ func TestHealth(t *testing.T) {
 			})
 		})
 
-		t.Run("when a queue holds messages that are due", func(t *testing.T) {
+		t.Run("when a queue holds messages that are ready", func(t *testing.T) {
 			t.Run("it finds a backlog once the number hasn't fallen for five minutes", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					o, h := NewObserver(), NewHealth()
 					a := uuidpb.Generate()
 
-					n := startNode(t, ctx, o, uuidpb.Generate(), queueDue)
-					n.sample(t, 0, "a", 1, due(a, 3))
+					n := startNode(t, ctx, o, uuidpb.Generate(), queueReady)
+					n.sample(t, 1, ready(a, 3))
 					expectIssues(t, h.Assess(time.Now(), o.Nodes()))
 
 					time.Sleep(5*time.Minute - time.Second)
@@ -173,17 +169,17 @@ func TestHealth(t *testing.T) {
 					a := uuidpb.Generate()
 
 					n := startNode(t, ctx, o, uuidpb.Generate(),
-						queueDue,
-						deadlineDue,
+						queueReady,
+						deadlineReady,
 					)
-					n.sample(t, 0, "a", 1, due(a, 3))
-					n.sample(t, 1, "a", 1, dueDeadlines(a, 2))
+					n.sample(t, 1, ready(a, 3))
+					n.sample(t, 1, readyDeadlines(a, 2))
 					h.Assess(time.Now(), o.Nodes())
 
 					// Commands fall by 3, and deadlines rise by 1: the total falls.
 					time.Sleep(4 * time.Minute)
-					n.sample(t, 0, "a", 2, due(a, 0))
-					n.sample(t, 1, "a", 2, dueDeadlines(a, 3))
+					n.sample(t, 2, ready(a, 0))
+					n.sample(t, 2, readyDeadlines(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
@@ -200,12 +196,12 @@ func TestHealth(t *testing.T) {
 					o, h := NewObserver(), NewHealth()
 					a := uuidpb.Generate()
 
-					n := startNode(t, ctx, o, uuidpb.Generate(), queueDue)
-					n.sample(t, 0, "a", 1, due(a, 3))
+					n := startNode(t, ctx, o, uuidpb.Generate(), queueReady)
+					n.sample(t, 1, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
-					n.sample(t, 0, "a", 2, due(a, 2))
+					n.sample(t, 2, ready(a, 2))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
@@ -225,12 +221,12 @@ func TestHealth(t *testing.T) {
 					o, h := NewObserver(), NewHealth()
 					a := uuidpb.Generate()
 
-					n := startNode(t, ctx, o, uuidpb.Generate(), queueDue)
-					n.sample(t, 0, "a", 1, due(a, 3))
+					n := startNode(t, ctx, o, uuidpb.Generate(), queueReady)
+					n.sample(t, 1, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
-					n.sample(t, 0, "a", 2, due(a, 9))
+					n.sample(t, 2, ready(a, 9))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(time.Minute)
@@ -241,22 +237,22 @@ func TestHealth(t *testing.T) {
 				})
 			})
 
-			t.Run("it starts again when none are due", func(t *testing.T) {
+			t.Run("it starts again when none are ready", func(t *testing.T) {
 				synctest.Test(t, func(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					o, h := NewObserver(), NewHealth()
 					a := uuidpb.Generate()
 
-					n := startNode(t, ctx, o, uuidpb.Generate(), queueDue)
-					n.sample(t, 0, "a", 1, due(a, 3))
+					n := startNode(t, ctx, o, uuidpb.Generate(), queueReady)
+					n.sample(t, 1, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
-					n.sample(t, 0, "a", 2, due(a, 0))
+					n.sample(t, 2, ready(a, 0))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(time.Minute)
-					n.sample(t, 0, "a", 3, due(a, 3))
+					n.sample(t, 3, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
@@ -274,8 +270,8 @@ func TestHealth(t *testing.T) {
 					a := uuidpb.Generate()
 					cluster := uuidpb.Generate()
 
-					n := startNode(t, ctx, o, cluster, queueDue)
-					n.sample(t, 0, "a", 1, due(a, 3))
+					n := startNode(t, ctx, o, cluster, queueReady)
+					n.sample(t, 1, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
@@ -285,8 +281,8 @@ func TestHealth(t *testing.T) {
 
 					time.Sleep(5 * time.Second)
 					n.Metrics = <-n.Engine.Calls
-					n.sendPreamble(t, n.ID, cluster, queueDue)
-					n.sample(t, 0, "a", 1, due(a, 3))
+					n.sendPreamble(t, n.ID, cluster, queueReady)
+					n.sample(t, 1, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(time.Minute)
@@ -303,13 +299,13 @@ func TestHealth(t *testing.T) {
 					o, h := NewObserver(), NewHealth()
 					a := uuidpb.Generate()
 
-					first := startNode(t, ctx, o, uuidpb.Generate(), queueDue)
-					first.sample(t, 0, "a", 1, due(a, 3))
+					first := startNode(t, ctx, o, uuidpb.Generate(), queueReady)
+					first.sample(t, 1, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(4 * time.Minute)
-					second := startNode(t, ctx, o, uuidpb.Generate(), queueDue)
-					second.sample(t, 0, "a", 1, due(a, 3))
+					second := startNode(t, ctx, o, uuidpb.Generate(), queueReady)
+					second.sample(t, 1, ready(a, 3))
 					h.Assess(time.Now(), o.Nodes())
 
 					time.Sleep(time.Minute)

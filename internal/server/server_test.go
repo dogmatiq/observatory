@@ -19,6 +19,7 @@ import (
 	"github.com/dogmatiq/protobuf/uuidpb"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/dogmatiq/observatory/internal/observe"
@@ -178,24 +179,51 @@ func (n *node) sendMetrics(t *testing.T, b metricsgrpc.WatchMetricsResponse_buil
 	synctest.Wait()
 }
 
-// sample sends a sample of the metric with the given index in the preamble.
-func (n *node) sample(t *testing.T, metric uint32, subject string, revision byte, value proto.Message) {
+// sample sends a sample of the metric whose message is m, which holds its
+// subject and its value.
+func (n *node) sample(t *testing.T, revision byte, m proto.Message) {
 	t.Helper()
 
-	b, err := proto.Marshal(value)
-	if err != nil {
-		t.Fatal(err)
+	s := metricsgrpc.WatchMetricsResponse_Sample_builder{Revision: []byte{revision}}.Build()
+	r := s.ProtoReflect()
+	cases := r.Descriptor().Oneofs().ByName("metric").Fields()
+	set := false
+	for i := range cases.Len() {
+		c := cases.Get(i)
+		if c.Message().FullName() == m.ProtoReflect().Descriptor().FullName() {
+			r.Set(c, protoreflect.ValueOfMessage(m.ProtoReflect()))
+			set = true
+		}
+	}
+	if !set {
+		t.Fatalf("a sample has no case for %s", m.ProtoReflect().Descriptor().FullName())
 	}
 
-	n.sendMetrics(t, metricsgrpc.WatchMetricsResponse_builder{
-		Sample: metricsgrpc.WatchMetricsResponse_Sample_builder{
-			MetricIndex: metric,
-			Subject:     []byte(subject),
-			Value:       b,
-			Revision:    []byte{revision},
-		}.Build(),
-	})
+	n.sendMetrics(t, metricsgrpc.WatchMetricsResponse_builder{Sample: s})
 }
+
+// queueSubject is the subject of a metric of one queue.
+func queueSubject(queue *uuidpb.UUID) *metricsgrpc.QueueSubject {
+	return metricsgrpc.QueueSubject_builder{QueueId: queue}.Build()
+}
+
+// eventStreamSubject is the subject of a metric of one event stream.
+func eventStreamSubject(stream *uuidpb.UUID) *metricsgrpc.EventStreamSubject {
+	return metricsgrpc.EventStreamSubject_builder{EventStreamId: stream}.Build()
+}
+
+// handlerMessageTypeSubject is the subject of a metric of the messages of one
+// type that one handler handles or produces.
+func handlerMessageTypeSubject(handler, messageType *uuidpb.UUID) *metricsgrpc.HandlerMessageTypeSubject {
+	return metricsgrpc.HandlerMessageTypeSubject_builder{
+		HandlerKey:    handler,
+		MessageTypeId: messageType,
+	}.Build()
+}
+
+// eventType is the ID of a type of event that the handlers of an application
+// record.
+var eventType = uuidpb.MustParse("0b6f0b7c-1a6c-4c2c-8d5c-4f3d3a1f2000")
 
 func (n *node) heartbeat(t *testing.T) {
 	t.Helper()
@@ -736,7 +764,7 @@ func TestServerKeepsDown(t *testing.T) {
 			o, r := observe.NewObserver(), observe.NewRecorder()
 			cluster := uuidpb.Generate()
 			n := connectNode(t, ctx, o, cluster, uuidpb.Generate(), application("statements", "account"), new(metricsgrpc.EventStreamLength))
-			n.sample(t, 0, "s", 1, metricsgrpc.EventStreamLength_builder{EventStreamId: uuidpb.Generate(), Watermark: 7}.Build())
+			n.sample(t, 1, metricsgrpc.EventStreamLength_builder{Subject: eventStreamSubject(uuidpb.Generate()), Watermark: proto.Uint64(7)}.Build())
 			r.Record(time.Now(), o.Nodes())
 
 			n.Engine.End(nil)
@@ -762,15 +790,8 @@ func TestServerKeepsDown(t *testing.T) {
 }
 
 func TestStream(t *testing.T) {
-	const (
-		queueIndex    = 0 // QueueCommandsDue
-		recordedIndex = 1 // HandlerEventsRecorded
-		lengthIndex   = 2 // EventStreamLength
-		removedIndex  = 3 // QueueCommandsRemoved
-	)
-
 	supported := []proto.Message{
-		new(metricsgrpc.QueueCommandsDue),
+		new(metricsgrpc.QueueCommandsReady),
 		new(metricsgrpc.HandlerEventsRecorded),
 		new(metricsgrpc.EventStreamLength),
 		new(metricsgrpc.QueueCommandsRemoved),
@@ -939,10 +960,10 @@ func TestStream(t *testing.T) {
 
 				// The tiles need the metrics of what they show, and a handler has a
 				// chart when the node reports the events that it records.
-				n.sample(t, queueIndex, "q", 1, metricsgrpc.QueueCommandsDue_builder{QueueId: uuidpb.Generate(), CurrentCount: 1}.Build())
-				n.sample(t, removedIndex, "r", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: uuidpb.Generate(), CumulativeCount: 1}.Build())
-				n.sample(t, lengthIndex, "s", 1, metricsgrpc.EventStreamLength_builder{EventStreamId: uuidpb.Generate(), Watermark: 1}.Build())
-				n.sample(t, recordedIndex, "a", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: handlerKey(0), CumulativeCount: 1}.Build())
+				n.sample(t, 1, metricsgrpc.QueueCommandsReady_builder{Subject: queueSubject(uuidpb.Generate()), CurrentCount: proto.Uint64(1)}.Build())
+				n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(uuidpb.Generate()), CumulativeCount: proto.Uint64(1)}.Build())
+				n.sample(t, 1, metricsgrpc.EventStreamLength_builder{Subject: eventStreamSubject(uuidpb.Generate()), Watermark: proto.Uint64(1)}.Build())
+				n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(handlerKey(0), eventType), CumulativeCount: proto.Uint64(1)}.Build())
 				n.heartbeat(t)
 
 				w := startWatch(ctx, New(o, r), cluster.AsString())
@@ -1143,11 +1164,11 @@ func TestStream(t *testing.T) {
 				queue := uuidpb.Generate()
 				// Each sample is taken in before the stream next looks, so that each
 				// makes a patch of its own.
-				n.sample(t, queueIndex, "q", 1, metricsgrpc.QueueCommandsDue_builder{QueueId: queue, CurrentCount: 7}.Build())
+				n.sample(t, 1, metricsgrpc.QueueCommandsReady_builder{Subject: queueSubject(queue), CurrentCount: proto.Uint64(7)}.Build())
 				synctest.Wait()
 				time.Sleep(time.Second)
 				synctest.Wait()
-				n.sample(t, queueIndex, "q", 2, metricsgrpc.QueueCommandsDue_builder{QueueId: queue, CurrentCount: 9}.Build())
+				n.sample(t, 2, metricsgrpc.QueueCommandsReady_builder{Subject: queueSubject(queue), CurrentCount: proto.Uint64(9)}.Build())
 				synctest.Wait()
 				time.Sleep(time.Second)
 				synctest.Wait()
@@ -1205,10 +1226,10 @@ func TestStream(t *testing.T) {
 
 	t.Run("it rounds a rate to three significant figures", func(t *testing.T) {
 		withStream(t, func(_ *observe.Observer, _ *observe.Recorder, n *node, w *watchRequest) {
-			n.sample(t, lengthIndex, "s", 1, metricsgrpc.EventStreamLength_builder{EventStreamId: uuidpb.Generate(), Watermark: 1}.Build())
-			n.sample(t, recordedIndex, "a", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: handlerKey(0), CumulativeCount: 0}.Build())
+			n.sample(t, 1, metricsgrpc.EventStreamLength_builder{Subject: eventStreamSubject(uuidpb.Generate()), Watermark: proto.Uint64(1)}.Build())
+			n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(handlerKey(0), eventType), CumulativeCount: proto.Uint64(0)}.Build())
 			time.Sleep(30 * time.Second)
-			n.sample(t, recordedIndex, "a", 2, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: handlerKey(0), CumulativeCount: 10}.Build())
+			n.sample(t, 2, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(handlerKey(0), eventType), CumulativeCount: proto.Uint64(10)}.Build())
 
 			time.Sleep(time.Second)
 			synctest.Wait()
@@ -1230,7 +1251,7 @@ func TestStream(t *testing.T) {
 
 	t.Run("it says that a rate is waiting for a node's count to be measured, until it has been for five seconds", func(t *testing.T) {
 		withStream(t, func(_ *observe.Observer, _ *observe.Recorder, n *node, w *watchRequest) {
-			n.sample(t, recordedIndex, "a", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: handlerKey(0), CumulativeCount: 0}.Build())
+			n.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(handlerKey(0), eventType), CumulativeCount: proto.Uint64(0)}.Build())
 
 			time.Sleep(time.Second)
 			synctest.Wait()
@@ -1329,11 +1350,11 @@ func TestStream(t *testing.T) {
 			time.Sleep(500 * time.Millisecond)
 
 			queue := uuidpb.Generate()
-			n.sample(t, removedIndex, "r", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: queue, CumulativeCount: 0}.Build())
+			n.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(queue), CumulativeCount: proto.Uint64(0)}.Build())
 
 			// The rate is known once the total has been seen for long enough.
 			time.Sleep(10 * time.Second)
-			n.sample(t, removedIndex, "r", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: queue, CumulativeCount: 30}.Build())
+			n.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(queue), CumulativeCount: proto.Uint64(30)}.Build())
 
 			// The first tick after the sample is when the page learns the rate. It has
 			// the point that was recorded.
@@ -1350,7 +1371,7 @@ func TestStream(t *testing.T) {
 				t.Fatalf("unexpected points: %v", got)
 			}
 
-			n.sample(t, removedIndex, "r", 3, metricsgrpc.QueueCommandsRemoved_builder{QueueId: queue, CumulativeCount: 60}.Build())
+			n.sample(t, 3, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(queue), CumulativeCount: proto.Uint64(60)}.Build())
 			time.Sleep(time.Second)
 			r.Record(time.Now(), o.Nodes())
 			time.Sleep(time.Second)

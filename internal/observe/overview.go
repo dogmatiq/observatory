@@ -613,9 +613,9 @@ type HandlerSummary struct {
 	// handlers.
 	Instances *uint64 `json:"instances,omitempty"`
 
-	// QueuedMessages is the number of commands that wait to be delivered to the
-	// handler, for an aggregate or an integration, or the number of deadlines that
-	// are ready to be delivered to it now, for a process.
+	// QueuedMessages is the number of commands, for an aggregate or an
+	// integration, or of deadlines, for a process, that are ready to be delivered
+	// to the handler now. It leaves out the failing ones, which Failing counts.
 	QueuedMessages *uint64 `json:"queuedMessages,omitempty"`
 
 	// UnhandledEvents is the number of events that a process or a projection has
@@ -688,9 +688,13 @@ func (r summedRate) rate() *float64 {
 
 // handlerFigures is what the samples say about one handler.
 type handlerFigures struct {
-	commandsPending, eventsPending                 *uint64
+	// commandsReady and deadlinesReady are the commands and the deadlines that
+	// are ready to be delivered to the handler now and have never failed, and
+	// eventsUnhandled the events that it has yet to handle or skip. Each is nil
+	// if no sample gives it.
+	commandsReady, deadlinesReady, eventsUnhandled *uint64
+
 	failing                                        uint64
-	deadlines                                      waiting
 	eventsRecorded, eventsHandled, commandsHandled summedRate
 
 	// bindings is the number of instances bound to each event stream, for an
@@ -702,24 +706,6 @@ type handlerFigures struct {
 	unbound uint64
 }
 
-// waiting is what the samples say about one kind of message that waits in one
-// queue, or for one handler: how many of them are due, pending and failing, each
-// nil if no sample gives it.
-type waiting struct {
-	due, pending, failing *uint64
-}
-
-// ready returns how many of the messages are ready to be delivered now and
-// have never failed, or nil if the samples don't give how many are due. See
-// [readyOf].
-func (w waiting) ready() *uint64 {
-	if w.due == nil {
-		return nil
-	}
-	n := readyOf(*w.due, w.pending, w.failing)
-	return &n
-}
-
 // count adds v to the count that c points to, making it first if there is none.
 func count(c **uint64, v uint64) {
 	if *c == nil {
@@ -728,37 +714,14 @@ func count(c **uint64, v uint64) {
 	**c += v
 }
 
-// readyOf returns how many messages are ready to be delivered now and have
-// never failed, given how many a node reports as due, and as pending and
-// failing, if it reports them.
-//
-// The due metrics count a failing message whose next attempt is due as well as
-// the failing metrics do, so the due count alone isn't the ready count that
-// dogmatiq/protobuf#53 asks the spec for. A message that is ready and has never
-// failed is due, and is pending and not failing, so their number is at most the
-// smaller of the due messages and the pending ones less the failing ones. For
-// commands that is exact, because a command is ready as soon as it is queued;
-// for deadlines it is an upper bound, because a deadline whose time hasn't come
-// is pending and not due. Without the pending or the failing count, it is the
-// due count.
-func readyOf(due uint64, pending, failing *uint64) uint64 {
-	if pending == nil || failing == nil {
-		return due
-	}
-	if *failing >= *pending {
-		return 0
-	}
-	return min(due, *pending-*failing)
-}
-
 // figures is what the combined samples of a cluster say, in the form that an
 // [Overview] is made from.
 type figures struct {
 	streams map[string]uint64
 
 	// readyInQueue is the number of messages in each queue that are ready to be
-	// delivered now and have never failed, by its ID, for each queue that some
-	// kind of message is reported as due in.
+	// delivered now and have never failed, by its ID, for each queue that a
+	// node reports the ready commands or deadlines of.
 	readyInQueue map[string]uint64
 
 	failing        uint64
@@ -771,20 +734,9 @@ type figures struct {
 // figuresOf sorts the combined samples of a cluster by what they measure.
 func figuresOf(samples []ClusterSample) figures {
 	f := figures{
-		streams:  map[string]uint64{},
-		handlers: map[string]*handlerFigures{},
-	}
-
-	// The commands and the deadlines in each queue, by its ID.
-	commands := map[string]*waiting{}
-	deadlines := map[string]*waiting{}
-	in := func(m map[string]*waiting, id *uuidpb.UUID) *waiting {
-		w, ok := m[id.AsString()]
-		if !ok {
-			w = &waiting{}
-			m[id.AsString()] = w
-		}
-		return w
+		streams:      map[string]uint64{},
+		handlers:     map[string]*handlerFigures{},
+		readyInQueue: map[string]uint64{},
 	}
 
 	handler := func(key *uuidpb.UUID) *handlerFigures {
@@ -802,75 +754,57 @@ func figuresOf(samples []ClusterSample) figures {
 
 		switch m := s.Message.(type) {
 		case *metricsgrpc.EventStreamLength:
-			f.streams[m.GetEventStreamId().AsString()] = v
+			f.streams[m.GetSubject().GetEventStreamId().AsString()] = v
 
-		case *metricsgrpc.QueueCommandsDue:
-			count(&in(commands, m.GetQueueId()).due, v)
-		case *metricsgrpc.QueueDeadlinesDue:
-			count(&in(deadlines, m.GetQueueId()).due, v)
-		case *metricsgrpc.QueueCommandsPending:
-			count(&in(commands, m.GetQueueId()).pending, v)
-		case *metricsgrpc.QueueDeadlinesPending:
-			count(&in(deadlines, m.GetQueueId()).pending, v)
+		// Each message that waits to be delivered is counted in one metric only:
+		// as ready, as failing, or, for a deadline, as scheduled for later.
+		case *metricsgrpc.QueueCommandsReady:
+			f.readyInQueue[m.GetSubject().GetQueueId().AsString()] += v
+		case *metricsgrpc.QueueDeadlinesReady:
+			f.readyInQueue[m.GetSubject().GetQueueId().AsString()] += v
 		case *metricsgrpc.QueueCommandsFailing:
 			f.failing += v
-			count(&in(commands, m.GetQueueId()).failing, v)
 		case *metricsgrpc.QueueDeadlinesFailing:
 			f.failing += v
-			count(&in(deadlines, m.GetQueueId()).failing, v)
 		case *metricsgrpc.QueueCommandsRemoved:
 			f.removed.add(s)
 		case *metricsgrpc.QueueDeadlinesRemoved:
 			f.removed.add(s)
 
-		// A handler's counts are added up over the subjects of its samples, of
-		// which each has one value here, so that a handler's count is its total
-		// even if a metric has more than one subject for a handler, such as one
-		// for each message type (dogmatiq/protobuf#50).
-		case *metricsgrpc.HandlerCommandsPending:
-			count(&handler(m.GetHandlerKey()).commandsPending, v)
-		case *metricsgrpc.HandlerDeadlinesDue:
-			count(&handler(m.GetHandlerKey()).deadlines.due, v)
-		case *metricsgrpc.HandlerDeadlinesPending:
-			count(&handler(m.GetHandlerKey()).deadlines.pending, v)
+		// A handler's counts are added up over the subjects of its samples, which
+		// are one for each message type, so that a handler's count is its total.
+		case *metricsgrpc.HandlerCommandsReady:
+			count(&handler(m.GetSubject().GetHandlerKey()).commandsReady, v)
+		case *metricsgrpc.HandlerDeadlinesReady:
+			count(&handler(m.GetSubject().GetHandlerKey()).deadlinesReady, v)
 		case *metricsgrpc.HandlerEventStreamLag:
 			// The events that the handler has yet to reach are its lag on each
 			// stream, added up.
-			count(&handler(m.GetHandlerKey()).eventsPending, v)
+			count(&handler(m.GetSubject().GetHandlerKey()).eventsUnhandled, v)
 		case *metricsgrpc.HandlerCommandsFailing:
-			handler(m.GetHandlerKey()).failing += v
+			handler(m.GetSubject().GetHandlerKey()).failing += v
 		case *metricsgrpc.HandlerDeadlinesFailing:
-			handler(m.GetHandlerKey()).failing += v
-			count(&handler(m.GetHandlerKey()).deadlines.failing, v)
+			handler(m.GetSubject().GetHandlerKey()).failing += v
 		case *metricsgrpc.HandlerCommandsHandled:
-			handler(m.GetHandlerKey()).commandsHandled.add(s)
+			handler(m.GetSubject().GetHandlerKey()).commandsHandled.add(s)
 			f.handled.add(s)
 		case *metricsgrpc.HandlerDeadlinesHandled:
 			f.handled.add(s)
 		case *metricsgrpc.HandlerEventsRecorded:
-			handler(m.GetHandlerKey()).eventsRecorded.add(s)
+			handler(m.GetSubject().GetHandlerKey()).eventsRecorded.add(s)
 			f.eventsRecorded.add(s)
 		case *metricsgrpc.HandlerEventsHandled:
-			handler(m.GetHandlerKey()).eventsHandled.add(s)
+			handler(m.GetSubject().GetHandlerKey()).eventsHandled.add(s)
 
 		case *metricsgrpc.AggregateInstanceEventStreamBindings:
-			handler(m.GetHandlerKey()).bindings[m.GetEventStreamId().AsString()] += v
+			subject := m.GetSubject()
+			handler(subject.GetHandlerKey()).bindings[subject.GetEventStreamId().AsString()] += v
 		case *metricsgrpc.ProcessInstanceQueueBindings:
-			if m.HasQueueId() {
-				handler(m.GetHandlerKey()).bindings[m.GetQueueId().AsString()] += v
+			subject := m.GetSubject()
+			if subject.HasQueueId() {
+				handler(subject.GetHandlerKey()).bindings[subject.GetQueueId().AsString()] += v
 			} else {
-				handler(m.GetHandlerKey()).unbound += v
-			}
-		}
-	}
-
-	// The messages in a queue that are ready are its commands and its deadlines
-	// that are ready, of each kind that is reported as due.
-	f.readyInQueue = map[string]uint64{}
-	for _, m := range []map[string]*waiting{commands, deadlines} {
-		for id, w := range m {
-			if n := w.ready(); n != nil {
-				f.readyInQueue[id] += *n
+				handler(subject.GetHandlerKey()).unbound += v
 			}
 		}
 	}
@@ -941,18 +875,18 @@ func overviewOf(now time.Time, nodes []Node) (Application, Overview, chartValues
 		}
 	}
 
-	// The tile counts the messages that are ready, which [readyOf] gives without
-	// the failing ones, beside those that are failing, and the page adds the two.
-	due := supported[metric(new(metricsgrpc.QueueCommandsDue))] ||
-		supported[metric(new(metricsgrpc.QueueDeadlinesDue))]
+	// The tile counts the messages that are ready beside those that are
+	// failing, which are counted apart, and the page adds the two.
+	ready := supported[metric(new(metricsgrpc.QueueCommandsReady))] ||
+		supported[metric(new(metricsgrpc.QueueDeadlinesReady))]
 	removed := supported[metric(new(metricsgrpc.QueueCommandsRemoved))] ||
 		supported[metric(new(metricsgrpc.QueueDeadlinesRemoved))]
 	handledCommands := supported[metric(new(metricsgrpc.HandlerCommandsHandled))]
 	handledDeadlines := supported[metric(new(metricsgrpc.HandlerDeadlinesHandled))]
-	if due || removed || handledCommands || handledDeadlines {
+	if ready || removed || handledCommands || handledDeadlines {
 		o.Queues = &QueuesTile{Failing: f.failing}
 
-		if due {
+		if ready {
 			o.Queues.Queues = spreadOf(f.readyInQueue)
 		}
 		o.Queues.OneQueue = everyNode(nodes, func(p *enginegrpc.WatchEngineResponse_Preamble) bool {
@@ -977,8 +911,8 @@ func overviewOf(now time.Time, nodes []Node) (Application, Overview, chartValues
 			o.Queues.Counted = "deadlines handled"
 		}
 		o.Queues.Coverage = coverageOf(
-			new(metricsgrpc.QueueCommandsDue),
-			new(metricsgrpc.QueueDeadlinesDue),
+			new(metricsgrpc.QueueCommandsReady),
+			new(metricsgrpc.QueueDeadlinesReady),
 			new(metricsgrpc.QueueCommandsRemoved),
 			new(metricsgrpc.QueueDeadlinesRemoved),
 			new(metricsgrpc.QueueCommandsFailing),
@@ -1119,16 +1053,6 @@ func handlerCards(
 	f figures,
 	handlerRates map[string]*float64,
 ) []HandlerCard {
-	deadlines, events := map[string]bool{}, map[string]bool{}
-	for name, kind := range app.GetMessages() {
-		switch kind {
-		case configpb.MessageKind_MESSAGE_KIND_DEADLINE:
-			deadlines[name] = true
-		case configpb.MessageKind_MESSAGE_KIND_EVENT:
-			events[name] = true
-		}
-	}
-
 	// The types are numbered in the order that the handlers are listed in.
 	handlers := slices.SortedStableFunc(slices.Values(app.GetHandlers()), func(a, b *configpb.Handler) int {
 		return cmp.Or(
@@ -1166,7 +1090,7 @@ func handlerCards(
 		charted := "events"
 		switch h.GetType() {
 		case configpb.HandlerType_HANDLER_TYPE_AGGREGATE:
-			s.QueuedMessages = figs.commandsPending
+			s.QueuedMessages = figs.commandsReady
 			recorded = &figs.eventsRecorded
 			if supported[metric(new(metricsgrpc.AggregateInstanceEventStreamBindings))] {
 				s.Bindings = bindingsOf(figs.bindings)
@@ -1179,33 +1103,27 @@ func handlerCards(
 			}
 
 		case configpb.HandlerType_HANDLER_TYPE_PROCESS:
-			s.QueuedMessages = figs.deadlines.ready()
-			s.UnhandledEvents = figs.eventsPending
+			s.QueuedMessages = figs.deadlinesReady
+			s.UnhandledEvents = figs.eventsUnhandled
 			recorded = &figs.eventsHandled
-			for name, use := range h.GetMessages() {
-				if use.GetIsProduced() && deadlines[name] {
-					s.SchedulesDeadlines = true
-				}
-			}
+			s.SchedulesDeadlines = routes(h, configpb.RouteType_ROUTE_TYPE_SCHEDULES_DEADLINE)
 			if supported[metric(new(metricsgrpc.ProcessInstanceQueueBindings))] {
 				s.Bindings = bindingsOf(figs.bindings)
 				s.Unbound = figs.unbound
 			}
 
 		case configpb.HandlerType_HANDLER_TYPE_INTEGRATION:
-			s.QueuedMessages = figs.commandsPending
+			s.QueuedMessages = figs.commandsReady
 
-			// An integration that produces events has its events recorded charted,
-			// and one that produces none has its commands handled charted.
+			// An integration that records events has its events recorded charted,
+			// and one that records none has its commands handled charted.
 			recorded, charted = &figs.commandsHandled, "commands"
-			for name, use := range h.GetMessages() {
-				if use.GetIsProduced() && events[name] {
-					recorded, charted = &figs.eventsRecorded, "events"
-				}
+			if routes(h, configpb.RouteType_ROUTE_TYPE_RECORDS_EVENT) {
+				recorded, charted = &figs.eventsRecorded, "events"
 			}
 
 		case configpb.HandlerType_HANDLER_TYPE_PROJECTION:
-			s.UnhandledEvents = figs.eventsPending
+			s.UnhandledEvents = figs.eventsUnhandled
 			recorded = &figs.eventsHandled
 		}
 
@@ -1384,7 +1302,10 @@ func (h *history) smoothNodeRates(now time.Time, nodes []Node, cards []HandlerCa
 
 // handledByNode returns how many commands and how many events per second each
 // node handles for each handler, by the key of the handler and then the ID of
-// the node. A node whose rate isn't known yet is left out.
+// the node. A node reports a handler's count of each message type apart, so
+// its rate for the handler is the sum of them. A node is left out of a
+// handler's rates while the rate of any of those counts isn't known yet, as
+// [Combine] leaves the sum of the nodes' rates unknown.
 //
 // The counts that the nodes report through WatchNodeMetrics are their own, so
 // the rates are too. See [Combine], which adds them up.
@@ -1393,31 +1314,55 @@ func handledByNode(now time.Time, nodes []Node) (commands, events map[string]map
 	events = map[string]map[string]float64{}
 
 	for _, n := range contributors(now, nodes) {
-		id := n.Preamble.GetId().AsString()
+		nodeCommands, nodeEvents := nodeRates{}, nodeRates{}
 
 		for _, s := range n.Metrics.Samples {
-			rate, ok := s.perSecond(now)
-			if !ok {
-				continue
-			}
-
 			switch m := s.Message.(type) {
 			case *metricsgrpc.HandlerCommandsHandled:
-				add(commands, m.GetHandlerKey().AsString(), id, rate)
+				nodeCommands.add(now, m.GetSubject().GetHandlerKey().AsString(), s)
 			case *metricsgrpc.HandlerEventsHandled:
-				add(events, m.GetHandlerKey().AsString(), id, rate)
+				nodeEvents.add(now, m.GetSubject().GetHandlerKey().AsString(), s)
 			}
 		}
+
+		id := n.Preamble.GetId().AsString()
+		nodeCommands.into(commands, id)
+		nodeEvents.into(events, id)
 	}
 
 	return commands, events
 }
 
-func add(m map[string]map[string]float64, key, node string, rate float64) {
-	if m[key] == nil {
-		m[key] = map[string]float64{}
+// nodeRates is one node's rate for each handler, by the key of the handler.
+// The rate is nil while the rate of any count that it adds up isn't known yet.
+type nodeRates map[string]*float64
+
+// add adds the rate of s to the rate of the handler with the given key.
+func (r nodeRates) add(now time.Time, key string, s Sample) {
+	rate, ok := s.perSecond(now)
+	sum, seen := r[key]
+	switch {
+	case !ok:
+		r[key] = nil
+	case !seen:
+		r[key] = &rate
+	case sum != nil:
+		*sum += rate
 	}
-	m[key][node] = rate
+}
+
+// into puts each rate that is known into m, by the key of the handler and
+// then the ID of the node.
+func (r nodeRates) into(m map[string]map[string]float64, node string) {
+	for key, rate := range r {
+		if rate == nil {
+			continue
+		}
+		if m[key] == nil {
+			m[key] = map[string]float64{}
+		}
+		m[key][node] = *rate
+	}
 }
 
 // View returns the cluster view of the cluster that has the given ID, at the
@@ -1572,4 +1517,15 @@ func chartOf(now time.Time, t *Trail) Chart {
 	}
 
 	return c
+}
+
+// routes reports whether the handler has a route of the given type, such as
+// one that records an event.
+func routes(h *configpb.Handler, t configpb.RouteType) bool {
+	for _, r := range h.GetRoutes() {
+		if r.GetRouteType() == t {
+			return true
+		}
+	}
+	return false
 }

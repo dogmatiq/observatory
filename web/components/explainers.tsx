@@ -365,7 +365,7 @@ export function cardExplainers(
 	const integrationHandler: HandlerData = {
 		...(overview.handlers[2] as HandlerData),
 		history: (overview.handlers[1] as HandlerData).history,
-		summary: { failing: 2, queuedMessages: 9, bindings: [] },
+		summary: { failing: 2, queuedMessages: 7, bindings: [] },
 		nodes: handlerNodes,
 	};
 
@@ -592,7 +592,7 @@ export function cardExplainers(
 				<HandlerDigest
 					handler={{
 						...handler,
-						summary: { ...handler.summary, failing: 2, queuedMessages: 9 },
+						summary: { ...handler.summary, failing: 2, queuedMessages: 7 },
 					}}
 				/>
 			),
@@ -870,7 +870,7 @@ export function cardExplainers(
 						summary: {
 							...handler.summary,
 							failing: 2,
-							queuedMessages: 9,
+							queuedMessages: 7,
 							instances: 100,
 							bindings: [{ id: "113cbdc3", instances: 100 }],
 						},
@@ -888,7 +888,7 @@ export function cardExplainers(
 						summary: {
 							...handler.summary,
 							failing: 2,
-							queuedMessages: 9,
+							queuedMessages: 7,
 							instances: undefined,
 							bindings: undefined,
 						},

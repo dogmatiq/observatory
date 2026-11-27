@@ -120,13 +120,13 @@ test("a process counts its ready deadlines with its failing ones beside them, no
 	expect(stats(container).deadlines).toMatch(/^3\+2/);
 });
 
-test("an integration counts the commands that aren't failing, and then those that are", () => {
+test("an integration counts its ready commands with its failing ones beside them, not taken out of them", () => {
 	const { container } = digest("integration", {
 		queuedMessages: 3,
 		failing: 2,
 	});
 
-	expect(stats(container).commands).toMatch(/^1\+2/);
+	expect(stats(container).commands).toMatch(/^3\+2/);
 });
 
 test("a process that schedules no deadlines has no deadlines or bar", () => {
@@ -153,7 +153,7 @@ test("a projection shows its events", () => {
 test("failing messages are counted after the others that wait, and the digest is named by its handler", () => {
 	const { container } = digest("integration", {
 		failing: 1,
-		queuedMessages: 4,
+		queuedMessages: 3,
 	});
 
 	const article = screen.getByRole("article", { name: "the-handler" });
@@ -165,7 +165,7 @@ test("failing messages are counted after the others that wait, and the digest is
 });
 
 test("the number that waits is not coloured because some of it is failing, and only the failing count is", () => {
-	digest("integration", { failing: 1, queuedMessages: 4 });
+	digest("integration", { failing: 1, queuedMessages: 3 });
 
 	// The count is in a box that is red, inside the one that holds it beside the
 	// number that waits, which is not.
@@ -179,7 +179,7 @@ test("the number that waits is not coloured because some of it is failing, and o
 test("when all that waits is failing, the number that doesn't is zero and recedes", () => {
 	const { container } = digest("integration", {
 		failing: 2,
-		queuedMessages: 2,
+		queuedMessages: 0,
 	});
 
 	expect(stats(container)).toEqual({

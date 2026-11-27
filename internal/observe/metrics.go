@@ -44,22 +44,23 @@ type Metrics struct {
 
 	// Samples is the latest sample of each series that the node has reported in
 	// the call, in no particular order. A series is the samples of one metric
-	// for one subject. A series whose latest message is a Tombstone, which says
-	// that the node has stopped reporting it, has no sample here.
+	// for one subject. A series whose latest sample is a tombstone, which has no
+	// value and says that the node has stopped reporting it, has no sample here.
 	//
 	// Only metrics that the Observatory knows appear here. See [Sample].
 	Samples []Sample
 }
 
 // Sample is the latest measurement of one metric of one subject, such as the
-// number of commands that are pending in one queue, that a node reported.
+// number of commands that are ready in one queue, that a node reported.
 type Sample struct {
 	// Metric is the full name of the Protocol Buffers message that holds the
-	// measurement, such as "dogma.metrics.v1alpha1.QueueCommandsPending".
+	// measurement, such as "dogma.metrics.v1alpha1.QueueCommandsReady".
 	Metric string
 
-	// Message is the measurement. Its type is the one that Metric names. It is
-	// shared with the Observer, and must not be modified.
+	// Message is the measurement, which holds its subject and its value. Its
+	// type is the one that Metric names. It is shared with the Observer, and
+	// must not be modified.
 	Message proto.Message
 
 	// Revision orders the samples of one subject. See
@@ -70,9 +71,10 @@ type Sample struct {
 	// that runs the Observer.
 	At time.Time
 
-	// subject says what the sample describes. Equal subjects of the same
-	// metric, from any nodes of one cluster, describe the same thing, so this is
-	// what the samples of different nodes are matched by.
+	// subject says what the sample describes, as the bytes of its subject
+	// message. Equal subjects of the same metric, from any nodes of one cluster,
+	// describe the same thing, so this is what the samples of different nodes
+	// are matched by.
 	subject string
 
 	// run is the value of a cumulative count over the last [rateWindow], in the
@@ -167,8 +169,8 @@ type metricsCall struct {
 	preamble *metricsgrpc.WatchMetricsResponse_Preamble
 	series   map[seriesKey]*Sample
 
-	// tombstones is the revision of the latest Tombstone of each series whose
-	// latest message was a Tombstone.
+	// tombstones is the revision of the latest tombstone of each series whose
+	// latest sample was a tombstone.
 	tombstones map[seriesKey][]byte
 }
 
@@ -397,11 +399,14 @@ func (o *Observer) callMetrics(
 		return errors.New("the preamble is from a different cluster than the engine API's")
 	}
 
-	metrics := newMetricTable(preamble)
-
 	call := o.beginMetrics(m, id, c, preamble)
 	if call == nil {
 		return context.Cause(ctx)
+	}
+
+	listed := map[string]bool{}
+	for _, name := range preamble.GetSupportedMetrics() {
+		listed[name] = true
 	}
 
 	for {
@@ -417,25 +422,18 @@ func (o *Observer) callMetrics(
 			return errors.New("the node sent a second preamble")
 
 		case res.HasSample():
-			key, s, known, err := metrics.decode(res.GetSample(), time.Now())
+			key, s, kind, err := decode(res.GetSample(), listed, time.Now())
 			if err != nil {
 				return err
 			}
-			if !known {
+			switch kind {
+			case unknownSample:
 				continue
+			case tombstone:
+				recorded = o.recordTombstone(id, c, call, key, s.Revision)
+			default:
+				recorded = o.recordSample(id, c, call, key, s)
 			}
-			recorded = o.recordSample(id, c, call, key, s)
-
-		case res.HasTombstone():
-			t := res.GetTombstone()
-			key, known, err := metrics.keyOf(t.GetMetricIndex(), t.GetSubject())
-			if err != nil {
-				return err
-			}
-			if !known {
-				continue
-			}
-			recorded = o.recordTombstone(id, c, call, key, t.GetRevision())
 
 		default:
 			continue
@@ -480,7 +478,7 @@ func (o *Observer) beginMetrics(
 // recordSample records a sample in the call. It returns false, and records
 // nothing, if the connection c has been replaced.
 //
-// It keeps the sample or the Tombstone that it already has of the series, if
+// It keeps the sample or the tombstone that it already has of the series, if
 // that has a greater revision.
 func (o *Observer) recordSample(
 	id string,
@@ -524,7 +522,7 @@ func (o *Observer) recordSample(
 // series, which discards the sample that the call has of it. It returns false,
 // and records nothing, if the connection c has been replaced.
 //
-// It keeps the sample or the Tombstone that it already has of the series, if
+// It keeps the sample or the tombstone that it already has of the series, if
 // that has a greater revision.
 func (o *Observer) recordTombstone(
 	id string,
@@ -573,7 +571,7 @@ func (o *Observer) endMetrics(m metricsMethod, id string, c *connection, err err
 
 // metricsPackage is the Protocol Buffers package of the metrics that the
 // Observatory knows.
-var metricsPackage = new(metricsgrpc.QueueCommandsPending).
+var metricsPackage = new(metricsgrpc.QueueCommandsReady).
 	ProtoReflect().
 	Descriptor().
 	ParentFile().
@@ -582,9 +580,11 @@ var metricsPackage = new(metricsgrpc.QueueCommandsPending).
 // knownMetric returns the type of the message that holds the samples of the
 // metric with the given full name, or nil if the Observatory doesn't know it.
 //
-// The Observatory knows the metrics that [metricsgrpc] defines. Each of their
-// messages has one field that holds the measurement, which [valueField]
-// returns, and its other fields say what is measured.
+// The Observatory knows the metrics that [metricsgrpc] defines whose value is
+// a count, a watermark or a gauge. Each of their messages has a subject field,
+// which says what is measured, and one field that holds the measurement, which
+// [valueField] returns. It doesn't know a metric whose value is anything else,
+// such as the staleness of a handler, whose value is a time.
 func knownMetric(name string) protoreflect.MessageType {
 	t, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(name))
 	if err != nil {
@@ -597,6 +597,10 @@ func knownMetric(name string) protoreflect.MessageType {
 	}
 
 	if f := valueField(d); f == nil {
+		return nil
+	}
+
+	if f := d.Fields().ByName("subject"); f == nil || f.Kind() != protoreflect.MessageKind {
 		return nil
 	}
 
@@ -624,80 +628,82 @@ func valueField(d protoreflect.MessageDescriptor) protoreflect.FieldDescriptor {
 	return nil
 }
 
-// metricTable is the metrics that a call's preamble lists, by their index.
-type metricTable []tableEntry
+// sampleKind is what a sample from a node is to the Observatory.
+type sampleKind int
 
-type tableEntry struct {
-	name string
+const (
+	// measurement is a sample that holds a value.
+	measurement sampleKind = iota
 
-	// message is the type of the metric's message, or nil if the Observatory
-	// doesn't know the metric.
-	message protoreflect.MessageType
-}
+	// tombstone is a sample whose value is absent, which says that the node has
+	// stopped reporting the metric for the subject.
+	tombstone
 
-func newMetricTable(p *metricsgrpc.WatchMetricsResponse_Preamble) metricTable {
-	supported := p.GetSupportedMetrics()
-	t := make(metricTable, len(supported))
+	// unknownSample is a sample of a metric that the Observatory doesn't know,
+	// which it ignores. The spec says that a client ignores a sample whose
+	// metric oneof has no case set.
+	unknownSample
+)
 
-	for i, name := range supported {
-		t[i] = tableEntry{
-			name:    name,
-			message: knownMetric(name),
-		}
-	}
+// metricOneof is the oneof of a Sample that holds its metric.
+var metricOneof = new(metricsgrpc.WatchMetricsResponse_Sample).
+	ProtoReflect().
+	Descriptor().
+	Oneofs().
+	ByName("metric")
 
-	return t
-}
-
-// keyOf returns the series of the metric with the given index and the given
-// subject. known is false if the metric is one that the Observatory doesn't
-// know.
-func (t metricTable) keyOf(index uint32, subject []byte) (key seriesKey, known bool, err error) {
-	i := int(index)
-	if i >= len(t) {
-		return seriesKey{}, false, fmt.Errorf(
-			"the message is of metric %d, but the preamble lists only %d",
-			index,
-			len(t),
-		)
-	}
-
-	e := t[i]
-	if e.message == nil {
-		return seriesKey{}, false, nil
-	}
-
-	return seriesKey{e.name, string(subject)}, true, nil
-}
-
-// decode returns the sample that s reports, and the series that it belongs to.
-// known is false if the sample is of a metric that the Observatory doesn't
-// know, in which case nothing else is returned.
-func (t metricTable) decode(
+// decode returns the sample that s reports, the series that it belongs to, and
+// what kind of sample it is. A sample whose metric oneof has no case set, or
+// whose metric the Observatory doesn't know, is an [unknownSample], and nothing
+// else is returned of it. A tombstone has only its revision.
+//
+// It returns an error if the sample is of a metric that the call's preamble
+// doesn't list, because the preamble lists every metric that the call reports.
+//
+// The subject of the series is the bytes of the sample's subject message,
+// marshaled deterministically, so that the same subject from any node is the
+// same series.
+func decode(
 	s *metricsgrpc.WatchMetricsResponse_Sample,
+	listed map[string]bool,
 	at time.Time,
-) (key seriesKey, sample Sample, known bool, err error) {
-	key, known, err = t.keyOf(s.GetMetricIndex(), s.GetSubject())
-	if !known || err != nil {
-		return seriesKey{}, Sample{}, false, err
+) (key seriesKey, sample Sample, kind sampleKind, err error) {
+	r := s.ProtoReflect()
+	f := r.WhichOneof(metricOneof)
+	if f == nil || f.Message() == nil {
+		return seriesKey{}, Sample{}, unknownSample, nil
 	}
 
-	e := t[s.GetMetricIndex()]
-	m := e.message.New().Interface()
-	if err := proto.Unmarshal(s.GetValue(), m); err != nil {
-		return seriesKey{}, Sample{}, false, fmt.Errorf("the value of a %s sample is malformed: %w", e.name, err)
+	m := r.Get(f).Message()
+	name := string(m.Descriptor().FullName())
+	if !listed[name] {
+		return seriesKey{}, Sample{}, unknownSample, fmt.Errorf("the node sent a sample of %s, which its preamble doesn't list", name)
+	}
+	if knownMetric(name) == nil {
+		return seriesKey{}, Sample{}, unknownSample, nil
 	}
 
-	return key,
-		Sample{
-			Metric:   e.name,
-			Message:  m,
-			Revision: s.GetRevision(),
-			At:       at,
-			subject:  key.subject,
-		},
-		true,
-		nil
+	subject, err := proto.MarshalOptions{Deterministic: true}.Marshal(
+		m.Get(m.Descriptor().Fields().ByName("subject")).Message().Interface(),
+	)
+	if err != nil {
+		return seriesKey{}, Sample{}, unknownSample, fmt.Errorf("the subject of a %s sample can't be read: %w", name, err)
+	}
+
+	key = seriesKey{name, string(subject)}
+	sample = Sample{
+		Metric:   name,
+		Message:  m.Interface(),
+		Revision: s.GetRevision(),
+		At:       at,
+		subject:  key.subject,
+	}
+
+	if !m.Has(valueField(m.Descriptor())) {
+		return key, sample, tombstone, nil
+	}
+
+	return key, sample, measurement, nil
 }
 
 // valueOf returns the measurement that a metric's message holds.
@@ -713,7 +719,7 @@ func setValue(m proto.Message, v uint64) {
 }
 
 // ClusterSample is the value of one metric of one subject, such as the number
-// of commands that are pending in one queue, for the cluster as a whole.
+// of commands that are ready in one queue, for the cluster as a whole.
 type ClusterSample struct {
 	// Metric is the full name of the Protocol Buffers message that holds the
 	// measurement.
@@ -875,7 +881,7 @@ func rateOf(now time.Time, s Sample) (rate *float64, measuring bool) {
 // or a cumulative count is the sum, and the length of an event stream is the
 // greatest. A metric that the spec gives no such rule for, such as the lag of a
 // handler, is left out, unless the engine doesn't run as a cluster. A node that
-// has stopped reporting a subject, with a Tombstone, adds nothing to it.
+// has stopped reporting a subject, with a tombstone, adds nothing to it.
 //
 // The rate of a cumulative count is combined in the same way as its value.
 func Combine(now time.Time, nodes []Node) []ClusterSample {

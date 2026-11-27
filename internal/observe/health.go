@@ -9,7 +9,7 @@ import (
 	"github.com/dogmatiq/protobuf/uuidpb"
 )
 
-// backlogLimit is how long the number of due messages in a queue may go without
+// backlogLimit is how long the number of ready messages in a queue may go without
 // falling, before the queue has a backlog.
 const backlogLimit = 5 * time.Minute
 
@@ -22,7 +22,7 @@ const (
 	// attempt failed.
 	FailedDeliveries Rule = iota + 1
 
-	// Backlog finds a queue that holds messages that are due, when the number of
+	// Backlog finds a queue that holds messages that are ready, when the number of
 	// them hasn't fallen for five minutes.
 	Backlog
 
@@ -57,17 +57,17 @@ type Issue struct {
 // A Health remembers what it has seen, because the [Backlog] rule depends on
 // how a queue changes over time. It is not safe for use by several goroutines.
 type Health struct {
-	// backlogs is, for each cluster and then each queue that holds due
+	// backlogs is, for each cluster and then each queue that holds ready
 	// messages, what the Backlog rule has seen of the queue.
 	backlogs map[string]map[string]backlog
 }
 
 // backlog is what the Backlog rule has seen of one queue.
 type backlog struct {
-	// due is the number of messages that were due at the latest assessment.
-	due uint64
+	// ready is the number of messages that were ready at the latest assessment.
+	ready uint64
 
-	// since is the time of the assessment at which messages first became due, or
+	// since is the time of the assessment at which messages first became ready, or
 	// at which the number of them last fell, whichever was later.
 	since time.Time
 }
@@ -115,11 +115,11 @@ func (h *Health) deliveries(now time.Time, cluster *uuidpb.UUID, nodes []Node) [
 		switch m := s.Message.(type) {
 		case *metricsgrpc.QueueCommandsFailing:
 			if m.GetCurrentCount() > 0 {
-				failing[m.GetQueueId().AsString()] = m.GetQueueId()
+				failing[m.GetSubject().GetQueueId().AsString()] = m.GetSubject().GetQueueId()
 			}
 		case *metricsgrpc.QueueDeadlinesFailing:
 			if m.GetCurrentCount() > 0 {
-				failing[m.GetQueueId().AsString()] = m.GetQueueId()
+				failing[m.GetSubject().GetQueueId().AsString()] = m.GetSubject().GetQueueId()
 			}
 		}
 	}
@@ -134,24 +134,24 @@ func (h *Health) deliveries(now time.Time, cluster *uuidpb.UUID, nodes []Node) [
 
 // backlog applies the Backlog rule to one cluster.
 //
-// A queue whose messages are no longer due, or that nodes no longer report,
-// starts again if messages become due: without a report there is no knowing
+// A queue whose messages are no longer ready, or that nodes no longer report,
+// starts again if messages become ready: without a report there is no knowing
 // how the number has changed.
 func (h *Health) backlog(now time.Time, id string, cluster *uuidpb.UUID, nodes []Node) []Issue {
 	type queue struct {
-		id  *uuidpb.UUID
-		due uint64
+		id    *uuidpb.UUID
+		ready uint64
 	}
 	queues := map[string]queue{}
 
 	for _, s := range Combine(now, nodes) {
 		switch m := s.Message.(type) {
-		case *metricsgrpc.QueueCommandsDue:
-			q := queues[m.GetQueueId().AsString()]
-			queues[m.GetQueueId().AsString()] = queue{m.GetQueueId(), q.due + m.GetCurrentCount()}
-		case *metricsgrpc.QueueDeadlinesDue:
-			q := queues[m.GetQueueId().AsString()]
-			queues[m.GetQueueId().AsString()] = queue{m.GetQueueId(), q.due + m.GetCurrentCount()}
+		case *metricsgrpc.QueueCommandsReady:
+			q := queues[m.GetSubject().GetQueueId().AsString()]
+			queues[m.GetSubject().GetQueueId().AsString()] = queue{m.GetSubject().GetQueueId(), q.ready + m.GetCurrentCount()}
+		case *metricsgrpc.QueueDeadlinesReady:
+			q := queues[m.GetSubject().GetQueueId().AsString()]
+			queues[m.GetSubject().GetQueueId().AsString()] = queue{m.GetSubject().GetQueueId(), q.ready + m.GetCurrentCount()}
 		}
 	}
 
@@ -160,12 +160,12 @@ func (h *Health) backlog(now time.Time, id string, cluster *uuidpb.UUID, nodes [
 		seen   = map[string]backlog{}
 	)
 	for key, q := range queues {
-		if q.due == 0 {
+		if q.ready == 0 {
 			continue
 		}
 
-		b := backlog{due: q.due, since: now}
-		if previous, ok := h.backlogs[id][key]; ok && q.due >= previous.due {
+		b := backlog{ready: q.ready, since: now}
+		if previous, ok := h.backlogs[id][key]; ok && q.ready >= previous.ready {
 			b.since = previous.since
 		}
 		seen[key] = b

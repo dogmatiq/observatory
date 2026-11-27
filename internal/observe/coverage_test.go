@@ -8,6 +8,7 @@ import (
 
 	"github.com/dogmatiq/protobuf/metricsgrpc"
 	"github.com/dogmatiq/protobuf/uuidpb"
+	"google.golang.org/protobuf/proto"
 
 	. "github.com/dogmatiq/observatory/internal/observe"
 )
@@ -27,20 +28,20 @@ func TestCoverage(t *testing.T) {
 			app := appOf("statements", uuidpb.Generate())
 			h := uuidpb.Generate()
 
-			dueMetric := name(new(metricsgrpc.QueueCommandsDue))
+			readyMetric := name(new(metricsgrpc.QueueCommandsReady))
 			recordedMetric := name(new(metricsgrpc.HandlerEventsRecorded))
 
-			newer := startApp(t, ctx, o, c, app, dueMetric, recordedMetric)
-			older := startApp(t, ctx, o, c, app, dueMetric)
+			newer := startApp(t, ctx, o, c, app, readyMetric, recordedMetric)
+			older := startApp(t, ctx, o, c, app, readyMetric)
 
 			q := uuidpb.Generate()
-			newer.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsDue_builder{QueueId: q, CurrentCount: 3}.Build())
-			older.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsDue_builder{QueueId: q, CurrentCount: 4}.Build())
-			newer.sample(t, 1, "h", 1, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h, CumulativeCount: 100}.Build())
+			newer.sample(t, 1, ready(q, 3))
+			older.sample(t, 1, ready(q, 4))
+			newer.sample(t, 1, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h, eventType), CumulativeCount: proto.Uint64(100)}.Build())
 			r.Record(time.Now(), o.Nodes())
 
 			time.Sleep(10 * time.Second)
-			newer.sample(t, 1, "h", 2, metricsgrpc.HandlerEventsRecorded_builder{HandlerKey: h, CumulativeCount: 160}.Build())
+			newer.sample(t, 2, metricsgrpc.HandlerEventsRecorded_builder{Subject: handlerMessageTypeSubject(h, eventType), CumulativeCount: proto.Uint64(160)}.Build())
 			r.Record(time.Now(), o.Nodes())
 
 			test(o, r, c)
@@ -54,9 +55,9 @@ func TestCoverage(t *testing.T) {
 			c := uuidpb.Generate()
 			app := appOf("statements", uuidpb.Generate())
 
-			newer := startApp(t, ctx, o, c, app, queuePending)
+			newer := startApp(t, ctx, o, c, app, queueReady)
 			older := startApp(t, ctx, o, c, app)
-			newer.startClusterCall(t, queuePending)
+			newer.startClusterCall(t, queueReady)
 
 			if got := Coverage(time.Now(), o.Nodes()); len(got) != 0 {
 				t.Fatalf("unexpected coverage: %v", got)
@@ -84,14 +85,14 @@ func TestCoverage(t *testing.T) {
 			c := uuidpb.Generate()
 			app := appOf("statements", uuidpb.Generate())
 
-			a := startApp(t, ctx, o, c, app, queuePending)
-			b := startApp(t, ctx, o, c, app, queuePending)
+			a := startApp(t, ctx, o, c, app, queueReady)
+			b := startApp(t, ctx, o, c, app, queueReady)
 			silent := uuidpb.Generate()
 			send(t, a.Engine, liveNodes(a.ID, b.ID, silent))
 			send(t, b.Engine, liveNodes(a.ID, b.ID, silent))
 
 			got := Coverage(time.Now(), o.Nodes())
-			if len(got) != 1 || got[queuePending] != 2.0/3 {
+			if len(got) != 1 || got[queueReady] != 2.0/3 {
 				t.Fatalf("unexpected coverage: %v", got)
 			}
 
@@ -108,8 +109,8 @@ func TestCoverage(t *testing.T) {
 			c := uuidpb.Generate()
 			app := appOf("statements", uuidpb.Generate())
 
-			a := startApp(t, ctx, o, c, app, queuePending)
-			b := startApp(t, ctx, o, c, app, queuePending)
+			a := startApp(t, ctx, o, c, app, queueReady)
+			b := startApp(t, ctx, o, c, app, queueReady)
 			send(t, a.Engine, liveNodes(a.ID))
 			send(t, b.Engine, liveNodes(a.ID, b.ID))
 

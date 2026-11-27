@@ -191,8 +191,9 @@ These are the terms that this plan uses. A person who is new to Dogma does not n
   rates only within one call. Event stream lengths are not cumulative counts, and are comparable across calls and
   nodes.
 - The spec carries the metrics that the cluster view and the health rules use, and some that no v1 view reads: the
-  handler metrics for messages that are due, `HandlerCommandsDue` and `HandlerDeadlinesDue`, the failing events of a
-  handler, `HandlerEventsFailing`, and the outcomes of a projection's compactions. A handler's pending events are its
+  failing events of a handler, `HandlerEventsFailing`, the deadlines that are scheduled for later,
+  `QueueDeadlinesScheduled` and `HandlerDeadlinesScheduled`, and the staleness of a handler's events,
+  `HandlerEventStreamStaleness`. A handler's pending events are its
   lag on each event stream, `HandlerEventStreamLag`, which counts the events of any type after the offset that it has
   reached, including those that it will skip, and the handler's card adds up its lag over the streams. A workload is
   only its key, with a description for people. The prototype's other metrics are added, compatibly, when a view needs
@@ -772,9 +773,9 @@ but isn't shown, and decide towards the end which of them to show and where.
 | Deadlines canceled per minute | `HandlerDeadlinesCanceled` | As above. |
 | Process instances ended per minute | `ProcessInstancesEnded` | As above. |
 | Events recorded or handled per minute as a figure | `HandlerEventsRecorded`, `HandlerEventsHandled` | The cards draw only their chart, as the prototype did. |
-| Messages that are due, by handler, for commands | `HandlerCommandsDue` | An aggregate's and an integration's digests count every command that waits. The queues tiles and a process's digest count the messages that are due. |
-| Messages that are waiting but not yet due, by queue and for a process | `QueueCommandsPending`, `QueueDeadlinesPending`, `HandlerDeadlinesPending`; to become the scheduled deadlines of dogmatiq/protobuf#53 | The queues tiles and a process's digest count the messages that are due instead. |
-| Instances that a node holds in memory | `AggregateInstancesInMemory`, `ProcessInstancesInMemory` | The Observatory doesn't read them yet, and runkit doesn't support them. Their removal is proposed in [dogmatiq/protobuf#49](https://github.com/dogmatiq/protobuf/issues/49). |
+| Deadlines that are scheduled for later, by queue and by handler | `QueueDeadlinesScheduled`, `HandlerDeadlinesScheduled` | The queues tiles and a process's digest count the messages that are ready, and then the failing ones. |
+| A handler's counts for each message type | the message type in the subject of each handler metric | The card adds them up over the message types. |
+| The staleness of a handler's events | `HandlerEventStreamStaleness` | The Observatory doesn't read it yet. Its support is in the list of later work. |
 | Which queue or handler has the failing messages | `QueueCommandsFailing`, `QueueDeadlinesFailing`, and the handler counterparts | The tile and the card show only the total. |
 | The Issues that the health rules find | `Health.Assess` | No view shows them, and nothing calls `Assess` yet. |
 | Removing a cluster | `Observer.Forget` | The "remove" action has no control. |
@@ -783,9 +784,9 @@ but isn't shown, and decide towards the end which of them to show and where.
 | The name and version of the engine's software, and the version of the application | `implementation` and `application.version` in the engine API's preamble | Nothing shows them yet. The footer and the statuses about versions are where they would go. |
 | How the nodes of a cluster share its work | `ClusterModel` in the engine API's preamble | The page shows a cluster whose nodes compete for work as one whose nodes assign themselves workloads and don't report them. |
 | A handler's failing events | `HandlerEventsFailing` | The card's failing messages are its commands and deadlines. |
-| The compactions and reset operations of a projection, and whether a projection supports them | `ProjectionCompactions*`, the messages about projections of `WatchEngine`, `ProjectionAPI`, and `configpb` | No view reads them. The removal of the `ProjectionCompactions*` totals is proposed in [dogmatiq/protobuf#51](https://github.com/dogmatiq/protobuf/issues/51). |
+| The compactions and reset operations of a projection, and whether a projection supports them | the messages about projections of `WatchEngine`, `ProjectionAPI`, and `configpb` | No view reads them. |
 | A handler's lag on each event stream | `HandlerEventStreamLag` | The card shows the total over the streams. |
-| A handler's and an application's Go type, and the messages that a handler uses | `configpb` | Only a handler's name, type and key are used. |
+| A handler's and an application's Go type, the application's message types, and a handler's routes | `configpb` | Only a handler's name, type and key are used, and its routes only to say whether it schedules deadlines or records events. |
 | A handler's failing messages split into commands and deadlines | `HandlerCommandsFailing`, `HandlerDeadlinesFailing` | The card shows one total. |
 | Which nodes handled a handler's messages, and how many each | the per-node samples that `Combine` adds up | Only the sums are used. |
 | The signals that the queues tile's rate doesn't use, when nodes report several of the removed messages, the handled commands and the handled deadlines | `QueueCommandsRemoved`, `QueueDeadlinesRemoved`, `HandlerCommandsHandled`, `HandlerDeadlinesHandled` | The tile shows one, by a rule, and the others are not shown anywhere, because there is no deeper view yet. Revisit when there is, for example to show the removals that are not handled, which are the cancelled deadlines. |
@@ -1251,6 +1252,9 @@ needs:
   `Survey` draws it from the API's stream of the sky at `/-/survey`; it is still to become the home page, at `/`, with the general navigation.
 - Later: the general navigation between the views, which needs sorting out (said on 27 Nov, when the universe view was
   started first).
+- Later: support for `HandlerEventStreamStaleness`, which the spec defines from dogmatiq/protobuf 0.13.0 and the
+  Observatory doesn't read yet (said on 28 Nov). Its value is a time, not a count, so it needs its own reading and its
+  own rule for combining the nodes' samples, and a place in the views.
 - Decided: the line under a tile's headline, which gives the headline's unit and the figures that go with it, is called
   its particulars, in place of "detail line", in the design doc and in the code (`MetricTile`'s `particulars`).
 - Later: feedback on whether things are getting better. Wherever a bar's card gives advice, such as "An even spread across
@@ -1274,7 +1278,11 @@ needs:
   when it appears is worth it; and how to show that a figure may be stale with less visual weight than a `?`, such as a
   glitch or a fade on the text, which doesn't change the layout. The rules would differ for the large figures of a tile
   and for the figures that sit inside a line of prose. Come back to it with the site and universe views, which have the
-  same figures in smaller places.
+  same figures in smaller places. Since dogmatiq/protobuf 0.13.0 a handler's rate is the sum of one count for each
+  message type, and the sum is unknown while any of them is still being measured, as it is while a node's is. So a
+  handler's rate, and the events tile's, is "measuring" for five seconds whenever a node first reports a message type
+  in the middle of a call. Whether that happens often depends on whether an engine reports a zero for each message
+  type from the start, which the spec doesn't say.
 - The versions that the prototype's footer showed. The engine API's preamble gives the name and version of the engine's
   software and the version of the application, and nothing in the spec gives the version of Dogma. Proposed on ID 2: the
   trail's hovercard gives the application's version and the name and version of the engine's software. While the

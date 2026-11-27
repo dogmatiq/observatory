@@ -9,6 +9,7 @@ import (
 
 	"github.com/dogmatiq/protobuf/metricsgrpc"
 	"github.com/dogmatiq/protobuf/uuidpb"
+	"google.golang.org/protobuf/proto"
 
 	. "github.com/dogmatiq/observatory/internal/observe"
 )
@@ -271,16 +272,16 @@ func TestRecorderSiteSeries(t *testing.T) {
 
 			n1 := startApp(t, ctx, o, c1, appOf("statements", uuidpb.Generate()), removed)
 			n2 := startApp(t, ctx, o, c2, appOf("billing", uuidpb.Generate()), removed)
-			n1.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q1, CumulativeCount: 0}.Build())
-			n2.sample(t, 0, "q", 1, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q2, CumulativeCount: 0}.Build())
+			n1.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q1), CumulativeCount: proto.Uint64(0)}.Build())
+			n2.sample(t, 1, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q2), CumulativeCount: proto.Uint64(0)}.Build())
 			time.Sleep(10 * time.Second)
-			n1.sample(t, 0, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q1, CumulativeCount: 30}.Build())
-			n2.sample(t, 0, "q", 2, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q2, CumulativeCount: 10}.Build())
+			n1.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q1), CumulativeCount: proto.Uint64(30)}.Build())
+			n2.sample(t, 2, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q2), CumulativeCount: proto.Uint64(10)}.Build())
 
 			start := time.Now()
 			r.Record(start, o.Nodes())
 			time.Sleep(2 * time.Second)
-			n1.sample(t, 0, "q", 3, metricsgrpc.QueueCommandsRemoved_builder{QueueId: q1, CumulativeCount: 60}.Build())
+			n1.sample(t, 3, metricsgrpc.QueueCommandsRemoved_builder{Subject: queueSubject(q1), CumulativeCount: proto.Uint64(60)}.Build())
 			r.Record(time.Now(), o.Nodes())
 
 			// Each cluster's own series has a point at each moment.
