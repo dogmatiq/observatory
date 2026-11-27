@@ -207,40 +207,14 @@ function withFailing(app: SkyApplication, n: number): SkyApplication {
 	};
 }
 
-/**
- * linked returns the applications, with the notifications application handling
- * the first event that accounts and payments each record, so that some routes
- * cross from one application to another.
- */
-function linked(apps: SkyApplication[]): SkyApplication[] {
-	const first = (name: string) =>
-		apps
-			.find((a) => a.name === name)
-			?.handlers.find((h) => h.kind === "aggregate")
-			?.produces.slice(0, 1) ?? [];
-	const events = [...first("accounts"), ...first("payments")];
-	return apps.map((a) =>
-		a.name !== "notifications"
-			? a
-			: {
-					...a,
-					handlers: a.handlers.map((h) =>
-						h.kind === "projection" || h.kind === "process"
-							? { ...h, consumes: [...h.consumes, ...events] }
-							: h,
-					),
-				},
-	);
-}
-
 /** A small installation: three applications at no site, one with failing messages. */
 export const smallSky: SkySite[] = [
 	{
-		applications: linked([
+		applications: [
 			applicationOf("accounts", keyOf(1), 11),
 			withFailing(applicationOf("payments", keyOf(2), 23), 3),
 			applicationOf("notifications", keyOf(3), 37),
-		]),
+		],
 	},
 ];
 
@@ -254,25 +228,25 @@ export const smallSky: SkySite[] = [
 export const middleSky: SkySite[] = [
 	{
 		site: { name: "production", key: "e0c1f7a2-0b4d-4f6e-9a8c-3d5b7e9f1a2c" },
-		applications: linked([
+		applications: [
 			applicationOf("accounts", keyOf(1), 11),
 			withFailing(applicationOf("payments", keyOf(2), 23), 3),
 			applicationOf("notifications", keyOf(3), 37),
 			applicationOf("cards", keyOf(4), 41),
 			applicationOf("loans", keyOf(5), 53),
 			applicationOf("ledger", keyOf(8), 83),
-		]),
+		],
 	},
 	{
 		site: { name: "staging", key: "7b3e9d10-2c4f-4a8e-b1d6-5e0f2a9c3b71" },
-		applications: linked([
+		applications: [
 			applicationOf("accounts", keyOf(1), 11, 0.08),
 			applicationOf("payments", keyOf(2), 23, 0.08),
 			applicationOf("notifications", keyOf(3), 37, 0.08),
 			{ ...applicationOf("cards", keyOf(4), 41, 0.08), nodes: 0 },
 			{ ...applicationOf("loans", keyOf(5), 53, 0.08), coverage: 0.5 },
 			applicationOf("ledger", keyOf(8), 83, 0.08),
-		]),
+		],
 	},
 	{ applications: [applicationOf("sandbox", keyOf(10), 101, 0.3)] },
 ];

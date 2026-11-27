@@ -72,14 +72,14 @@ export function ReviewPage() {
 				<Part
 					step={0}
 					title="Handlers as stars"
-					deciding="The idea of the view: handlers as stars, joined into a constellation for each application by the messages that pass between them, with the sites as clouds; and that, above a few hundred handlers, each application becomes one star."
+					deciding="The idea of the view: handlers as stars, joined into a constellation for each application by the types of message that one handler produces and another handles, with the sites as clouds; and that, above a few hundred handlers, each application becomes one star."
 					notDeciding="What a star's size, color, ring and blur mean in each state, which come in the states chunk; the words of the readout and of the labels; the colors of the view; whether the page has anything above or below the sky; how the view moves when an application's signal stops; how many handlers are too many to draw one by one."
-					note="A star has the color of its handler's kind, as the sticky notes of event storming have it, and its size is how many messages the handler handles per minute. A line joins two handlers of an application when one handles messages that the other records or executes, and a dashed line does the same between applications. An application's constellation has the same shape at every site, because the shape comes from its routes. Point at a star to see its handler in the readout at the top right, or press it to go to its application; press a name to go to its application or site. On a touch screen, the first tap on a star shows its readout, and a second tap goes to its application."
+					note="A star has the color of its handler's kind, as the sticky notes of event storming have it, and its size is how many messages the handler handles per minute. A line joins two handlers of an application when one handles a type of message that the other produces, as the application's configuration says. No line joins two applications, or two sites, because nothing says whether one application handles the messages of another. An application's constellation has the same shape at every site, because the shape comes from its routes. Point at a star to see its handler in the readout at the top right, or press it to go to its application; press a name to go to its application or site. On a touch screen, the first tap on a star shows its readout, and a second tap goes to its application."
 				>
 					<State
 						label="A small installation: three applications at no site"
-						note="payments has a process with failing messages, which has an orange ring. notifications handles events that accounts and payments record, so dashed lines cross to it."
-						recommendation="Approve. Even three applications make a sky with something to look at: each application has its own shape, the kinds of handler are told apart by color, and the routes show how the parts fit together."
+						note="payments has a process with failing messages, which has an orange ring."
+						recommendation="Approve. Even three applications make a sky with something to look at: each application has its own shape, drawn from its own configuration, and the kinds of handler are told apart by color."
 						wide
 					>
 						<UniverseSky sites={smallSky} />
@@ -94,7 +94,7 @@ export function ReviewPage() {
 					</State>
 					<State
 						label="The largest installation: ten sites, about five hundred applications"
-						note="With thousands of handlers, a star is an application instead, and each site is a patch of its applications' stars, with the busiest few joined, as in the earlier layout."
+						note="With thousands of handlers, a star is an application instead, and each site is a patch of its applications' stars, with no lines, because nothing says how the applications are related."
 						recommendation="Approve. A thousand applications drawn as handlers would be a blur, so at this scale the view steps back to one star for each application."
 						wide
 					>

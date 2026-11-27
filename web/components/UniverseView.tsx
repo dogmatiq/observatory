@@ -377,9 +377,10 @@ function Dust({ width, height }: { width: number; height: number }) {
 
 /**
  * Constellations draws each site as a patch of stars, one for each of its
- * applications, whose size grows with how many there are, with its busiest few
- * stars joined by faint lines, and the site's name under it. The sites are in
- * rows, in the order given, as many to a row as fit.
+ * applications, whose size grows with how many there are, and the site's name
+ * under it. No lines join the stars, because nothing says how the applications
+ * are related. The sites are in rows, in the order given, as many to a row as
+ * fit.
  */
 function Constellations({
 	sites,
@@ -445,35 +446,8 @@ function Constellations({
 					11,
 					siteName(site),
 				);
-				// The busiest few are joined, each to the nearest of those before it.
-				const figure = site.applications
-					.map((a, j) => ({ rate: a.events?.perMinute ?? 0, p: places[j] }))
-					.sort((a, b) => b.rate - a.rate)
-					.slice(0, Math.min(7, site.applications.length))
-					.map((s) => s.p as { x: number; y: number });
-				const lines = figure.slice(1).map((p, j) => {
-					const before = figure.slice(0, j + 1);
-					const q = before.reduce((m, c) =>
-						Math.hypot(c.x - p.x, c.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y)
-							? c
-							: m,
-					);
-					return { p, q };
-				});
 				return (
 					<g key={site.site?.key ?? "none"}>
-						{lines.map(({ p, q }) => (
-							<line
-								key={`${p.x}-${q.x}`}
-								x1={p.x}
-								y1={p.y}
-								x2={q.x}
-								y2={q.y}
-								className="stroke-fg"
-								strokeOpacity={0.22}
-								strokeWidth={0.8}
-							/>
-						))}
 						{site.applications.map((a, j) => {
 							const p = places[j] as { x: number; y: number };
 							return star(site, a, p.x, p.y);

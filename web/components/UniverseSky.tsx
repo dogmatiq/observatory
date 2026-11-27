@@ -30,9 +30,10 @@ const handlerLimit = 400;
  *
  * A handler's star has the color of its kind, as the sticky notes of event
  * storming have, and its size is how many messages it handles per minute. A
- * line joins two handlers of an application when one handles messages that the
- * other records or executes, and a dashed line joins two handlers of different
- * applications in the same way. A handler with failing messages has an orange
+ * line joins two handlers of an application when one handles a type of message
+ * that the other produces, as the application's configuration says. No line
+ * joins handlers of different applications, because nothing says whether one
+ * application handles the messages of another. A handler with failing messages has an orange
  * ring. The stars of an application with no signal are red rings, and those of
  * an application with only some nodes sending one are blurred.
  *
@@ -356,40 +357,6 @@ function HandlerSky({ sites }: { sites: SkySite[] }) {
 		return () => document.removeEventListener("pointerdown", onPointerDown);
 	}, [tapped, setReadout]);
 
-	// Where each handler is drawn, by the message types that it handles, for the
-	// dashed lines between applications.
-	const all = laid.flatMap((l) =>
-		l.apps.flatMap((a) =>
-			a.app.handlers.map((h, i) => ({
-				h,
-				app: a.app,
-				site: l.site.site?.key ?? "none",
-				p: {
-					x: a.cx + (a.stars[i] as Point).x,
-					y: a.cy + (a.stars[i] as Point).y,
-				},
-			})),
-		),
-	);
-	const crossing: { from: Point; to: Point; key: string }[] = [];
-	for (const a of all) {
-		for (const b of all) {
-			// Messages pass between the applications of one site, and not from one
-			// site to another.
-			if (
-				a.site === b.site &&
-				a.app !== b.app &&
-				a.h.produces.some((m) => b.h.consumes.includes(m))
-			) {
-				crossing.push({
-					from: a.p,
-					to: b.p,
-					key: `${a.site}${a.app.key}${a.h.name}-${b.app.key}${b.h.name}`,
-				});
-			}
-		}
-	}
-
 	return (
 		<section
 			aria-label="Universe"
@@ -425,16 +392,6 @@ function HandlerSky({ sites }: { sites: SkySite[] }) {
 						/>
 					) : null,
 				)}
-				{crossing.map((c) => (
-					<path
-						key={c.key}
-						d={`M${c.from.x} ${c.from.y} Q${(c.from.x + c.to.x) / 2} ${(c.from.y + c.to.y) / 2 - 40} ${c.to.x} ${c.to.y}`}
-						fill="none"
-						className="stroke-fg"
-						strokeOpacity={0.14}
-						strokeDasharray="2 4"
-					/>
-				))}
 				{laid.map((l) => (
 					<g key={l.site.site?.key ?? "none"}>
 						{l.apps.map((a) => (
