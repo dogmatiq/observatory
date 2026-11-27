@@ -431,8 +431,8 @@ type QueuesTile struct {
 	// the only one there is.
 	OneQueue bool `json:"oneQueue,omitempty"`
 
-	// Failing is the number of messages whose latest delivery attempt failed. It
-	// is zero if no node reports it.
+	// Failing is the number of messages in the queues whose delivery has failed
+	// at least once. It is zero if no node reports it.
 	Failing uint64 `json:"failing"`
 
 	// Throughput is how many messages per second the queues get through. It is

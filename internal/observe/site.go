@@ -63,7 +63,8 @@ type SiteQueues struct {
 	// application's engine supports the number of messages in queues.
 	Queues *int `json:"queues,omitempty"`
 
-	// Failing is the number of messages whose latest delivery attempt failed.
+	// Failing is the number of messages in the queues whose delivery has failed
+	// at least once.
 	Failing uint64 `json:"failing"`
 
 	// Throughput is how many messages per second the applications' queues get
