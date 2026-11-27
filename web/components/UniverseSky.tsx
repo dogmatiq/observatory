@@ -228,7 +228,10 @@ interface Laid {
 }
 
 /** layOut returns where each site, application and handler goes. */
-function layOut(sites: SkySite[]): {
+function layOut(
+	sites: SkySite[],
+	aspect: number,
+): {
 	laid: Laid[];
 	box: { x: number; y: number; w: number; h: number };
 } {
@@ -259,12 +262,39 @@ function layOut(sites: SkySite[]): {
 		};
 	});
 
-	// The sites are side by side, in rows that fit 1400 units, each row centred.
-	const width = 1400;
-	const rows: (typeof groups)[] = [[]];
+	// The sites are side by side, in rows, each row centred. Of the widths of
+	// row that could be chosen, the one whose sky fills the most of the view is
+	// chosen, given the view's width over its height, `aspect`.
+	const widest = Math.max(...groups.map((g) => 2 * g.rx));
+	const total = groups.reduce((n, g) => n + 2 * g.rx, 0);
+	let best = arrange(groups, widest);
+	for (let width = widest + 50; width <= total + 50; width += 50) {
+		const next = arrange(groups, width);
+		const size = (b: { w: number; h: number }) => Math.max(b.w, aspect * b.h);
+		if (size(next.box) < size(best.box)) {
+			best = next;
+		}
+	}
+	return best;
+}
+
+/** A site's applications, placed around (0, 0), and the half-sizes of the box around them. */
+interface Group {
+	site: SkySite;
+	apps: Laid["apps"];
+	rx: number;
+	ry: number;
+}
+
+/** arrange returns the sites placed in rows no wider than `width`, and the box around them. */
+function arrange(
+	groups: Group[],
+	width: number,
+): { laid: Laid[]; box: { x: number; y: number; w: number; h: number } } {
+	const rows: Group[][] = [[]];
 	let used = 0;
 	for (const g of groups) {
-		const row = rows[rows.length - 1] as typeof groups;
+		const row = rows[rows.length - 1] as Group[];
 		if (used + 2 * g.rx > width && row.length > 0) {
 			rows.push([g]);
 			used = 2 * g.rx;
@@ -317,6 +347,71 @@ function layOut(sites: SkySite[]): {
 	};
 }
 
+/**
+ * useAspect returns the width over the height of an element, to the nearest
+ * tenth, as it is now, and again each time that it changes.
+ */
+function useAspect(element: { current: HTMLElement | null }): number {
+	const [aspect, setAspect] = useState(1.6);
+	useEffect(() => {
+		const target = element.current;
+		if (target === null) {
+			return;
+		}
+		const measure = () => {
+			const { width, height } = target.getBoundingClientRect();
+			if (width > 0 && height > 0) {
+				setAspect(Math.round((width / height) * 10) / 10);
+			}
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(target);
+		return () => observer.disconnect();
+	}, [element]);
+	return aspect;
+}
+
+/**
+ * useEased returns a box that moves from where it was to `target` over 700
+ * milliseconds each time that `target` changes, so that the view zooms rather
+ * than jumps. For a viewer who asks for less motion it is `target` at once.
+ */
+function useEased(target: { x: number; y: number; w: number; h: number }) {
+	const [box, setBox] = useState(target);
+	const from = useRef(target);
+	const key = `${target.x} ${target.y} ${target.w} ${target.h}`;
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the key stands for the target
+	useEffect(() => {
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			setBox(target);
+			from.current = target;
+			return;
+		}
+		const start = performance.now();
+		const begin = from.current;
+		let frame = requestAnimationFrame(function step(now) {
+			const t = Math.min(1, (now - start) / 700);
+			const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+			const next = {
+				x: begin.x + (target.x - begin.x) * e,
+				y: begin.y + (target.y - begin.y) * e,
+				w: begin.w + (target.w - begin.w) * e,
+				h: begin.h + (target.h - begin.h) * e,
+			};
+			setBox(next);
+			from.current = next;
+			if (t < 1) {
+				frame = requestAnimationFrame(step);
+			}
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [key]);
+
+	return box;
+}
+
 /** The color of each kind of handler, as a CSS color. */
 const kindColor = {
 	aggregate: "var(--color-sticky-aggregate)",
@@ -328,7 +423,14 @@ const kindColor = {
 /** HandlerSky draws every handler as a star, as [UniverseSky] says. */
 function HandlerSky({ sites }: { sites: SkySite[] }) {
 	const { readout, shown, setReadout } = useReadoutPlace();
-	const { laid, box } = useMemo(() => layOut(sites), [sites]);
+	// The sky is laid out to fill the view, whose shape is measured.
+	const view = useRef<HTMLElement>(null);
+	const aspect = useAspect(view);
+	const { laid, box: target } = useMemo(
+		() => layOut(sites, aspect),
+		[sites, aspect],
+	);
+	const box = useEased(target);
 	const busiest = Math.max(
 		1,
 		...sites.flatMap((s) =>
@@ -359,8 +461,16 @@ function HandlerSky({ sites }: { sites: SkySite[] }) {
 
 	return (
 		<section
+			ref={view}
 			aria-label="Universe"
-			className={cn(cardClasses, raisedClasses, subsystemColors.cluster, "p-5")}
+			className={cn(
+				cardClasses,
+				raisedClasses,
+				subsystemColors.cluster,
+				// The view is as big as the window below the title bar, whatever is in
+				// it, and the sky is fitted inside it.
+				"h-[calc(100dvh-8rem)] min-h-96 p-5",
+			)}
 		>
 			<span
 				aria-hidden="true"
@@ -371,7 +481,10 @@ function HandlerSky({ sites }: { sites: SkySite[] }) {
 			>
 				{shown && <ReadoutLines readout={shown} />}
 			</span>
-			<svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} className="w-full">
+			<svg
+				viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
+				className="size-full"
+			>
 				<title>Sites</title>
 				<defs>
 					<radialGradient id="nebula">
@@ -384,10 +497,8 @@ function HandlerSky({ sites }: { sites: SkySite[] }) {
 					l.site.site ? (
 						<ellipse
 							key={l.site.site.key}
-							cx={l.cx}
-							cy={l.cy}
-							rx={l.rx * 1.1}
-							ry={l.ry * 1.1}
+							className="transition-[cx,cy,rx,ry] duration-700 ease-in-out motion-safe:animate-[sky-in_900ms_ease-out_both] motion-reduce:transition-none"
+							style={{ cx: l.cx, cy: l.cy, rx: l.rx * 1.1, ry: l.ry * 1.1 }}
 							fill="url(#nebula)"
 						/>
 					) : null,
@@ -425,11 +536,14 @@ function HandlerSky({ sites }: { sites: SkySite[] }) {
 								}}
 							/>
 						))}
-						<SiteName
-							site={l.site}
-							x={l.cx}
-							y={Math.min(...l.apps.map((a) => a.cy - a.r)) - 36}
-						/>
+						<g
+							className="transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+							style={{
+								transform: `translate(${l.cx}px, ${Math.min(...l.apps.map((a) => a.cy - a.r)) - 36}px)`,
+							}}
+						>
+							<SiteName site={l.site} x={0} y={0} />
+						</g>
 					</g>
 				))}
 			</svg>
@@ -467,17 +581,19 @@ function Constellation({
 }) {
 	const out = app.nodes === 0;
 	const routes = routesOf(app.handlers);
-	const at = (i: number) => ({
-		x: cx + (stars[i] as Point).x,
-		y: cy + (stars[i] as Point).y,
-	});
+	const at = (i: number) => stars[i] as Point;
 	const blur =
 		app.coverage === undefined
 			? undefined
 			: `blur(${(1 - app.coverage) * 2}px)`;
 
+	// The constellation glides to a new place when the sky is laid out again, and
+	// fades in when it first appears.
 	return (
-		<g style={{ filter: blur }}>
+		<g
+			className="transition-transform duration-700 ease-in-out motion-safe:animate-[sky-in_900ms_ease-out_both] motion-reduce:transition-none"
+			style={{ transform: `translate(${cx}px, ${cy}px)`, filter: blur }}
+		>
 			{routes.map(([i, j]) => {
 				const a = at(i);
 				const b = at(j);
@@ -582,7 +698,7 @@ function Constellation({
 					</a>
 				);
 			})}
-			<AppName site={site} app={app} x={cx} y={cy + r - 18} />
+			<AppName site={site} app={app} x={0} y={r - 18} />
 		</g>
 	);
 }

@@ -99,7 +99,14 @@ export function UniverseView({ sites }: { sites: UniverseSite[] }) {
 	return (
 		<section
 			aria-label="Universe"
-			className={cn(cardClasses, raisedClasses, subsystemColors.cluster, "p-5")}
+			className={cn(
+				cardClasses,
+				raisedClasses,
+				subsystemColors.cluster,
+				// The view is as big as the window below the title bar, whatever is in
+				// it, and the sky is fitted inside it.
+				"h-[calc(100dvh-8rem)] min-h-96 p-5",
+			)}
 		>
 			<span
 				aria-hidden="true"
@@ -434,7 +441,7 @@ function Constellations({
 	});
 
 	return (
-		<svg viewBox={`0 0 ${width} ${height}`} className="w-full">
+		<svg viewBox={`0 0 ${width} ${height}`} className="size-full">
 			<title>Sites</title>
 			<Dust width={width} height={height} />
 			{placed.map(({ site, cx, cy, r }) => {

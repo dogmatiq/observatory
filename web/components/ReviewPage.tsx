@@ -47,6 +47,7 @@ import {
 import { noSignalFromEngine } from "./statuses.ts";
 import { TitleBar } from "./TitleBar.tsx";
 import { UniverseSky } from "./UniverseSky.tsx";
+import { UniverseTimelapse } from "./UniverseTimelapse.tsx";
 
 /**
  * ReviewPage shows every state of the tiles that are being worked on, or that
@@ -91,6 +92,13 @@ export function ReviewPage() {
 						wide
 					>
 						<UniverseSky sites={middleSky} />
+					</State>
+					<State
+						label="An installation growing from one application to the largest"
+						note="Press Play, or drag the slider. Each step has about an eighth more applications than the one before: the first few at no site, then a production site, then a staging site that runs the same applications more quietly, then a site in each region. Constellations glide to their new places and the view zooms as the sky grows. Above 400 handlers, each application becomes one star, which is where the view changes most."
+						wide
+					>
+						<UniverseTimelapse />
 					</State>
 					<State
 						label="The largest installation: ten sites, about five hundred applications"

@@ -118,7 +118,7 @@ function pick(list: string[], n: number, r: () => number): string[] {
  * processes handle them; processes execute commands, which aggregates and
  * integrations handle; and integrations record events of their own.
  */
-function applicationOf(
+export function applicationOf(
 	name: string,
 	key: string,
 	seed: number,
@@ -267,3 +267,86 @@ export const largeSky: SkySite[] = universe.map((s, i) => ({
 		coverage: a.coverage,
 	})),
 }));
+
+/** The sites that an installation adds as it grows, in order, after production and staging. */
+const regions = [
+	"eu-west",
+	"us-east",
+	"ap-south",
+	"eu-north",
+	"us-west",
+	"sa-east",
+	"ap-east",
+	"af-south",
+];
+
+/** siteKeyOf returns a made-up UUID for the site with the given name. */
+function siteKeyOf(name: string): string {
+	let n = 0;
+	for (const c of name) {
+		n = (n * 31 + c.charCodeAt(0)) >>> 0;
+	}
+	const hex = n.toString(16).padStart(8, "0");
+	return `${hex}-0000-4000-8000-${hex.padStart(12, "0")}`;
+}
+
+/** appAt returns the application with the given name, at a site whose traffic is scaled by `scale`. */
+function appAt(i: number, scale: number): SkyApplication {
+	const name = names[i % names.length] as string;
+	return applicationOf(name, keyOf(1000 + (i % names.length)), 1000 + i, scale);
+}
+
+/**
+ * installationOf returns an installation of about `count` applications, as one
+ * might grow: the first few at no site; then a production site, with one
+ * application left at no site; then a staging site that runs the same
+ * applications as production, much more quietly; and then a site in each region
+ * in turn, each with applications of its own.
+ */
+export function installationOf(count: number): SkySite[] {
+	if (count <= 3) {
+		return [
+			{
+				applications: Array.from({ length: count }, (_, i) => appAt(i, 1)),
+			},
+		];
+	}
+	const sandbox: SkySite = { applications: [appAt(names.length - 1, 0.3)] };
+	const production = (n: number): SkySite => ({
+		site: { name: "production", key: siteKeyOf("production") },
+		applications: Array.from({ length: n }, (_, i) => appAt(i, 1)),
+	});
+	if (count < 12) {
+		return [production(count - 1), sandbox];
+	}
+	const staging = (n: number): SkySite => ({
+		site: { name: "staging", key: siteKeyOf("staging") },
+		applications: Array.from({ length: n }, (_, i) => appAt(i, 0.08)),
+	});
+	if (count < 60) {
+		const p = Math.ceil((count - 1) * 0.6);
+		return [production(p), staging(count - 1 - p), sandbox];
+	}
+	// Production and staging stop at about forty each, and each new region takes
+	// the rest, up to about a hundred applications at a site.
+	const p = 40;
+	const s = 36;
+	let left = count - 1 - p - s;
+	const sites: SkySite[] = [production(p), staging(s)];
+	let start = p;
+	for (const region of regions) {
+		if (left <= 0) {
+			break;
+		}
+		// A site has each application once, so no more than there are names.
+		const n = Math.min(left, 30 + Math.round(left / 4), 100, names.length);
+		sites.push({
+			site: { name: region, key: siteKeyOf(region) },
+			applications: Array.from({ length: n }, (_, i) => appAt(start + i, 1)),
+		});
+		start += n;
+		left -= n;
+	}
+	sites.push(sandbox);
+	return sites;
+}
