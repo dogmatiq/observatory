@@ -894,6 +894,12 @@ looking at, not for finding one's way, but everything in it is real.
   _Why: words that move about read as a machine rearranging itself, not as a
   hand-written note._
 
+- Annotations favour the left margin, because the right has the quote in its
+  corner: an annotation goes on the right only when its star is well over to
+  the right, and the right margin's annotations keep well clear of the quote.
+
+  _Why: a longer arrow is better than a crowded margin._
+
 - Where the window is too narrow for margins, nothing is annotated but the
   star that is pointed at or tapped. Its annotation is written inside the
   eyepiece, in the sky's ink, near its top or bottom edge or beside the star

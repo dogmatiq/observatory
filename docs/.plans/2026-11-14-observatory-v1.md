@@ -923,6 +923,8 @@ needs:
 - [ ] **The design doc**: keep in `docs/ui-design.md` the words and terms, the judgements and their cut-offs, and the
   reasons; move each rule that belongs to one component into that component's doc comment, and into its types or tests
   where it can be enforced, and take it out of the doc.
+- [ ] **Branding**: check the colour tokens and the other values that the UI takes from dogmatiq/branding against that
+  repository again, because they have changed since they were last taken (said on 28 Nov), and bring the UI up to date.
 - [ ] **Release**: the changelog, a version and the release.
 - Decided and built: a person browses by the application at a site. Its page's address is the application's key and the
   site, and it is what the clusters page links to. Each cluster that runs it is a drill-down beneath it, by the

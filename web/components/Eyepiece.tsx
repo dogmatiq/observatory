@@ -298,6 +298,10 @@ export function Eyepiece({
 		// and another that is in view takes its place.
 		const inView = (o: { x: number; y: number }) =>
 			Math.hypot(o.x - cx, o.y - cy) < r * 0.95;
+		// An annotation goes in the left margin unless what it is about is well
+		// over to the right, because the right margin has the quote in its
+		// corner: a longer arrow is better than a crowded margin.
+		const sideOf = (x: number): Side => (x < cx + r * 0.3 ? "left" : "right");
 		let changed = false;
 		// An annotation's words are written when it comes, and aren't rewritten
 		// while it is shown, so that it reads calmly, a little stale. If what it
@@ -343,8 +347,10 @@ export function Eyepiece({
 					(rota.current.has(b.o.id) &&
 						t < (rota.current.get(b.o.id)?.until ?? 0)),
 			);
-			const leftCount = shownNow.filter((b) => b.tip.x < cx).length;
-			const emptier = leftCount * 2 < shownNow.length ? "left" : "right";
+			const leftCount = shownNow.filter(
+				(b) => sideOf(b.tip.x) === "left",
+			).length;
+			const emptier = leftCount * 2 <= shownNow.length ? "left" : "right";
 			const apps = new Set(shownNow.map((b) => appOf(b.o)));
 			const waiting = objects
 				.map((b, order) => ({ b, order }))
@@ -356,8 +362,8 @@ export function Eyepiece({
 				)
 				.sort(
 					(a, b) =>
-						Number((a.b.tip.x < cx ? "left" : "right") !== emptier) -
-							Number((b.b.tip.x < cx ? "left" : "right") !== emptier) ||
+						Number(sideOf(a.b.tip.x) !== emptier) -
+							Number(sideOf(b.b.tip.x) !== emptier) ||
 						Number(apps.has(appOf(a.b.o))) - Number(apps.has(appOf(b.b.o))) ||
 						(lastNoted.current.get(a.b.o.id) ?? Number.NEGATIVE_INFINITY) -
 							(lastNoted.current.get(b.b.o.id) ?? Number.NEGATIVE_INFINITY) ||
@@ -602,11 +608,12 @@ export function Eyepiece({
 		if (!margins) {
 			return;
 		}
-		// The annotations on the right keep clear of the top of the corner, which
-		// is as far above the bottom of the eyepiece as the corner is tall. An
-		// annotation on the right is tilted down from the eyepiece, so its
-		// far end hangs lower than its box by as much as the tilt drops it over
-		// its width, and it keeps clear of the corner by that much more.
+		// The annotations on the right keep well clear of the top of the corner,
+		// which is as far above the bottom of the eyepiece as the corner is tall,
+		// so that the quote reads apart from them. An annotation on the right is
+		// tilted down from the eyepiece, so its far end hangs lower than its box
+		// by as much as the tilt drops it over its width, and it keeps clear of
+		// the corner by that much more.
 		const cornerTop = roomy && c ? height - foot - c.offsetHeight : undefined;
 		const tilt = room * Math.sin((3 * Math.PI) / 180);
 
@@ -630,9 +637,13 @@ export function Eyepiece({
 		// there is no room, so that it finds a gap and never pushes another
 		// aside. The places are chosen again only when the canvas changes size.
 		const gap = 14;
+		const quoteClearance = 48;
 		const floors = {
 			left: height - 8,
-			right: cornerTop === undefined ? height - 8 : cornerTop - gap - tilt,
+			right:
+				cornerTop === undefined
+					? height - 8
+					: cornerTop - quoteClearance - tilt,
 		};
 		const layout = `${width}x${height}`;
 		if (spotsFor.current !== layout) {
@@ -655,7 +666,7 @@ export function Eyepiece({
 				n.top = spot.top;
 				continue;
 			}
-			const near = n.x < cx ? "left" : "right";
+			const near = sideOf(n.x);
 			const far = near === "left" ? "right" : "left";
 			const place = (side: Side) => {
 				const floor = floors[side];
