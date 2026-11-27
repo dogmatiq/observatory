@@ -81,12 +81,12 @@ export function Eyepiece({
 	const sides = useRef(new Map<string, Side>());
 	const shown = useRef(new Map<string, number>());
 	const elements = useRef(new Map<string, HTMLElement>());
-	const rota = useRef(new Map<string, { from: number; until: number }>());
+	const rota = useRef(new Map<string, Annotated>());
 	const nextAt = useRef(firstAnnotation);
 	const goneAt = useRef(Number.NEGATIVE_INFINITY);
 	const tops = useRef(new Map<string, number>());
 	const lastNoted = useRef(new Map<string, number>());
-	const [noting, setNoting] = useState<string[]>([]);
+	const [noting, setNoting] = useState<{ id: string; parts: Part[] }[]>([]);
 	const cornerEl = useRef<HTMLDivElement>(null);
 	const curveEl = useRef<HTMLDivElement>(null);
 	const cornerBody = useRef<HTMLDivElement>(null);
@@ -311,13 +311,20 @@ export function Eyepiece({
 		const inView = (o: { x: number; y: number }) =>
 			Math.hypot(o.x - cx, o.y - cy) < r * 0.95;
 		let changed = false;
+		// An annotation's words are written when it comes, and aren't rewritten
+		// while it is shown, so that it reads calmly, a little stale. If what it
+		// says becomes untrue, it fades early instead, once it has been shown
+		// long enough to read, and another takes its place in time.
 		for (const [id, w] of rota.current) {
 			const o = objects.find((b) => b.o.id === id);
 			if (!o || t > w.until + fade) {
 				rota.current.delete(id);
 				changed = true;
 				goneAt.current = t;
-			} else if (!inView(o) && t < w.until) {
+			} else if (
+				t < w.until &&
+				(!inView(o) || (t - w.from > fadeIn + readFor && untrue(o.o, w.seen)))
+			) {
 				w.until = t;
 			}
 		}
@@ -378,6 +385,8 @@ export function Eyepiece({
 						t + annotateFor,
 						last + fade + pause + fadeIn + pause,
 					),
+					parts: describe(pick.o, total),
+					seen: pick.o,
 				});
 			}
 			nextAt.current = t + annotateEvery;
@@ -385,7 +394,7 @@ export function Eyepiece({
 		// Only the handlers being annotated have elements, so the page is told
 		// when they change.
 		if (changed) {
-			setNoting([...rota.current.keys()]);
+			setNoting([...rota.current].map(([id, w]) => ({ id, parts: w.parts })));
 		}
 		if (margins) {
 			for (const { o, x, y, tip } of objects) {
@@ -711,12 +720,17 @@ export function Eyepiece({
 					</div>
 				)}
 				{observations
-					.filter((o) => o.kind === "disturbance" || noting.includes(o.id))
+					.filter((o) => o.kind === "disturbance")
 					.map((o) => (
 						<p key={o.id} ref={keep(o.id)} className={annotationClasses}>
 							<AnnotationText parts={describe(o, total)} />
 						</p>
 					))}
+				{noting.map(({ id, parts }) => (
+					<p key={id} ref={keep(id)} className={annotationClasses}>
+						<AnnotationText parts={parts} />
+					</p>
+				))}
 				{pointedFacts && pointedStar && (
 					<p
 						ref={keep("pointed")}
@@ -788,23 +802,70 @@ export function AnnotationText({ parts }: { parts: Part[] }): ReactNode {
 	);
 }
 
+/**
+ * Annotated is an observation of a handler while it is annotated: when its
+ * annotation came and is due to go, in milliseconds on the page's clock, the
+ * words that it was written with, and the observation as it was then.
+ */
+interface Annotated {
+	from: number;
+	until: number;
+	parts: Part[];
+	seen: Observation;
+}
+
+/**
+ * untrue reports whether what an annotation says, written from the observation
+ * as it was, is no longer true of the observation as it is: it is now another
+ * kind of observation; its failing messages are a different number; its rate
+ * is more than double, or less than half; it was the busiest and
+ * isn't now; or its rank has moved by two or more, or out of the ranked few.
+ * Smaller changes leave the annotation as it is, a little stale.
+ */
+function untrue(now: Observation, seen: Observation): boolean {
+	if (now.kind !== seen.kind) {
+		return true;
+	}
+	if (now.kind === "failing" && seen.kind === "failing") {
+		return now.failing !== seen.failing;
+	}
+	if (now.kind === "busy" && seen.kind === "busy") {
+		const ranked = (rank: number) => rank < ordinals.length;
+		return (
+			now.perMinute > seen.perMinute * 2 ||
+			now.perMinute < seen.perMinute / 2 ||
+			(seen.rank === 0 && now.rank !== 0) ||
+			(ranked(seen.rank) &&
+				(!ranked(now.rank) || Math.abs(now.rank - seen.rank) >= 2))
+		);
+	}
+	return false;
+}
+
 /** How long after the page opens the first observation of a handler is annotated, in milliseconds. */
-const firstAnnotation = 3000;
+const firstAnnotation = 8000;
 
 /** How long each observation of a handler is annotated for, in milliseconds. */
-const annotateFor = 24000;
+const annotateFor = 75000;
 
 /** How long between one observation of a handler being annotated and the next. */
-const annotateEvery = 8000;
+const annotateEvery = 30000;
 
 /** How long a handler's annotation takes to fade out, in milliseconds. */
-const fade = 5000;
+const fade = 8000;
 
 /** How long after a handler's annotation has faded out before another fades in. */
-const pause = 3000;
+const pause = 15000;
+
+/**
+ * How long a handler's annotation is shown, once it has faded in, before it
+ * may fade early for having become untrue, in milliseconds: long enough to
+ * read.
+ */
+const readFor = 30000;
 
 /** How long a handler's annotation takes to fade in, in milliseconds. */
-const fadeIn = 5000;
+const fadeIn = 8000;
 
 /**
  * ease returns how far along a fade is, from 0 to 1, for how far along its
@@ -1193,9 +1254,9 @@ function wander(whole: Box, seconds: number): Box {
 	const w = Math.min(whole.w, Math.max(120, whole.w * 0.6));
 	const h = Math.min(whole.h, Math.max(80, whole.h * 0.6));
 	const x =
-		whole.x + whole.w / 2 + ((whole.w - w) / 2) * Math.sin(seconds / 37);
+		whole.x + whole.w / 2 + ((whole.w - w) / 2) * Math.sin(seconds / 120);
 	const y =
-		whole.y + whole.h / 2 + ((whole.h - h) / 2) * Math.sin(seconds / 53 + 1);
+		whole.y + whole.h / 2 + ((whole.h - h) / 2) * Math.sin(seconds / 170 + 1);
 	return { x: x - w / 2, y: y - h / 2, w, h };
 }
 

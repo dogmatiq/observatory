@@ -874,11 +874,21 @@ looking at, not for finding one's way, but everything in it is real.
   eyepiece with fewer annotations, of an application that no annotation shown is about,
   and annotated longest ago, so that the annotations spread across both margins and
   the sky. Only the five busiest handlers are ranked, as "the second
-  busiest"; the rest are annotated by their rate alone. Only one annotation comes or goes at
-  a time, each fading over a few seconds, with a pause after one has gone
-  before the next comes. A new annotation takes a gap in the margin and never
-  moves an older one. A disturbance's annotation is shown for as long as it is in
-  view.
+  busiest"; the rest are annotated by their rate alone. Only one annotation
+  comes or goes at a time. Each fades in and out over several seconds, stays
+  for a minute or more, and leaves a long pause before the next comes, so
+  that there are times with no annotation of a handler at all. A new
+  annotation takes a gap in the margin and never moves an older one. A
+  disturbance's annotation is shown for as long as it is in view.
+
+- An annotation of a handler is written when it comes and isn't rewritten
+  while it is shown, so it may be a little stale. Once it has been shown
+  long enough to read, it fades early if what it says has become untrue,
+  such as a rate that has doubled or halved, or a rank that has moved by two
+  or more, and another takes its place in time.
+
+  _Why: rewriting the words as the figures changed shifted the annotations
+  about; and this is space, where the distances and times are astronomical._
 
   _Why: an annotation about a whole application had nowhere to point but one of its
   stars, which has an annotation of its own._
