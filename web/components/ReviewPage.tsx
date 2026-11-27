@@ -16,6 +16,7 @@ import type {
 	Software,
 } from "../model.ts";
 import { Explained } from "./Explainer.tsx";
+import { Eyepiece } from "./Eyepiece.tsx";
 import {
 	cardExplainers,
 	engineExplainer,
@@ -33,7 +34,6 @@ import {
 } from "./Overview.tsx";
 import { PageTrail } from "./PageTrail.tsx";
 import { panelClasses } from "./Popover.tsx";
-import { Pulsars } from "./Pulsars.tsx";
 import { Choices, Part, Review, State, Tile } from "./review.tsx";
 import {
 	ApplicationsTile,
@@ -44,7 +44,6 @@ import {
 	SiteOverview,
 	SiteTotals,
 } from "./SiteView.tsx";
-import { StarTrails } from "./StarTrails.tsx";
 import { noSignalFromEngine } from "./statuses.ts";
 import { TitleBar } from "./TitleBar.tsx";
 import { UniverseTimelapse } from "./UniverseTimelapse.tsx";
@@ -72,40 +71,14 @@ export function ReviewPage() {
 			>
 				<Part
 					step={0}
-					title="A sky that fills as the installation grows"
-					deciding="The idea of the view: star trails, in which every handler circles one pole and each site is a ring; pulsars, in which every handler pulses at its own pace in galaxies of sites; or those pulsars seen through a telescope, which turns every nine seconds from the whole sky to an application with no signal or with failing messages, to the busiest applications, and to each site; and, in either, that every star is a real handler, that what belongs together is drawn together, and that the sky fills as more appear, with no point at which it turns into something else."
-					notDeciding="What, if anything, a star's color says about its handler's state, which comes later; whether anything else is on the page; how the view gets from the sky to a site or an application; whether names or counts appear at all."
-					note="Both are painted on a canvas, so that thousands of stars move smoothly. A star's brightness grows with how many messages its handler handles per minute, on a scale that is the same for every installation. A handler with failing messages is orange, and the stars of an application with no signal are red, so an outage shows as a red band of a ring, or a red cluster or galaxy. Press Play, or drag the slider: from one application to about five hundred and fifty."
+					title="The sky through a telescope"
+					deciding="The idea of the view: a hand-drawn view through a telescope's eyepiece, of a calm sky with a star for every handler, in which what belongs together is drawn together, only what is wrong moves more than a twinkle, the telescope turns to where the most is wrong, and pointing at a star locks onto it and says what it is."
+					notDeciding="The exact colors, and what a star's color says about its handler's state; the words of the readout; whether anything else is on the page; how the view gets from the sky to a site or an application."
+					note="Each site is a nebula, each application a cluster of stars in it, and each handler a star, each at a place that comes from its key. A star is brighter the busier its handler is, on the same scale for every installation. A handler with failing messages breathes, slowly, in orange, and the stars of an application with no signal breathe in red: here, the sixth application in production, and the fourth in staging. The telescope rests on the whole sky, and every so often turns, slowly, to where the most is wrong, and locks onto the worst star there. Point at a star, or tap it, to lock onto it. Press Play, or drag the slider: from one application to about five hundred and fifty."
 				>
-					<State
-						label="Star trails"
-						note="A long-exposure photograph of the sky: the stars turn once in ten minutes around the middle, and leave trails. Each site is a ring, in the order of the sites' keys, and the rings share out the sky, moving smoothly when a site is added. Each application holds an arc of its site's ring, at an angle that comes from its key."
-						recommendation="Approve. A few applications make a handful of glowing arcs, and a large installation fills the sky with rings, each a site, with nothing that jumps."
-						wide
-					>
-						<UniverseTimelapse sky={(sites) => <StarTrails sites={sites} />} />
+					<State label="Through an eyepiece" wide>
+						<UniverseTimelapse sky={(sites) => <Eyepiece sites={sites} />} />
 					</State>
-					<Choices
-						of="A"
-						title="the sky"
-						framed={false}
-						choices={[
-							[
-								"Pulsars, in galaxies of sites",
-								<UniverseTimelapse
-									key="pulsars"
-									sky={(sites) => <Pulsars sites={sites} />}
-								/>,
-							],
-							[
-								"Pulsars, seen through a telescope that turns from one point of interest to the next",
-								<UniverseTimelapse
-									key="telescope"
-									sky={(sites) => <Pulsars sites={sites} tour />}
-								/>,
-							],
-						]}
-					/>
 				</Part>
 			</Tile>
 

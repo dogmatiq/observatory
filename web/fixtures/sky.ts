@@ -285,14 +285,20 @@ export function installationOf(count: number): SkySite[] {
 	const sandbox: SkySite = { applications: [appAt(names.length - 1, 0.3)] };
 	const production = (n: number): SkySite => ({
 		site: { name: "production", key: siteKeyOf("production") },
-		applications: Array.from({ length: n }, (_, i) => appAt(i, 1)),
+		// The sixth application has failing messages.
+		applications: Array.from({ length: n }, (_, i) =>
+			i === 5 ? withFailing(appAt(i, 1), 2) : appAt(i, 1),
+		),
 	});
 	if (count < 12) {
 		return [production(count - 1), sandbox];
 	}
 	const staging = (n: number): SkySite => ({
 		site: { name: "staging", key: siteKeyOf("staging") },
-		applications: Array.from({ length: n }, (_, i) => appAt(i, 0.08)),
+		// The fourth application has no signal.
+		applications: Array.from({ length: n }, (_, i) =>
+			i === 3 ? { ...appAt(i, 0.08), nodes: 0 } : appAt(i, 0.08),
+		),
 	});
 	if (count < 60) {
 		const p = Math.ceil((count - 1) * 0.6);

@@ -25,7 +25,21 @@ export type Painter = (
  * `paint` may change from one render to the next; the next frame uses the
  * newest.
  */
-export function SkyCanvas({ label, paint }: { label: string; paint: Painter }) {
+export function SkyCanvas({
+	label,
+	paint,
+	onPoint,
+}: {
+	label: string;
+	paint: Painter;
+
+	/**
+	 * Called with where the canvas is pointed at, in CSS pixels from its top
+	 * left, or with nothing when the pointer leaves it. On a screen that is
+	 * touched, a tap points at a place until another tap.
+	 */
+	onPoint?: (at: { x: number; y: number } | undefined) => void;
+}) {
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const painter = useRef(paint);
 	painter.current = paint;
@@ -87,59 +101,30 @@ export function SkyCanvas({ label, paint }: { label: string; paint: Painter }) {
 			className={cn(
 				cardClasses,
 				raisedClasses,
-				"h-[calc(100dvh-8rem)] min-h-96 bg-[#05070d]",
+				"h-[calc(100dvh-8rem)] min-h-96 bg-[#2e2e2e]",
 			)}
 		>
-			<canvas ref={canvas} className="block size-full" />
+			<canvas
+				ref={canvas}
+				className={cn("block size-full", onPoint && "cursor-crosshair")}
+				onPointerMove={(e) => {
+					if (onPoint && e.pointerType !== "touch") {
+						const box = e.currentTarget.getBoundingClientRect();
+						onPoint({ x: e.clientX - box.left, y: e.clientY - box.top });
+					}
+				}}
+				onPointerDown={(e) => {
+					if (onPoint && e.pointerType === "touch") {
+						const box = e.currentTarget.getBoundingClientRect();
+						onPoint({ x: e.clientX - box.left, y: e.clientY - box.top });
+					}
+				}}
+				onPointerLeave={(e) => {
+					if (onPoint && e.pointerType !== "touch") {
+						onPoint(undefined);
+					}
+				}}
+			/>
 		</section>
 	);
 }
-
-/** The color of the night sky that the skies are painted on. */
-export const night = "#05070d";
-
-/**
- * glow returns a small canvas with a soft round light of the given color on it,
- * which is drawn, scaled, for each star, because drawing an image is much
- * cheaper than drawing a gradient or a blur for each one. The lights are kept,
- * one for each color.
- */
-export function glow(color: string): HTMLCanvasElement {
-	let sprite = sprites.get(color);
-	if (sprite) {
-		return sprite;
-	}
-	sprite = document.createElement("canvas");
-	sprite.width = 64;
-	sprite.height = 64;
-	const g = sprite.getContext("2d");
-	if (g) {
-		const light = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-		light.addColorStop(0, color);
-		light.addColorStop(0.12, color);
-		light.addColorStop(0.3, withAlpha(color, 0.35));
-		light.addColorStop(1, withAlpha(color, 0));
-		g.fillStyle = light;
-		g.fillRect(0, 0, 64, 64);
-	}
-	sprites.set(color, sprite);
-	return sprite;
-}
-
-const sprites = new Map<string, HTMLCanvasElement>();
-
-/** withAlpha returns a color given as "#rrggbb" with the given opacity. */
-function withAlpha(color: string, alpha: number): string {
-	const n = Number.parseInt(color.slice(1), 16);
-	return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
-
-/** The colors of the stars: by handler kind, and for the states that matter. */
-export const starColors = {
-	aggregate: "#fff4e0",
-	process: "#e8ecff",
-	integration: "#ffe8f0",
-	projection: "#eaffff",
-	failing: "#fb923c",
-	out: "#ff6b6b",
-};
