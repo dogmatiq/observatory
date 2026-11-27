@@ -433,7 +433,7 @@ export function Eyepiece({
 		// The corner is shown only while there are margins. It reaches from the
 		// right-hand edge towards the middle, under the eyepiece's lower-right
 		// curve, and its lines wrap around the eyepiece, following its curve, as
-		// a float the shape of the eyepiece, a little larger, pushes them aside.
+		// a float the shape of the eyepiece, with a margin, pushes them aside.
 		// The float is as tall as the words; as the words wrap, the corner's
 		// height and so the float's place settle over a frame or two.
 		const c = cornerEl.current;
@@ -447,13 +447,20 @@ export function Eyepiece({
 			if (c.style.width !== w) {
 				c.style.width = w;
 			}
+			// The corner's last line is level with the bottom of the eyepiece,
+			// wherever that is in the canvas.
+			const foot = Math.max(0, height - (cy + rim));
+			const b = `${foot.toFixed(1)}px`;
+			if (c.style.bottom !== b) {
+				c.style.bottom = b;
+			}
 			const curve = curveEl.current;
 			const body = cornerBody.current;
 			if (curve && body) {
 				const tall = body.offsetHeight;
-				const top = height - tall;
+				const top = height - foot - tall;
 				const left = width - boxWidth;
-				const shape = `circle(${(rim + 14).toFixed(1)}px at ${(cx - left).toFixed(1)}px ${(cy - top).toFixed(1)}px)`;
+				const shape = `circle(${(rim + 32).toFixed(1)}px at ${(cx - left).toFixed(1)}px ${(cy - top).toFixed(1)}px)`;
 				if (curve.style.shapeOutside !== shape) {
 					curve.style.shapeOutside = shape;
 				}

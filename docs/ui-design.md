@@ -855,7 +855,10 @@ looking at, not for finding one's way, but everything in it is real.
 - In the bottom-right corner, beside the eyepiece, is something that an
   astronomer said or wrote, picked at random for each visit, in the ordinary
   type, with who said it and a link to the work where it can be read. Its
-  lines start against the eyepiece and follow its curve. Each quote is
+  last line is level with the bottom of the eyepiece, and its lines start a
+  clear margin from the eyepiece, following its curve. Its last line is
+  never one word on its own, and the attribution breaks between its parts,
+  never inside a name or a short part such as "1874". Each quote is
   checked word for word against the page that it links to, and is at most
   260 characters, so that the page fits the window without scrolling. One in
   another language shows only its published translation, with its

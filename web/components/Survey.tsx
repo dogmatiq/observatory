@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import type { SkySite } from "../lib/sky.ts";
 import { Register } from "../lib/survey.ts";
 import { type SurveyQuote, surveyQuotes } from "../lib/survey-quotes.ts";
@@ -121,21 +121,48 @@ function Quote({
 		<figure
 			className={`text-xs text-muted ${align === "right" ? "text-right" : "text-left"}`}
 		>
-			<blockquote className="whitespace-pre-line text-fg-soft italic">
+			{/* The quote's lines are balanced so that the last isn't one word on its own. */}
+			<blockquote className="whitespace-pre-line text-fg-soft italic [text-wrap:pretty]">
 				{quote.translation?.text ?? quote.text}
 			</blockquote>
-			<figcaption className="mt-1.5">
-				{quote.by},{" "}
+			{/* The attribution breaks between its parts, not inside a name or a short part. */}
+			<figcaption className="mt-1.5 [text-wrap:balance]">
+				<span className="whitespace-nowrap">{quote.by},</span>{" "}
 				<a
 					href={quote.url}
 					target="_blank"
 					rel="noreferrer"
 					className="text-fg-soft underline decoration-line-strong underline-offset-2 hover:text-fg"
 				>
-					{quote.work}
+					<Parts text={quote.work} />
 				</a>
-				{quote.translation && `, translated by ${quote.translation.by}`}
+				{quote.translation && (
+					<>
+						, translated by{" "}
+						<span className="whitespace-nowrap">{quote.translation.by}</span>
+					</>
+				)}
 			</figcaption>
 		</figure>
 	);
+}
+
+/**
+ * Parts shows the parts of a work's title and where in it, which are separated
+ * by commas, as "Personal Recollections, 1874, page 47". A part short enough
+ * to fit on a line is kept whole, so that the line breaks between parts and
+ * not in the middle of one.
+ */
+function Parts({ text }: { text: string }) {
+	const parts = text.split(", ");
+	return parts.map((part, i) => (
+		// biome-ignore lint/suspicious/noArrayIndexKey: the parts are in a fixed order
+		<Fragment key={i}>
+			<span className={part.length <= 32 ? "whitespace-nowrap" : undefined}>
+				{part}
+				{i < parts.length - 1 && ","}
+			</span>
+			{i < parts.length - 1 && " "}
+		</Fragment>
+	));
 }
