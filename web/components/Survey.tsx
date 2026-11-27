@@ -55,7 +55,12 @@ export function Survey({
 							the known universe
 						</span>
 					</h2>
-					<p className="mt-1.5 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
+					{/* Beneath the title, as on the title page of an old pamphlet, a line says at length what it holds. */}
+					<p className="mx-auto mt-1.5 max-w-md text-xs text-muted italic [text-wrap:balance]">
+						Being an Account of the Sites, Applications &amp; Handlers within
+						Sight of the Observatory, with Remarks upon their Industry
+					</p>
+					<p className="mx-auto mt-2 w-fit border-t border-line pt-1.5 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
 						{observed.toLocaleDateString(undefined, {
 							day: "numeric",
 							month: "long",
