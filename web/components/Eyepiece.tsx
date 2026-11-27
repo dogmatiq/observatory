@@ -1109,7 +1109,7 @@ export function describe(o: Observation, total: number): Part[] {
 					? [
 							heading,
 							...where,
-							". The signal has returned from every application: a most gratifying observation.",
+							`. The signal has returned from every application: ${returned(o.number)}.`,
 						]
 					: [
 							heading,
@@ -1121,7 +1121,7 @@ export function describe(o: Observation, total: number): Part[] {
 				? [
 						heading,
 						...whereOf(o),
-						". The signal has returned: a most gratifying observation.",
+						`. The signal has returned: ${returned(o.number)}.`,
 					]
 				: [
 						heading,
@@ -1294,6 +1294,26 @@ function roughly(perMinute: number, seed: string): string {
  * so that the gravest is only "of some consequence". Which of the ways of
  * putting it at each strength comes from `seed`, so it is the same each time.
  */
+/**
+ * returned returns how an annotation remarks on the return of a disturbance's
+ * signal, by the disturbance's number, so that a disturbance always gets the
+ * same remark, and disturbances that are numbered one after another, which
+ * are annotated at the same time, get different ones.
+ */
+function returned(number: number): string {
+	const ways = [
+		"a most gratifying observation",
+		"a most welcome development",
+		"a decidedly favourable outcome",
+		"a particularly pleasing result",
+		"a source of considerable encouragement",
+		"a most promising indication",
+		"a particularly handsome result",
+		"a most fortunate convergence of circumstances",
+	];
+	return ways[(number - 1) % ways.length] ?? "";
+}
+
 function attention(silent: number, of: number, seed: string): string {
 	const share = of > 0 ? silent / of : 1;
 	const ways =

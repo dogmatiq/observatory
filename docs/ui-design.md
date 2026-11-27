@@ -839,8 +839,13 @@ looking at, not for finding one's way, but everything in it is real.
   - all of them: "a matter of some consequence", "a detail not altogether
     insignificant", "of no small significance".
 
-  A disturbance whose signal has returned is "a most gratifying
-  observation", and one whose signal returned and went again is "a curious
+  A disturbance whose signal has returned is one of "a most gratifying
+  observation", "a most welcome development", "a decidedly favourable
+  outcome", "a particularly pleasing result", "a source of considerable
+  encouragement", "a most promising indication", "a particularly handsome
+  result" or "a most fortunate convergence of circumstances", by its number,
+  so that two noted at once differ; and one whose signal returned and went
+  again is "a curious
   thing indeed, which bears further examination". An application with
   failing messages is "of passing interest", because failing messages are
   data, not a judgement. A busy handler's share of all the messages handled
