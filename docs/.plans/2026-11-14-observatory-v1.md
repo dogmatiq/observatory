@@ -935,9 +935,8 @@ needs:
   reasons; move each rule that belongs to one component into that component's doc comment, and into its types or tests
   where it can be enforced, and take it out of the doc.
 - [ ] **A real engine**: the first release must work with a real engine, runkit, through tenet (decided on 28 Nov).
-  runkit doesn't serve the metrics API yet, and James is adding it separately, so the pages must be useful with what
-  the engine API alone gives, and gain the rest once the engine serves the metrics API. Whether the release waits for
-  mutual TLS inside the tunnel is not decided.
+  runkit doesn't serve the metrics API yet, and James is adding it separately; the release waits for it, and is checked
+  against runkit once runkit serves it. Whether the release waits for mutual TLS inside the tunnel is not decided.
 - [ ] **Branding**: check the colour tokens and the other values that the UI takes from dogmatiq/branding against that
   repository again, because they have changed since they were last taken (said on 28 Nov), and bring the UI up to date.
 - [ ] **Release**: the changelog, a version and the release.
