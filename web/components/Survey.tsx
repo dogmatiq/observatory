@@ -2,7 +2,7 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import type { SkySite } from "../lib/sky.ts";
 import { Register } from "../lib/survey.ts";
 import { type SurveyQuote, surveyQuotes } from "../lib/survey-quotes.ts";
-import { AnnotationText, describe, Eyepiece, totalOf } from "./Eyepiece.tsx";
+import { Eyepiece } from "./Eyepiece.tsx";
 
 /**
  * Survey is the survey that the Observatory keeps of everything that it sees.
@@ -13,8 +13,9 @@ import { AnnotationText, describe, Eyepiece, totalOf } from "./Eyepiece.tsx";
  * window without scrolling. Only the hand-lettered annotations speak as the
  * astronomer; the rest of the page is in its ordinary words.
  *
- * Where there is no room for the margins, the annotations are a list under the
- * view instead, with the quote after them, and the page scrolls.
+ * Where there is no room for the margins, nothing is annotated but the star
+ * that is pointed at, or tapped, and the quote is left out, as it is wherever
+ * the window is too small for it.
  */
 export function Survey({
 	sites,
@@ -34,16 +35,8 @@ export function Survey({
 		() => register.current?.observe(sites, Date.now()) ?? [],
 		[sites],
 	);
-	const total = useMemo(() => totalOf(sites), [sites]);
-
-	// Without margins, the list has every disturbance, and only the first three
-	// observations of single handlers, as the margins have at most three at a
-	// time.
-	const listed = observations.slice(
-		0,
-		observations.filter((o) => o.kind === "disturbance").length + 3,
-	);
 	const [observed] = useState(() => new Date());
+	const [cornerFits, setCornerFits] = useState(true);
 	const [quote] = useState<SurveyQuote | undefined>(() => {
 		const others = surveyQuotes.filter((q) => q !== lastQuote);
 		lastQuote = others[Math.floor(Math.random() * others.length)];
@@ -72,25 +65,19 @@ export function Survey({
 					</p>
 				</header>
 
-				<div className="mt-4 aspect-square w-full text-fg-soft @min-[40rem]:aspect-auto @min-[40rem]:min-h-[24rem] @min-[40rem]:flex-1">
+				<div className="mt-4 aspect-square w-full text-fg-soft @min-[40rem]:aspect-auto @min-[40rem]:min-h-[16rem] @min-[40rem]:flex-1">
 					<Eyepiece
 						sites={sites}
 						observations={observations}
-						corner={quote && <Quote quote={quote} align="left" />}
+						corner={quote && <Quote quote={quote} />}
+						onCornerFits={setCornerFits}
 					/>
 				</div>
 
-				<ol className="mt-6 grid gap-3 text-[15px] leading-4 tracking-[-0.03em] text-fg-soft [font-family:var(--font-hand)] @min-[40rem]:hidden">
-					{listed.map((o) => (
-						<li key={o.id} className="-rotate-2">
-							<AnnotationText parts={describe(o, total)} />
-						</li>
-					))}
-				</ol>
-
-				{quote && (
-					<div className="mt-6 @min-[40rem]:hidden">
-						<Quote quote={quote} align="left" />
+				{/* Where there is no room in the corner, the quote is under the eyepiece, centred. */}
+				{quote && !cornerFits && (
+					<div className="mx-auto mt-4 max-w-md text-center">
+						<Quote quote={quote} centred />
 					</div>
 				)}
 			</div>
@@ -110,23 +97,25 @@ let lastQuote: SurveyQuote | undefined;
  */
 function Quote({
 	quote,
-	align,
+	centred = false,
 }: {
 	quote: SurveyQuote;
-	align: "left" | "right";
+
+	/** True to centre the quote and its attribution, as under the eyepiece. */
+	centred?: boolean;
 }) {
 	return (
 		// The figure is laid out as blocks, not flex, so that in the survey's
 		// corner its lines can wrap around the eyepiece's curve.
-		<figure
-			className={`text-xs text-muted ${align === "right" ? "text-right" : "text-left"}`}
-		>
+		<figure className="text-xs text-muted">
 			{/* The quote's lines are balanced so that the last isn't one word on its own. */}
 			<blockquote className="whitespace-pre-line text-fg-soft italic [text-wrap:pretty]">
-				{quote.translation?.text ?? quote.text}
+				{withoutWidows(quote.translation?.text ?? quote.text)}
 			</blockquote>
-			{/* The attribution breaks between its parts, not inside a name or a short part. */}
-			<figcaption className="mt-1.5 [text-wrap:balance]">
+			{/* The attribution is right-aligned, and breaks between its parts, not inside a name or a short part. */}
+			<figcaption
+				className={`mt-1.5 [text-wrap:balance] ${centred ? "text-center" : "text-right"}`}
+			>
 				<span className="whitespace-nowrap">{quote.by},</span>{" "}
 				<a
 					href={quote.url}
@@ -138,8 +127,10 @@ function Quote({
 				</a>
 				{quote.translation && (
 					<>
-						, translated by{" "}
-						<span className="whitespace-nowrap">{quote.translation.by}</span>
+						,{" "}
+						<span className="whitespace-nowrap">
+							translated by {quote.translation.by}
+						</span>
 					</>
 				)}
 			</figcaption>
@@ -165,4 +156,13 @@ function Parts({ text }: { text: string }) {
 			{i < parts.length - 1 && " "}
 		</Fragment>
 	));
+}
+
+/**
+ * withoutWidows returns text with the space before the last word of each
+ * paragraph made one that the line doesn't break at, so that no paragraph
+ * ends with one word on a line of its own, however its lines wrap.
+ */
+function withoutWidows(text: string): string {
+	return text.replace(/ (\S+)(?=\n|$)/g, "\u00a0$1");
 }

@@ -35,8 +35,9 @@ import { type Painter, SkyCanvas } from "./SkyCanvas.tsx";
  * tapping it, circles the star and writes an annotation of what it is, and the other
  * annotations fade back.
  *
- * Where there is no room for the margins, the disturbances are numbered in the
- * sky instead, for a list of the observations beside it.
+ * Where there is no room for the margins, nothing is annotated but the star
+ * that is pointed at, or tapped, whose annotation is written inside the
+ * eyepiece, beside it. The corner is left out wherever the window is small.
  *
  * For a viewer who asks for less motion, the telescope doesn't wander, and
  * rests on the whole sky.
@@ -45,15 +46,23 @@ export function Eyepiece({
 	sites,
 	observations,
 	corner,
+	onCornerFits,
 }: {
 	sites: SkySite[];
 	observations: Observation[];
 
 	/**
 	 * What is tucked into the bottom-right corner, beside the eyepiece, while
-	 * there is room for the margins. The annotations on the right are kept above it.
+	 * there is room for it. The annotations on the right are kept above it.
 	 */
 	corner?: ReactNode;
+
+	/**
+	 * Called with whether there is room for the corner, each time that
+	 * changes, so that the page can show what is in it elsewhere when there
+	 * isn't.
+	 */
+	onCornerFits?: (fits: boolean) => void;
 }) {
 	const stars = useMemo(() => starsOf(sites), [sites]);
 	const places = useMemo(() => galaxies(sites), [sites]);
@@ -90,6 +99,10 @@ export function Eyepiece({
 	const cornerEl = useRef<HTMLDivElement>(null);
 	const curveEl = useRef<HTMLDivElement>(null);
 	const cornerBody = useRef<HTMLDivElement>(null);
+	const placed = useRef<Place | undefined>(undefined);
+	const cornerFits = useRef<boolean | undefined>(undefined);
+	const tellCorner = useRef(onCornerFits);
+	tellCorner.current = onCornerFits;
 	const pointedRef = useRef<string | undefined>(undefined);
 	const [pointedId, setPointedId] = useState<string | undefined>(undefined);
 
@@ -235,12 +248,6 @@ export function Eyepiece({
 		}
 
 		const margin = getComputedStyle(g.canvas).color;
-		const hand = (size: number) => {
-			g.font = `${size}px Gaegu, cursive`;
-			if ("letterSpacing" in g) {
-				g.letterSpacing = `${(-0.03 * size).toFixed(2)}px`;
-			}
-		};
 
 		// The circles, inside the eyepiece, around what is wrong and around the
 		// star that is pointed at.
@@ -263,27 +270,6 @@ export function Eyepiece({
 			handCircle(g, pointed.x, pointed.y, 9, 8, pointed.f.name);
 		}
 
-		// Without margins, the objects are numbered beside them instead.
-		if (!margins) {
-			hand(16);
-			g.fillStyle = sky;
-			g.textAlign = "center";
-			g.textBaseline = "middle";
-			for (const { o, x, y, reach } of objects) {
-				if (o.kind !== "disturbance") {
-					continue;
-				}
-				const lx = x + reach * 0.8 + 6;
-				const ly = y - reach * 0.8 - 4;
-				g.globalAlpha = 0.9;
-				g.lineWidth = 4;
-				g.strokeStyle = "#0a0a0c";
-				g.strokeText(`${o.number}`, lx, ly);
-				g.fillText(`${o.number}`, lx, ly);
-			}
-			g.textAlign = "left";
-			g.textBaseline = "alphabetic";
-		}
 		g.restore();
 		g.globalAlpha = 1;
 
@@ -337,6 +323,7 @@ export function Eyepiece({
 		const fading = rota.current.size > showing.length;
 		if (
 			!still &&
+			margins &&
 			showing.length < 3 &&
 			!fading &&
 			t >= nextAt.current &&
@@ -424,21 +411,161 @@ export function Eyepiece({
 				});
 			}
 		}
+		// Without margins, the only annotation is the one about the star that is
+		// pointed at, which is written inside the eyepiece, beside the star, in
+		// the sky's ink.
+		const inside =
+			!margins && pointed && pointedId === pointed.s.id
+				? elements.current.get("pointed")
+				: undefined;
 		for (const [id, el] of elements.current) {
-			if (!annotations.some((n) => n.id === id)) {
+			if (!annotations.some((n) => n.id === id) && el !== inside) {
 				el.style.visibility = "hidden";
+				el.style.color = "";
 				shown.current.delete(id);
 			}
 		}
+		if (inside && pointed) {
+			// The annotation goes near the edge of the eyepiece: near its top or
+			// its bottom, as wide as the eyepiece is there, or beside the star,
+			// between it and the edge on its left or its right. Of those, it takes
+			// the place that weighs covering stars against being far from the
+			// star, a star covered counting for as much as a fifth of the
+			// eyepiece's radius more of arrow, and an arrow goes from it to the
+			// star. The place is chosen once for each star
+			// that is pointed at, and for each size of the canvas.
+			const style = inside.style;
+			style.color = sky;
+			style.transform = "";
+			style.opacity = "1";
+			style.visibility = "visible";
+			const key = `${pointed.s.id}@${width}x${height}`;
+			if (placed.current?.key !== key) {
+				const chord = (y: number) =>
+					Math.sqrt(Math.max(0, r * r - (y - cy) ** 2));
+				const band = r * 0.86;
+				const measure = (w: number, align: string) => {
+					style.width = `${w}px`;
+					style.textAlign = align;
+					return inside.offsetHeight;
+				};
+				const options: Place[] = [];
+				for (const up of [true, false]) {
+					const edgeY = up ? cy - band : cy + band;
+					const w = Math.min(220, chord(edgeY + (up ? 30 : -30)) * 2 * 0.86);
+					const tall = measure(w, "center");
+					const top = up ? edgeY : edgeY - tall;
+					options.push({
+						key,
+						left: cx - w / 2,
+						top,
+						width: w,
+						align: "center",
+						from: { x: cx, y: up ? top + tall + 4 : top - 4 },
+						tall,
+					});
+				}
+				// Beside the star, the words keep well clear of it and lie against
+				// the edge of the eyepiece, so that the arrow between them is long
+				// enough to read as one.
+				const gap = 44;
+				for (const left of [true, false]) {
+					const reach = chord(pointed.y) * 0.92;
+					const w = Math.min(
+						200,
+						left
+							? pointed.x - gap - (cx - reach)
+							: cx + reach - (pointed.x + gap),
+					);
+					if (w < 96) {
+						continue;
+					}
+					const tall = measure(w, left ? "right" : "left");
+					const top = Math.min(
+						Math.max(pointed.y - tall / 2, cy - chord(pointed.y)),
+						cy + chord(pointed.y) - tall,
+					);
+					const x = left ? cx - reach : cx + reach - w;
+					options.push({
+						key,
+						left: x,
+						top,
+						width: w,
+						align: left ? "right" : "left",
+						from: { x: left ? x + w + 6 : x - 6, y: top + tall / 2 },
+						tall,
+					});
+				}
+				const covered = (p: Place) =>
+					stars.filter((star) => {
+						const q = at(places.get(star.id) ?? { x: 0, y: 0 });
+						return (
+							q.x > p.left - 4 &&
+							q.x < p.left + p.width + 4 &&
+							q.y > p.top - 4 &&
+							q.y < p.top + p.tall + 4
+						);
+					}).length;
+				placed.current = options
+					.map((p) => ({
+						p,
+						cost:
+							covered(p) * 2 +
+							(Math.hypot(p.from.x - pointed.x, p.from.y - pointed.y) / r) * 10,
+					}))
+					.sort((a, b) => a.cost - b.cost)[0]?.p;
+			}
+			const place = placed.current;
+			if (place) {
+				style.width = `${place.width}px`;
+				style.textAlign = place.align;
+				style.left = `${place.left}px`;
+				style.top = `${place.top}px`;
+			}
+
+			const sx = place?.from.x ?? cx;
+			const sy = place?.from.y ?? cy;
+			const away = Math.atan2(sy - pointed.y, sx - pointed.x);
+			const tx = pointed.x + Math.cos(away) * 12;
+			const ty = pointed.y + Math.sin(away) * 12;
+			const qx = sx + (tx - sx) * 0.2;
+			const qy = sy + (ty - sy) * 0.6;
+			const head = Math.atan2(ty - qy, tx - qx);
+			g.save();
+			g.beginPath();
+			g.arc(cx, cy, r, 0, Math.PI * 2);
+			g.clip();
+			g.strokeStyle = sky;
+			g.lineWidth = 1.1;
+			g.lineCap = "round";
+			g.lineJoin = "round";
+			g.globalAlpha = 0.9;
+			g.beginPath();
+			g.moveTo(sx, sy);
+			g.quadraticCurveTo(qx, qy, tx, ty);
+			g.moveTo(tx - Math.cos(head - 0.45) * 7, ty - Math.sin(head - 0.45) * 7);
+			g.lineTo(tx, ty);
+			g.lineTo(tx - Math.cos(head + 0.45) * 7, ty - Math.sin(head + 0.45) * 7);
+			g.stroke();
+			g.restore();
+		}
+
 		// The corner is shown only while there are margins. It reaches from the
 		// right-hand edge towards the middle, under the eyepiece's lower-right
 		// curve, and its lines wrap around the eyepiece, following its curve, as
 		// a float the shape of the eyepiece, with a margin, pushes them aside.
 		// The float is as tall as the words; as the words wrap, the corner's
 		// height and so the float's place settle over a frame or two.
+		// It is left out where the window is too small for it to keep clear of
+		// the annotations.
 		const c = cornerEl.current;
+		const roomy = margins && width >= 960 && height >= 560;
+		if (cornerFits.current !== roomy) {
+			cornerFits.current = roomy;
+			tellCorner.current?.(roomy);
+		}
 		if (c) {
-			const display = margins ? "" : "none";
+			const display = roomy ? "" : "none";
 			if (c.style.display !== display) {
 				c.style.display = display;
 			}
@@ -460,7 +587,7 @@ export function Eyepiece({
 				const tall = body.offsetHeight;
 				const top = height - foot - tall;
 				const left = width - boxWidth;
-				const shape = `circle(${(rim + 32).toFixed(1)}px at ${(cx - left).toFixed(1)}px ${(cy - top).toFixed(1)}px)`;
+				const shape = `circle(${(rim + 56).toFixed(1)}px at ${(cx - left).toFixed(1)}px ${(cy - top).toFixed(1)}px)`;
 				if (curve.style.shapeOutside !== shape) {
 					curve.style.shapeOutside = shape;
 				}
@@ -473,7 +600,7 @@ export function Eyepiece({
 		if (!margins) {
 			return;
 		}
-		const cornerTall = c?.offsetHeight ?? 0;
+		const cornerTall = roomy ? (c?.offsetHeight ?? 0) : 0;
 
 		// Each annotation is as wide as the margin has room for, and its height is
 		// read once they all are.
@@ -810,6 +937,21 @@ export function AnnotationText({ parts }: { parts: Part[] }): ReactNode {
 }
 
 /**
+ * Place is where the annotation about a star that is pointed at goes inside
+ * the eyepiece, for the star and the size of the canvas that `key` names: its
+ * box, how its words are aligned, and where its arrow leaves it.
+ */
+interface Place {
+	key: string;
+	left: number;
+	top: number;
+	width: number;
+	tall: number;
+	align: string;
+	from: { x: number; y: number };
+}
+
+/**
  * Annotated is an observation of a handler while it is annotated: when its
  * annotation came and is due to go, in milliseconds on the page's clock, the
  * words that it was written with, and the observation as it was then.
@@ -970,7 +1112,9 @@ export function describe(o: Observation, total: number): Part[] {
 						? `The ${rank} busiest, ${roughly(o.perMinute, o.id)}.`
 						: `${capitalize(roughly(o.perMinute, o.id))}.`;
 			const part =
-				total > 0 ? consequence(o.perMinute / total, o.id) : undefined;
+				total > 0
+					? consequence(o.perMinute / total, o.id, o.rank === 0)
+					: undefined;
 			return part
 				? [...handlerOf(o), `. ${busy} ${part}.`]
 				: [...handlerOf(o), `. ${busy}`];
@@ -1155,18 +1299,31 @@ function again(recurred: boolean): string {
  * handled in the sky that one handler handles, in words that grow stronger
  * with the share, or nothing for a share too small to remark on. Which of the
  * ways of naming the sky's activity comes from `seed`, so it is the same each
- * time.
+ * time. `named` is true if the annotation has already said "in the known sky".
  */
-function consequence(share: number, seed: string): string | undefined {
+function consequence(
+	share: number,
+	seed: string,
+	named: boolean,
+): string | undefined {
 	const part = portion(share);
 	if (part === undefined) {
 		return undefined;
 	}
-	const ways = [
-		"of the sky's activity",
-		"of all the activity in the known sky",
-		"of all that stirs in the known sky",
-	];
+	// When the annotation has already said "in the known sky", as it has of
+	// the busiest, the sky's activity is named in a way that doesn't say it
+	// again.
+	const ways = named
+		? [
+				"of the sky's activity",
+				"of all the sky's activity",
+				"of all that stirs there",
+			]
+		: [
+				"of the sky's activity",
+				"of all the activity in the known sky",
+				"of all that stirs in the known sky",
+			];
 	const of = ways[Math.floor(hash(seed, "activity") * ways.length)] ?? ways[0];
 	return share >= 1 / 3
 		? `Not, by any measure, insignificant: ${part} ${of}`

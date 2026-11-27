@@ -841,7 +841,9 @@ looking at, not for finding one's way, but everything in it is real.
   in the sky is "of no small significance" from a fifth, and "not, by any
   measure, insignificant" from a third, of "the sky's activity", "all the
   activity in the known sky" or "all that stirs in the known sky", never "the
-  sky's messages", which makes no sense of a sky.
+  sky's messages", which makes no sense of a sky. An annotation that has
+  already said "in the known sky", as the busiest's does, doesn't say it
+  again.
 
   _Why: a remark rests on a figure, so phrases that claim what no figure
   shows are not used, such as "of indeterminate origin", "otherwise
@@ -857,8 +859,9 @@ looking at, not for finding one's way, but everything in it is real.
   type, with who said it and a link to the work where it can be read. Its
   last line is level with the bottom of the eyepiece, and its lines start a
   clear margin from the eyepiece, following its curve. Its last line is
-  never one word on its own, and the attribution breaks between its parts,
-  never inside a name or a short part such as "1874". Each quote is
+  never one word on its own, and the attribution is right-aligned and breaks
+  between its parts, before "translated by" where it can, and never inside a
+  name or a short part such as "1874". Each quote is
   checked word for word against the page that it links to, and is at most
   260 characters, so that the page fits the window without scrolling. One in
   another language shows only its published translation, with its
@@ -883,6 +886,16 @@ looking at, not for finding one's way, but everything in it is real.
   that there are times with no annotation of a handler at all. A new
   annotation takes a gap in the margin and never moves an older one. A
   disturbance's annotation is shown for as long as it is in view.
+
+- Where the window is too narrow for margins, nothing is annotated but the
+  star that is pointed at or tapped. Its annotation is written inside the
+  eyepiece, in the sky's ink, near its top or bottom edge or beside the star
+  against the edge, wherever it covers the fewest stars without a long
+  arrow, with a hand-drawn arrow to the star. There is no list of
+  observations under the eyepiece.
+
+- Where the corner has no room for the quote, the quote is under the
+  eyepiece, centred.
 
 - An annotation of a handler is written when it comes and isn't rewritten
   while it is shown, so it may be a little stale. Once it has been shown
