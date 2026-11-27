@@ -48,10 +48,12 @@ export function Survey({
 			{/* The page's chrome, the title bar, the footer and the padding around the page, takes 174px of the window, and the rest is the survey's. */}
 			<div className="@min-[40rem]:flex @min-[40rem]:h-[calc(100dvh-174px)] @min-[40rem]:flex-col">
 				<header className="text-center">
-					<h2 className="text-base font-semibold tracking-[0.3em] text-fg-soft uppercase max-narrow:text-sm">
-						{/* On a narrow screen the title breaks before "the known universe", which is kept whole. */}
-						A survey of{" "}
-						<span className="whitespace-nowrap">the known universe</span>
+					{/* The title is on two lines: a smaller "A survey of" over "the known universe". */}
+					<h2 className="font-semibold tracking-[0.3em] text-fg-soft uppercase">
+						<span className="block text-2xs">A survey of</span>{" "}
+						<span className="mt-1 block text-base max-narrow:text-sm">
+							the known universe
+						</span>
 					</h2>
 					<p className="mt-1.5 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
 						{observed.toLocaleDateString(undefined, {
