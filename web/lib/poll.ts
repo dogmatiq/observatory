@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NotFound } from "./api.ts";
 import { browserClock, type Clock } from "./live.tsx";
+import { retryInterval } from "./watch.ts";
 
 /**
  * What a page that polls knows about what it is showing.
@@ -17,13 +18,19 @@ export type Polled<T> =
 	/** The Observatory doesn't know what the page asks for. */
 	| { status: "unknown" };
 
-/** How long to wait after a read ends before the next begins. */
-export const pollInterval = 1000;
+/**
+ * How long to wait after a read succeeds before the next begins. A page polls
+ * only to find out which page an address shows, such as which cluster runs an
+ * application at a site, which seldom changes; what a page shows that changes
+ * all the time comes from a stream. See {@link useWatched}.
+ */
+export const pollInterval = 5000;
 
 /**
  * usePolled reads something again and again, with `read`, and returns the
  * latest of what it read. The next read begins {@link pollInterval} after the
- * previous one ended, so reads never overlap.
+ * previous one ended, or {@link retryInterval} after it if it failed, so reads
+ * never overlap.
  *
  * Nothing is read while the page is hidden, and a read begins at once when it
  * is shown again. If a read fails, the data from the last successful one is
@@ -46,9 +53,9 @@ export function usePolled<T>(
 		let reading = false;
 		let stopped = false;
 
-		const schedule = () => {
+		const schedule = (after: number) => {
 			if (!stopped && !document.hidden) {
-				timer = window.setTimeout(poll, pollInterval);
+				timer = window.setTimeout(poll, after);
 			}
 		};
 
@@ -59,6 +66,7 @@ export function usePolled<T>(
 			}
 
 			reading = true;
+			let after = pollInterval;
 			try {
 				const data = await read(controller.signal);
 				if (!controller.signal.aborted) {
@@ -80,11 +88,12 @@ export function usePolled<T>(
 						? { ...previous, status: "stale" }
 						: { status: "failed" },
 				);
+				after = retryInterval;
 			} finally {
 				reading = false;
 			}
 
-			schedule();
+			schedule(after);
 		};
 
 		const visibility = () => {

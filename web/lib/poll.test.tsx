@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NotFound } from "./api.ts";
 import { pollInterval, usePolled } from "./poll.ts";
+import { retryInterval } from "./watch.ts";
 
 const clock = { now: () => 42 };
 
@@ -93,7 +94,7 @@ test("a failed read keeps the data of the last good one, as stale", async () => 
 	expect(result.current).toEqual({ status: "stale", data: "a", at: 42 });
 
 	fail = false;
-	await later(pollInterval);
+	await later(retryInterval);
 
 	expect(result.current).toMatchObject({ status: "ready", data: "a" });
 });
@@ -112,9 +113,24 @@ test("the first read failing leaves nothing to show, and it tries again", async 
 	expect(result.current).toEqual({ status: "failed" });
 
 	fail = false;
-	await later(pollInterval);
+	await later(retryInterval);
 
 	expect(result.current).toMatchObject({ status: "ready", data: "a" });
+});
+
+test("a failed read is tried again sooner than a good one is read again", async () => {
+	const read = vi.fn(async () => {
+		throw new Error("down");
+	});
+	renderHook(() => usePolled(read, clock));
+	await settle();
+
+	await later(retryInterval - 1);
+	expect(read).toHaveBeenCalledTimes(1);
+
+	await later(1);
+	expect(read).toHaveBeenCalledTimes(2);
+	expect(retryInterval).toBeLessThan(pollInterval);
 });
 
 test("something that is not known is not read again", async () => {

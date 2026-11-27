@@ -11,6 +11,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App.tsx";
 import { application, overview } from "./fixtures/overview.ts";
 import { streamOf } from "./fixtures/stream.ts";
+import { pollInterval } from "./lib/poll.ts";
 import { noSite } from "./lib/route.ts";
 import type { ClusterSummary, Installation } from "./model.ts";
 import {
@@ -30,7 +31,26 @@ afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
+	vi.useRealTimers();
 });
+
+/**
+ * askAgain moves the clock on to when the page next asks which page its address
+ * shows, in a test that has called {@link fakeTheClock} first.
+ */
+async function askAgain() {
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(pollInterval);
+	});
+}
+
+/**
+ * fakeTheClock makes the clock that the page asks again by move on only when
+ * {@link askAgain} says, while the rest of the test runs in real time.
+ */
+function fakeTheClock() {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+}
 
 /**
  * serve makes the Observatory's API answer as the given function says. It
@@ -378,6 +398,7 @@ test("the application view of an application at no site asks for the site with t
 });
 
 test("the application view moves on to the new run of an engine that restarts with a new ID", async () => {
+	fakeTheClock();
 	const known = {
 		installations: [],
 		clusters: [
@@ -395,9 +416,9 @@ test("the application view moves on to the new run of an engine that restarts wi
 		{ id: "run2", application: statements, site: euWest, reporting: true },
 	];
 
-	await waitFor(
-		() => expect(watching()).toEqual(["/-/api/clusters/run2/watch"]),
-		{ timeout: 3000 },
+	await askAgain();
+	await waitFor(() =>
+		expect(watching()).toEqual(["/-/api/clusters/run2/watch"]),
 	);
 });
 
@@ -423,6 +444,7 @@ test("the application view lists the clusters when more than one runs the applic
 });
 
 test("the application view of an application that isn't known at the site says so, and shows it once it is", async () => {
+	fakeTheClock();
 	const known: { installations: Installation[]; clusters: ClusterSummary[] } = {
 		installations: [],
 		clusters: [],
@@ -441,10 +463,8 @@ test("the application view of an application that isn't known at the site says s
 		{ id: "c1", application: statements, site: euWest, reporting: true },
 	];
 
-	await waitFor(
-		() => expect(watching()).toEqual(["/-/api/clusters/c1/watch"]),
-		{ timeout: 3000 },
-	);
+	await askAgain();
+	await waitFor(() => expect(watching()).toEqual(["/-/api/clusters/c1/watch"]));
 });
 
 /**
@@ -649,6 +669,7 @@ test("a name that a site and an application share lists both, each linking to it
 });
 
 test("a name that nothing has says so, and shows what has it once there is something", async () => {
+	fakeTheClock();
 	const known: { installations: Installation[]; clusters: ClusterSummary[] } = {
 		installations: [],
 		clusters: [],
@@ -666,10 +687,8 @@ test("a name that nothing has says so, and shows what has it once there is somet
 	known.installations = [{ application: statements }];
 	known.clusters = [{ id: "c1", application: statements, reporting: true }];
 
-	await waitFor(
-		() => expect(watching()).toEqual(["/-/api/clusters/c1/watch"]),
-		{ timeout: 3000 },
-	);
+	await askAgain();
+	await waitFor(() => expect(watching()).toEqual(["/-/api/clusters/c1/watch"]));
 });
 
 test("the names of a site and an application show the application view of the application at that site", async () => {
