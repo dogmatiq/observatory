@@ -1222,6 +1222,8 @@ Tick each item when it is done, and write the pull request or commit that did it
   Sagan, would suit a lens that searches for a signal. The rules of the moon's quotes apply: each quote is checked
   against its published text, with a link to where it can be read, and a quote in another language has a published
   translation, with its translator.
+- Later: the footer has a line across the page but nothing in it yet, because the versions it would show aren't
+  available. Give it content, or leave it out until there is some, before the first release (noted on 28 Nov).
 - Later: a home page that shows everything the Observatory sees at once, in a very stylized way, themed as a star field
   or an observatory, as the skies and the moon are. Its design is settled as the survey (see the design doc), and
   `Survey` draws it from the API's stream of the sky at `/-/survey`; it is still to become the home page, at `/`, with the general navigation.

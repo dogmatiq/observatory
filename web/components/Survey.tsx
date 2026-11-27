@@ -49,7 +49,9 @@ export function Survey({
 			<div className="@min-[40rem]:flex @min-[40rem]:h-[calc(100dvh-174px)] @min-[40rem]:flex-col">
 				<header className="text-center">
 					<h2 className="text-base font-semibold tracking-[0.3em] text-fg-soft uppercase max-narrow:text-sm">
-						A survey of the known universe
+						{/* On a narrow screen the title breaks before "the known universe", which is kept whole. */}
+						A survey of{" "}
+						<span className="whitespace-nowrap">the known universe</span>
 					</h2>
 					<p className="mt-1.5 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
 						{observed.toLocaleDateString(undefined, {
