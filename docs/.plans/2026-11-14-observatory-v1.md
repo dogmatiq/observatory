@@ -1279,10 +1279,10 @@ needs:
   glitch or a fade on the text, which doesn't change the layout. The rules would differ for the large figures of a tile
   and for the figures that sit inside a line of prose. Come back to it with the site and universe views, which have the
   same figures in smaller places. Since dogmatiq/protobuf 0.13.0 a handler's rate is the sum of one count for each
-  message type, and the sum is unknown while any of them is still being measured, as it is while a node's is. So a
-  handler's rate, and the events tile's, is "measuring" for five seconds whenever a node first reports a message type
-  in the middle of a call. Whether that happens often depends on whether an engine reports a zero for each message
-  type from the start, which the spec doesn't say.
+  message type, and the sum is unknown while any of them is still being measured, as it is while a node's is. So for
+  five seconds after a node first reports a message type in the middle of a call, the handler's chart gets no points,
+  and draws a straight line across them, and the events tile keeps the last rate that was known. Whether that happens
+  often depends on whether an engine reports a zero for each message type from the start, which the spec doesn't say.
 - The versions that the prototype's footer showed. The engine API's preamble gives the name and version of the engine's
   software and the version of the application, and nothing in the spec gives the version of Dogma. Proposed on ID 2: the
   trail's hovercard gives the application's version and the name and version of the engine's software. While the
