@@ -926,7 +926,7 @@ needs:
   in front of it terminates TLS. Done: `internal/page` serves the page that the makefile copies from Vite's build into
   `internal/page/dist` before it builds a binary, and `observe.Maintain` records the charts and forgets idle clusters
   once a second, for both commands. `Observer.ForgetIdle` wasn't called anywhere before.
-- [ ] **Polling**: a page's live figures and the list of clusters each come from one stream per page. A lookup that
+- [x] **Polling** (8f9409f): a page's live figures and the list of clusters each come from one stream per page. A lookup that
   decides which page an address shows is asked once, and again only when the answer is "not known", every 5 seconds,
   or when the page's stream ends. A failed request is tried again after a second, never overlapping. Data only goes
   from the Observatory to the page, so server-sent events, not WebSockets.
@@ -934,9 +934,11 @@ needs:
   after it fails. Its answer can change while a page shows it without the page's stream ending: an engine that
   restarts with a new ID replaces its cluster, a second cluster can start to run an application at a site, and an
   application can start at another site. A stream doesn't end for any of them, and a request every 5 seconds is
-  cheap. The cluster, site and survey pages already come from streams. Still to settle: whether the list of
-  clusters stays once navigation is done, since its stream would be built only if it does.
-- [ ] **Navigation** between the existing pages, with the survey at `/`.
+  cheap. The cluster, site and survey pages already come from streams. The list of clusters at `/` still asks every
+  5 seconds: whether it stays, and so whether it gets a stream, is for the navigation's discovery to settle.
+- [ ] **Navigation** between the existing pages, with the survey at `/`. It starts with discovery (said on 28 Nov):
+  a tree view or explorer of sites, applications and clusters isn't ruled out, and nor is a plain list. Whether the
+  list of clusters stays, and so whether it gets a stream, is settled here.
 - [ ] **The design doc**: keep in `docs/ui-design.md` the words and terms, the judgements and their cut-offs, and the
   reasons; move each rule that belongs to one component into that component's doc comment, and into its types or tests
   where it can be enforced, and take it out of the doc.
