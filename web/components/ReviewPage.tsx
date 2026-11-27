@@ -6,7 +6,7 @@ import {
 	siteOf,
 	withSignal,
 } from "../fixtures/site.ts";
-import { universe } from "../fixtures/universe.ts";
+import { largeSky, middleSky, smallSky } from "../fixtures/sky.ts";
 import { cn } from "../lib/cn.ts";
 import { Covered } from "../lib/distrust.tsx";
 import { LiveData } from "../lib/live.tsx";
@@ -46,7 +46,7 @@ import {
 } from "./SiteView.tsx";
 import { noSignalFromEngine } from "./statuses.ts";
 import { TitleBar } from "./TitleBar.tsx";
-import { UniverseView } from "./UniverseView.tsx";
+import { UniverseSky } from "./UniverseSky.tsx";
 
 /**
  * ReviewPage shows every state of the tiles that are being worked on, or that
@@ -67,41 +67,39 @@ export function ReviewPage() {
 			<Tile
 				code="UV"
 				title="Universe view: layout"
-				note="The home page: every site that the Observatory sees, with each of its applications as a star, so that a reader takes in everything at a glance and goes from there to a site or an application. It is designed here in chunks, one at a time; this chunk is the layout only. The figures are made up, at the scale that the view is designed for: ten sites, with from about a hundred applications down to ten, and four applications at no site."
+				note="The home page: everything that the Observatory sees, drawn as a sky. Each handler is a star, each application is a constellation of its handlers, and each site is a faint cloud around its applications. A site may be a place, or an environment such as production or staging. The view is shown at three scales, because an installation may have three applications or a thousand, and each should look good. The figures and the routes between handlers are made up."
 			>
 				<Part
 					step={0}
-					title="The sky of sites"
-					deciding="How the sites and their applications are laid out: as constellations side by side, as slices of one round star chart, or as round fields of view side by side."
-					notDeciding="What a star's size, color and blur mean, which come in the states chunk; the words of the readout and of the labels, such as &quot;no site&quot;; the colors of the view; whether the page has anything above or below the sky, such as totals; how the view moves when an application's signal stops."
-					note="In each, a star is an application: its size is its events per minute, it is orange while it has failing messages, a red ring while there is no signal from it, and blurred while only some of its nodes send one. Point at a star to see its name and figure in the readout at the top right, or press it to go to its application; press a site's name to go to its site. On a touch screen, the first tap on a star shows its readout, and a second tap goes to its application. eu-west has two applications with no signal and one partly sending a signal; us-east and ap-east have one each with no signal; and eu-west, ap-south and sa-east have some with failing messages."
+					title="Handlers as stars"
+					deciding="The idea of the view: handlers as stars, joined into a constellation for each application by the messages that pass between them, with the sites as clouds; and that, above a few hundred handlers, each application becomes one star."
+					notDeciding="What a star's size, color, ring and blur mean in each state, which come in the states chunk; the words of the readout and of the labels; the colors of the view; whether the page has anything above or below the sky; how the view moves when an application's signal stops; how many handlers are too many to draw one by one."
+					note="A star has the color of its handler's kind, as the sticky notes of event storming have it, and its size is how many messages the handler handles per minute. A line joins two handlers of an application when one handles messages that the other records or executes, and a dashed line does the same between applications. An application's constellation has the same shape at every site, because the shape comes from its routes. Point at a star to see its handler in the readout at the top right, or press it to go to its application; press a name to go to its application or site. On a touch screen, the first tap on a star shows its readout, and a second tap goes to its application."
 				>
 					<State
-						label="Constellations"
-						recommendation="Approve. Each site is its own constellation, with its name under it, so a reader finds a site by name and sees how big and how busy it is, and the faint figure joining its busiest stars makes it read as a sky rather than a chart."
+						label="A small installation: three applications at no site"
+						note="payments has a process with failing messages, which has an orange ring. notifications handles events that accounts and payments record, so dashed lines cross to it."
+						recommendation="Approve. Even three applications make a sky with something to look at: each application has its own shape, the kinds of handler are told apart by color, and the routes show how the parts fit together."
 						wide
 					>
-						<UniverseView sites={universe} layout="constellations" />
+						<UniverseSky sites={smallSky} />
 					</State>
-					<Choices
-						of="A"
-						title="the layout"
-						framed={false}
-						choices={[
-							[
-								"One round star chart, a slice for each site, busier applications nearer the middle",
-								<UniverseView
-									key="planisphere"
-									sites={universe}
-									layout="planisphere"
-								/>,
-							],
-							[
-								"A round field of view for each site, side by side",
-								<UniverseView key="fields" sites={universe} layout="fields" />,
-							],
-						]}
-					/>
+					<State
+						label="Two environments: production and staging, and one application at no site"
+						note="The same six applications run in production and in staging, so their constellations have the same shapes in both, and staging's are much smaller because it is much quieter. In staging, cards has no signal, so its stars are red rings, and loans has only some nodes sending one, so it is blurred."
+						recommendation="Approve. The environments read as two clouds of the same constellations, so a reader sees at once what runs where and how busy each is."
+						wide
+					>
+						<UniverseSky sites={middleSky} />
+					</State>
+					<State
+						label="The largest installation: ten sites, about five hundred applications"
+						note="With thousands of handlers, a star is an application instead, and each site is a patch of its applications' stars, with the busiest few joined, as in the earlier layout."
+						recommendation="Approve. A thousand applications drawn as handlers would be a blur, so at this scale the view steps back to one star for each application."
+						wide
+					>
+						<UniverseSky sites={largeSky} />
+					</State>
 				</Part>
 			</Tile>
 

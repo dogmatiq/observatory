@@ -19,15 +19,10 @@ import { ReadoutLines, useReadoutPlace } from "./ReadoutLines.tsx";
 import { subsystemColors } from "./subsystems.ts";
 
 /**
- * UniverseLayout is how the universe view lays out its sites: as constellations
- * side by side, as the slices of one round chart, or as round fields side by
- * side.
- */
-export type UniverseLayout = "constellations" | "planisphere" | "fields";
-
-/**
  * UniverseView is the view of every site that the Observatory sees, with each of
- * the site's applications drawn as a star.
+ * the site's applications drawn as a star, and each site as a patch of stars,
+ * in rows. It is how the universe view is drawn when there are too many
+ * handlers to draw one by one.
  *
  * A star's size is how many events its application records per minute. A star
  * is orange while its application has failing messages, and a red ring while
@@ -37,13 +32,7 @@ export type UniverseLayout = "constellations" | "planisphere" | "fields";
  * a screen that is touched, the first tap on a star shows the readout, and a
  * second tap opens the view. Each site's name links to the site's view.
  */
-export function UniverseView({
-	sites,
-	layout,
-}: {
-	sites: UniverseSite[];
-	layout: UniverseLayout;
-}) {
+export function UniverseView({ sites }: { sites: UniverseSite[] }) {
 	const { readout, shown, setReadout } = useReadoutPlace();
 
 	// The star that a finger has tapped once, whose readout is shown. A second
@@ -121,11 +110,7 @@ export function UniverseView({
 			>
 				{shown && <ReadoutLines readout={shown} />}
 			</span>
-			{layout === "constellations" && (
-				<Constellations sites={sites} star={star} />
-			)}
-			{layout === "planisphere" && <Planisphere sites={sites} star={star} />}
-			{layout === "fields" && <Fields sites={sites} star={star} />}
+			<Constellations sites={sites} star={star} />
 		</section>
 	);
 }
@@ -498,155 +483,5 @@ function Constellations({
 				);
 			})}
 		</svg>
-	);
-}
-
-/**
- * Planisphere draws every site in one round chart: each site is a slice of the
- * circle, as wide as its share of the applications, with its name at the rim,
- * and the busier an application is, the nearer its star is to the middle.
- */
-function Planisphere({ sites, star }: { sites: UniverseSite[]; star: StarOf }) {
-	const width = 1000;
-	const height = 720;
-	const cx = width / 2;
-	const cy = height / 2;
-	const R = 290;
-	const total = sites.reduce((n, s) => n + s.applications.length, 0);
-	let start = -Math.PI / 2;
-
-	// The slices alternate between the biggest and the smallest sites left, so
-	// that no two narrow slices are side by side, where their names would meet.
-	const bySize = [...sites].sort(
-		(a, b) => b.applications.length - a.applications.length,
-	);
-	const slices: UniverseSite[] = [];
-	while (bySize.length > 0) {
-		slices.push(bySize.shift() as UniverseSite);
-		if (bySize.length > 0) {
-			slices.push(bySize.pop() as UniverseSite);
-		}
-	}
-
-	return (
-		<svg viewBox={`0 0 ${width} ${height}`} className="w-full">
-			<title>Sites</title>
-			<Dust width={width} height={height} />
-			<circle
-				cx={cx}
-				cy={cy}
-				r={R}
-				fill="none"
-				className="stroke-fg"
-				strokeOpacity={0.25}
-			/>
-			{[0.33, 0.66].map((k) => (
-				<circle
-					key={k}
-					cx={cx}
-					cy={cy}
-					r={R * k}
-					fill="none"
-					className="stroke-fg"
-					strokeOpacity={0.1}
-					strokeDasharray="2 4"
-				/>
-			))}
-			{slices.map((site) => {
-				const sweep = (site.applications.length / total) * Math.PI * 2;
-				const from = start;
-				start += sweep;
-				const random = seeded(siteName(site));
-				const order = [...site.applications]
-					.map((a) => ({ a, rate: a.events?.perMinute ?? 0 }))
-					.sort((x, y) => y.rate - x.rate);
-				const mid = from + sweep / 2;
-				const lx = cx + Math.cos(mid) * (R + 18);
-				const ly = cy + Math.sin(mid) * (R + 18) - labelHeight / 2;
-				return (
-					<g key={site.site?.key ?? "none"}>
-						<line
-							x1={cx}
-							y1={cy}
-							x2={cx + Math.cos(from) * R}
-							y2={cy + Math.sin(from) * R}
-							className="stroke-fg"
-							strokeOpacity={0.16}
-						/>
-						{order.map(({ a }, rank) => {
-							const d = R * (0.12 + 0.84 * ((rank + random()) / order.length));
-							const angle = from + sweep * (0.06 + 0.88 * random());
-							return star(
-								site,
-								a,
-								cx + Math.cos(angle) * d,
-								cy + Math.sin(angle) * d,
-							);
-						})}
-						<SiteLabel
-							site={site}
-							x={lx}
-							y={ly}
-							align={
-								Math.cos(mid) > 0.2
-									? "left"
-									: Math.cos(mid) < -0.2
-										? "right"
-										: "center"
-							}
-						/>
-					</g>
-				);
-			})}
-		</svg>
-	);
-}
-
-/**
- * Fields draws each site in a round field of its own, side by side, as many to
- * a row as fit, with the site's name and its applications under it.
- */
-function Fields({ sites, star }: { sites: UniverseSite[]; star: StarOf }) {
-	return (
-		<ul className="flex flex-wrap items-end justify-center gap-x-6 gap-y-4 pt-6">
-			{sites.map((site) => {
-				const size = 80 + 18 * Math.sqrt(site.applications.length);
-				const r = size / 2;
-				const box = Math.max(size, labelWidth);
-				const places = placeIn(
-					site.applications.length,
-					r,
-					r,
-					r - 12,
-					10,
-					siteName(site),
-				);
-				return (
-					<li key={site.site?.key ?? "none"}>
-						<svg
-							viewBox={`0 0 ${box} ${size + labelHeight + 6}`}
-							width={box}
-							height={size + labelHeight + 6}
-						>
-							<title>{siteName(site)}</title>
-							<g transform={`translate(${(box - size) / 2} 0)`}>
-								<circle
-									cx={r}
-									cy={r}
-									r={r - 2}
-									className="fill-sunk stroke-line-strong"
-									strokeWidth={2}
-								/>
-								{site.applications.map((a, j) => {
-									const p = places[j] as { x: number; y: number };
-									return star(site, a, p.x, p.y);
-								})}
-							</g>
-							<SiteLabel site={site} x={box / 2} y={size + 6} />
-						</svg>
-					</li>
-				);
-			})}
-		</ul>
 	);
 }
