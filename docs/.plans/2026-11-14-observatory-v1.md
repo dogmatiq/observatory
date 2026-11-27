@@ -965,7 +965,7 @@ needs:
   dogmatiq/dogma#233, accepted for Dogma 1.0.0, which makes every identity name start with a letter or a digit, so
   that no name can be `-`.
   Done: `web/lib/route.ts` has the addresses, and `/-/fixture`, `/-/terms`, `/-/review` and `/-/vitals` are the
-  pages for development (all removed by 28 Nov, for the first release). The API is `GET /-/api/clusters`, which with the query parameters `site` and `application`
+  pages for development. They are all removed for the first release. The API is `GET /-/api/clusters`, which with the query parameters `site` and `application`
   gives the clusters of one installation, and `GET /-/api/installations`, which the keys or the names of a site and an
   application filter, with the nil UUID as the key of no site; a name's page asks for both kinds of name and tells them
   apart. The demo serves its tunnel at `/-/tunnel`. The page's files are under `/-/`, and the dev server serves the

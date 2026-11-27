@@ -23,7 +23,14 @@ pages as they are now:
   review is with to read;
 - the `compare` field of an explainer's notes and paragraphs, and the
   `Comparison` that shows it, in `web/components/Explainer.tsx`, which put the
-  cluster view's words under another view's for the reviewer to compare.
+  cluster view's words under another view's for the reviewer to compare;
+- the other parts of the explainers that only the page used: an `Explained`
+  whose card is its explainer's own copy when it is given none, the `whiches`
+  and `variants` lists in `web/components/explainers.tsx`, and the export of
+  `handlerExplainerOf` and `compactExplainerOf`.
+
+`git show bb6d8d8` shows every change that took the page out, including the
+prototype comparison page, which is not needed for a review.
 
 The page draws the real components with made-up data, such as the fixtures in
 `web/fixtures`, so that every state can be shown.
