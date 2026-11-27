@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { installationOf } from "../fixtures/sky.ts";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { installationOf, type SkySite } from "../fixtures/sky.ts";
 import { nounFor } from "../lib/format.ts";
-import { StarField } from "./StarField.tsx";
 
 /**
  * The numbers of applications that the timelapse shows, one for each of its
@@ -14,12 +13,18 @@ const steps = [
 ];
 
 /**
- * UniverseTimelapse plays the universe view of an installation as it grows,
+ * UniverseTimelapse plays a sky of the universe view, which `sky` draws, of an
+ * installation as it grows,
  * from one application to the largest that the Observatory is designed for,
  * one step a second, with a control to pause it and a slider to move through
  * it. It is for the design review.
  */
-export function UniverseTimelapse() {
+export function UniverseTimelapse({
+	sky,
+}: {
+	/** Draws the sky of an installation. */
+	sky: (sites: SkySite[]) => ReactNode;
+}) {
 	const [step, setStep] = useState(0);
 	const [playing, setPlaying] = useState(false);
 	const count = steps[step] as number;
@@ -78,7 +83,7 @@ export function UniverseTimelapse() {
 					{nounFor(handlers, "handler", "handlers")}
 				</span>
 			</div>
-			<StarField sites={sites} />
+			{sky(sites)}
 		</div>
 	);
 }

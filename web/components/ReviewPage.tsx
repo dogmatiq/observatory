@@ -6,7 +6,6 @@ import {
 	siteOf,
 	withSignal,
 } from "../fixtures/site.ts";
-import { middleSky } from "../fixtures/sky.ts";
 import { cn } from "../lib/cn.ts";
 import { Covered } from "../lib/distrust.tsx";
 import { LiveData } from "../lib/live.tsx";
@@ -34,6 +33,7 @@ import {
 } from "./Overview.tsx";
 import { PageTrail } from "./PageTrail.tsx";
 import { panelClasses } from "./Popover.tsx";
+import { Pulsars } from "./Pulsars.tsx";
 import { Choices, Part, Review, State, Tile } from "./review.tsx";
 import {
 	ApplicationsTile,
@@ -44,7 +44,7 @@ import {
 	SiteOverview,
 	SiteTotals,
 } from "./SiteView.tsx";
-import { StarField } from "./StarField.tsx";
+import { StarTrails } from "./StarTrails.tsx";
 import { noSignalFromEngine } from "./statuses.ts";
 import { TitleBar } from "./TitleBar.tsx";
 import { UniverseTimelapse } from "./UniverseTimelapse.tsx";
@@ -73,25 +73,39 @@ export function ReviewPage() {
 				<Part
 					step={0}
 					title="A sky that fills as the installation grows"
-					deciding="The idea of the view: a starfield of every handler, in which what belongs together is drawn together, and in which every star stays where it is as more appear."
+					deciding="The idea of the view: star trails, in which every handler circles one pole and each site is a ring; pulsars, in which every handler pulses at its own pace in galaxies of sites; or those pulsars seen through a telescope, which turns every nine seconds from the whole sky to an application with no signal or with failing messages, to the busiest applications, and to each site; and, in either, that every star is a real handler, that what belongs together is drawn together, and that the sky fills as more appear, with no point at which it turns into something else."
 					notDeciding="What, if anything, a star's color says about its handler's state, which comes later; whether anything else is on the page; how the view gets from the sky to a site or an application; whether names or counts appear at all."
-					note="A star's size and brightness grow with how many messages its handler handles per minute, on a scale that is the same for every installation. Its place comes from its own key, its application's and its site's, so it stays put as the sky fills. A handler with failing messages is orange, and the stars of an application with no signal are red, so a site that is down would be a red galaxy. The view is fitted to the stars that there are, so a small installation is seen up close, and the view draws back, smoothly, as the sky fills. Some stars twinkle."
+					note="Both are painted on a canvas, so that thousands of stars move smoothly. A star's brightness grows with how many messages its handler handles per minute, on a scale that is the same for every installation. A handler with failing messages is orange, and the stars of an application with no signal are red, so an outage shows as a red band of a ring, or a red cluster or galaxy. Press Play, or drag the slider: from one application to about five hundred and fifty."
 				>
 					<State
-						label="An installation growing from one application to the largest"
-						note="Press Play, or drag the slider: from one application to about five hundred and fifty. New stars fade in where they belong, and the view draws back to fit them; nothing moves to make room, except that a new galaxy nudges any that it is too close to."
-						recommendation="Approve. A single application is a small, bright cluster in a dark sky, and the sky fills, galaxy by galaxy, as the installation grows, with no point at which it turns into something else."
+						label="Star trails"
+						note="A long-exposure photograph of the sky: the stars turn once in ten minutes around the middle, and leave trails. Each site is a ring, in the order of the sites' keys, and the rings share out the sky, moving smoothly when a site is added. Each application holds an arc of its site's ring, at an angle that comes from its key."
+						recommendation="Approve. A few applications make a handful of glowing arcs, and a large installation fills the sky with rings, each a site, with nothing that jumps."
 						wide
 					>
-						<UniverseTimelapse />
+						<UniverseTimelapse sky={(sites) => <StarTrails sites={sites} />} />
 					</State>
-					<State
-						label="Production and staging, where one application in staging has no signal"
-						note="Staging's stars are fainter, because it is quieter. cards has no signal in staging, so its cluster is red. Each application sits at the same place in both galaxies, because its place comes from its own key."
-						wide
-					>
-						<StarField sites={middleSky} />
-					</State>
+					<Choices
+						of="A"
+						title="the sky"
+						framed={false}
+						choices={[
+							[
+								"Pulsars, in galaxies of sites",
+								<UniverseTimelapse
+									key="pulsars"
+									sky={(sites) => <Pulsars sites={sites} />}
+								/>,
+							],
+							[
+								"Pulsars, seen through a telescope that turns from one point of interest to the next",
+								<UniverseTimelapse
+									key="telescope"
+									sky={(sites) => <Pulsars sites={sites} tour />}
+								/>,
+							],
+						]}
+					/>
 				</Part>
 			</Tile>
 
