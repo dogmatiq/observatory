@@ -541,6 +541,12 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   from the moment that the box opens, and its caret shows where it is. A border
   and a ring would tell a reader nothing more._
 
+- A button has the arrow cursor, as the browser and Tailwind leave it. The hand
+  is for what goes somewhere else, such as a link or a star of the survey.
+
+  _Why: it is the browser's own convention, so no element has a cursor to
+  remember to set._
+
 - A list says that it is one, with `role="list"` on its element.
 
   _Why: Tailwind removes the markers of lists, and VoiceOver in Safari then

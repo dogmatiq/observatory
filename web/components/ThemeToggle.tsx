@@ -25,7 +25,7 @@ export function ThemeToggle() {
 	return (
 		<button
 			type="button"
-			className="inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-line-subtle bg-surface-raised px-[9px] py-[5px] text-xs text-foreground-subtle hover:border-line"
+			className="inline-flex items-center gap-1.5 rounded-control border border-line-subtle bg-surface-raised px-[9px] py-[5px] text-xs text-foreground-subtle hover:border-line"
 			aria-label={title}
 			onClick={cycle}
 		>

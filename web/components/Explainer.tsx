@@ -108,7 +108,7 @@ export function Explainable({
 				<button
 					type="button"
 					aria-label={`Explain the ${label}`}
-					className="absolute z-20 flex size-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface-raised opacity-0 transition-[opacity,transform] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:scale-110 pointer-coarse:opacity-100 motion-reduce:transition-none"
+					className="absolute z-20 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface-raised opacity-0 transition-[opacity,transform] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:scale-110 pointer-coarse:opacity-100 motion-reduce:transition-none"
 					style={{ left: at.x, top: at.y, color: ink }}
 					onClick={explain}
 				>
@@ -750,7 +750,7 @@ export function Explainer({
 				type="button"
 				tabIndex={-1}
 				aria-hidden="true"
-				className="fixed inset-0 cursor-default"
+				className="fixed inset-0"
 				onClick={() => {
 					if (!window.getSelection()?.toString()) {
 						onClose();
@@ -761,7 +761,7 @@ export function Explainer({
 				ref={close}
 				type="button"
 				aria-label="Close"
-				className="fixed top-4 right-4 z-10 flex size-8 cursor-pointer items-center justify-center rounded-control bg-surface/80 text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
+				className="fixed top-4 right-4 z-10 flex size-8 items-center justify-center rounded-control bg-surface/80 text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
 				onClick={onClose}
 			>
 				<svg
@@ -1271,7 +1271,7 @@ function Markers({
 						type="button"
 						key={d.note.at + d.note.text}
 						aria-label={`${numbers[i]}: ${d.note.text}`}
-						className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer"
+						className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2"
 						style={{ left: at.x, top: at.y }}
 						onPointerEnter={() => onActive(i)}
 						onPointerLeave={() => onActive(undefined)}
@@ -1317,7 +1317,7 @@ function Legend({
 					<button
 						type="button"
 						className={cn(
-							"flex w-full cursor-pointer items-start gap-2.5 text-left text-[16px] leading-[18px] transition-colors duration-150 [font-family:var(--font-hand)] tracking-[-0.03em]",
+							"flex w-full items-start gap-2.5 text-left text-[16px] leading-[18px] transition-colors duration-150 [font-family:var(--font-hand)] tracking-[-0.03em]",
 							active === undefined
 								? "text-foreground-subtle"
 								: active === i
