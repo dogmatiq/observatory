@@ -41,7 +41,7 @@ test("the applications at no site come first, with no heading, and then each sit
 	];
 	const sections = [unsited, first, second];
 	expect(sections.map((s) => s.getAttribute("aria-label"))).toEqual([
-		"Applications at no site",
+		"Applications",
 		"eu-west",
 		"us-east",
 	]);

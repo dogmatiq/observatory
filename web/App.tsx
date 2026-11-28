@@ -368,11 +368,12 @@ function ApplicationAtSite({
 
 /**
  * atSite returns the name of an application, and the site that it runs at, as
- * words.
+ * words. An application at no site is named alone, because no site is not a
+ * place to be at.
  */
 function atSite(application: string | undefined, site: Site | undefined) {
 	return site === undefined
-		? `${application} at no site`
+		? `${application}`
 		: `${application} at ${site.name}`;
 }
 

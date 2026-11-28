@@ -40,7 +40,7 @@ export function SitesPage({
 			) : (
 				<div className="grid gap-8">
 					{unsited && (
-						<section aria-label="Applications at no site">
+						<section aria-label="Applications">
 							<ErrorBoundary>
 								<CompactDigests data={unsited} alert="icon" explained />
 							</ErrorBoundary>

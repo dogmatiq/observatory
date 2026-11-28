@@ -1148,14 +1148,11 @@ export function describe(o: Observation, total: number): Part[] {
 		case "disturbance": {
 			const heading = `Disturbance No. ${o.number}: `;
 			if (o.app === undefined) {
-				const where: Part[] = o.site
-					? ["the ", { text: o.site, href: sitePath(o.siteKey) }, " site"]
-					: [
-							{
-								text: "the applications at no site",
-								href: sitePath(undefined),
-							},
-						];
+				const where: Part[] = [
+					"the ",
+					{ text: o.site, href: sitePath(o.siteKey) },
+					" site",
+				];
 				return o.over
 					? [
 							heading,

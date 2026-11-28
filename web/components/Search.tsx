@@ -217,7 +217,7 @@ function placesToSearch(places: Places | undefined): SearchResult[] {
 	for (const app of places.unsited) {
 		out.push({
 			label: app.name,
-			detail: "application at no site",
+			detail: "application",
 			href: applicationAtSitePath(undefined, app.key),
 			icon: "application",
 			keys: [app.key],

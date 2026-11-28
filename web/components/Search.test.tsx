@@ -70,7 +70,7 @@ test("it finds a site or an application by its key", () => {
 	expect(options()).toEqual(["billingapplication at eu-west"]);
 
 	type("r-key");
-	expect(options()).toEqual(["reportsapplication at no site"]);
+	expect(options()).toEqual(["reportsapplication"]);
 });
 
 test("the arrow keys choose a place, and Enter goes to it", () => {

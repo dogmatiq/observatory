@@ -784,6 +784,13 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   can't be taken for part of a site. The way to the page that is open is
   unfolded, and its row is marked. It lists only pages that exist.
 
+- No page says "at no site". An application that has no site is named alone,
+  without a place, and the applications that have none are never treated as a
+  site: the survey notes each of them as a disturbance of its own, however many
+  are silent.
+
+  _Why: no site is not a place, so nothing is at it.
+
 - The explorer works from the keyboard as a tree: Tab reaches it once, the
   arrow keys move between rows and fold and unfold them, Home and End go to the
   ends, and Enter follows a row. The page that a row leads to gives that row

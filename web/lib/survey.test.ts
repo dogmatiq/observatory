@@ -69,6 +69,21 @@ describe("Register", () => {
 		expect(now.map((d) => [d.app, d.number])).toEqual([["c", 1]]);
 	});
 
+	test("the applications at no site are each a disturbance of their own, however many are silent, because they are not a site", () => {
+		const register = new Register(1000);
+		const unsited: SkySite[] = [
+			{ applications: ["a", "b", "c"].map((k) => app(k, false)) },
+		];
+
+		const now = disturbances(register.observe(unsited, 0));
+
+		expect(now.map((d) => [d.app, d.number])).toEqual([
+			["a", 1],
+			["b", 2],
+			["c", 3],
+		]);
+	});
+
 	test("a disturbance whose signal returns is noted as over until it has lingered", () => {
 		const register = new Register(1000);
 		register.observe(staging("a"), 0);

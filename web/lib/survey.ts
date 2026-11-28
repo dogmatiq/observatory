@@ -13,20 +13,36 @@ export type Observation = Disturbance | Failing | Busy;
 /**
  * Disturbance is an application, or a whole site, with no signal. It has a
  * number, which it keeps for as long as it lasts, however it grows, and which
- * is never given to another.
+ * is never given to another. A disturbance of a whole site always has a site,
+ * because the applications at no site are not a site.
  */
-export interface Disturbance {
+export type Disturbance = ApplicationDisturbance | SiteDisturbance;
+
+/** ApplicationDisturbance is an application with no signal. */
+export interface ApplicationDisturbance extends DisturbanceFacts {
+	/** Its site, which is undefined for an application at no site. */
+	site: string | undefined;
+	siteKey: string | undefined;
+
+	app: string;
+	appKey: string;
+}
+
+/** SiteDisturbance is a whole site with no signal from most of its applications. */
+export interface SiteDisturbance extends DisturbanceFacts {
+	site: string;
+	siteKey: string;
+	app: undefined;
+	appKey: undefined;
+}
+
+/** DisturbanceFacts is what every disturbance has. */
+interface DisturbanceFacts {
 	kind: "disturbance";
 
 	/** The key of its application at its site, or of its site alone. */
 	id: string;
 	number: number;
-	site: string | undefined;
-	siteKey: string | undefined;
-
-	/** Its application's name, or nothing for a disturbance of a whole site. */
-	app: string | undefined;
-	appKey: string | undefined;
 
 	/** The IDs of the stars that it is about. */
 	stars: string[];
@@ -91,7 +107,8 @@ export interface Busy {
  *   takes the lowest number of those that it replaces. It stays a disturbance
  *   of the whole site while at least two of them have no signal. When only one
  *   is left, it becomes that application's disturbance again, which keeps the
- *   site's number.
+ *   site's number. The applications at no site are not a site, so each of them
+ *   is always a disturbance of its own.
  * - Once the signal returns, a disturbance is still noted, as over, for
  *   `linger` milliseconds. If the signal goes again in that time, it is the
  *   same disturbance, with the same number.
@@ -117,6 +134,7 @@ export class Register {
 			const key = keyOf(site);
 			const silent = site.applications.filter((a) => !a.signal);
 			const wide =
+				site.site !== undefined &&
 				silent.length >= 2 &&
 				(this.known.has(key) || silent.length * 2 >= site.applications.length);
 
@@ -129,18 +147,10 @@ export class Register {
 				this.known.set(`${key}/${last.key}`, { number: whole.number });
 			}
 
-			const disturbance = (
-				id: string,
-				app: SkyApplication | undefined,
-				apps: SkyApplication[],
-			): Disturbance => ({
+			const facts = (id: string, apps: SkyApplication[]): DisturbanceFacts => ({
 				kind: "disturbance",
 				id,
 				number: 0,
-				site: site.site?.name,
-				siteKey: site.site?.key,
-				app: app?.name,
-				appKey: app?.key,
 				stars: apps.flatMap((a) =>
 					a.handlers.map((h) => `${key}/${a.key}/${h.name}`),
 				),
@@ -150,7 +160,7 @@ export class Register {
 				recurred: false,
 			});
 
-			if (wide) {
+			if (wide && site.site !== undefined) {
 				// The whole site takes the lowest number of the disturbances of
 				// its applications that it replaces.
 				const replaced = [...this.known.entries()].filter(([id]) =>
@@ -163,11 +173,23 @@ export class Register {
 				for (const [id] of replaced) {
 					this.known.delete(id);
 				}
-				seen.set(key, disturbance(key, undefined, silent));
+				seen.set(key, {
+					...facts(key, silent),
+					site: site.site.name,
+					siteKey: site.site.key,
+					app: undefined,
+					appKey: undefined,
+				});
 			} else {
 				for (const app of silent) {
 					const id = `${key}/${app.key}`;
-					seen.set(id, disturbance(id, app, [app]));
+					seen.set(id, {
+						...facts(id, [app]),
+						site: site.site?.name,
+						siteKey: site.site?.key,
+						app: app.name,
+						appKey: app.key,
+					});
 				}
 			}
 		}
@@ -194,14 +216,9 @@ export class Register {
 				this.known.delete(id);
 				continue;
 			}
-			const d = lastOf(sites, id);
+			const d = lastOf(sites, id, k);
 			if (d) {
-				over.push({
-					...d,
-					number: k.number,
-					over: true,
-					recurred: k.recurred ?? false,
-				});
+				over.push(d);
 			}
 		}
 
@@ -258,43 +275,49 @@ export class Register {
 
 /**
  * lastOf returns a disturbance whose signal has returned, as the sky now has
- * it: its application, or its whole site, if it is still in the sky.
+ * it, with the number that it is known by: its application, or its whole site,
+ * if it is still in the sky.
  */
 function lastOf(
 	sites: SkySite[],
 	id: string,
-): Omit<Disturbance, "number" | "over" | "recurred"> | undefined {
+	known: { number: number; recurred?: boolean },
+): Disturbance | undefined {
 	for (const site of sites) {
 		const key = keyOf(site);
 		const of = site.applications.length;
 		const silent = site.applications.filter((a) => !a.signal).length;
-		if (id === key) {
+		const facts = (stars: string[]): DisturbanceFacts => ({
+			kind: "disturbance",
+			id,
+			number: known.number,
+			stars,
+			silent,
+			of,
+			over: true,
+			recurred: known.recurred ?? false,
+		});
+		if (id === key && site.site !== undefined) {
 			return {
-				kind: "disturbance",
-				id,
-				site: site.site?.name,
-				siteKey: site.site?.key,
+				...facts(
+					site.applications.flatMap((a) =>
+						a.handlers.map((h) => `${key}/${a.key}/${h.name}`),
+					),
+				),
+				site: site.site.name,
+				siteKey: site.site.key,
 				app: undefined,
 				appKey: undefined,
-				stars: site.applications.flatMap((a) =>
-					a.handlers.map((h) => `${key}/${a.key}/${h.name}`),
-				),
-				silent,
-				of,
 			};
 		}
 		for (const app of site.applications) {
 			if (id === `${key}/${app.key}`) {
 				return {
-					kind: "disturbance",
-					id,
+					...facts(app.handlers.map((h) => `${key}/${app.key}/${h.name}`)),
 					site: site.site?.name,
 					siteKey: site.site?.key,
 					app: app.name,
 					appKey: app.key,
-					stars: app.handlers.map((h) => `${key}/${app.key}/${h.name}`),
-					silent,
-					of,
 				};
 			}
 		}
