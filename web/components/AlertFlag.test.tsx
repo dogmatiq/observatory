@@ -33,7 +33,7 @@ test("a flag of a status that qualifies the figures is grey, and its tooltip say
 	render(<AlertFlag statuses={[someNodesReport]} />);
 
 	const flag = flagOf(someNodesReport.text);
-	expect(flag.className).toContain("text-fg-soft");
+	expect([...flag.classList]).toContain("text-foreground-subtle");
 	expect(await tipOf(flag)).toBe(someNodesReport.text);
 });
 
@@ -41,7 +41,7 @@ test("a flag of two statuses is red if either says that something is wrong, and 
 	render(<AlertFlag statuses={[rateLost, noSignalFromNodes]} />);
 
 	const flag = flagOf(`${rateLost.text} ${noSignalFromNodes.text}`);
-	expect(flag.className).toContain("text-bad");
+	expect(flag.className).toContain("text-critical");
 	expect(await tipOf(flag)).toBe(`${rateLost.text}${noSignalFromNodes.text}`);
 });
 
@@ -57,7 +57,9 @@ test("the events tile has a flag only while only some nodes report it", () => {
 			data={{ ...overview, events: { ...overview.events, coverage: 0.5 } }}
 		/>,
 	);
-	expect(flagOf(someNodesReport.text).className).toContain("text-fg-soft");
+	expect([...flagOf(someNodesReport.text).classList]).toContain(
+		"text-foreground-subtle",
+	);
 });
 
 test("the cluster tile has a red flag while no nodes are sending a signal", () => {
@@ -68,7 +70,7 @@ test("the cluster tile has a red flag while no nodes are sending a signal", () =
 		/>,
 	);
 
-	expect(flagOf(noSignalFromNodes.text).className).toContain("text-bad");
+	expect(flagOf(noSignalFromNodes.text).className).toContain("text-critical");
 });
 
 test("a handler digest has a flag only while only some nodes report it", () => {
@@ -77,7 +79,9 @@ test("a handler digest has a flag only while only some nodes report it", () => {
 	expect(screen.queryByText(someNodesReport.text)).toBeNull();
 
 	rerender(<HandlerDigest handler={{ ...handler, coverage: 0.5 }} />);
-	expect(flagOf(someNodesReport.text).className).toContain("text-fg-soft");
+	expect([...flagOf(someNodesReport.text).classList]).toContain(
+		"text-foreground-subtle",
+	);
 });
 
 test("the site's events tile has a flag while only some applications report it", () => {
@@ -85,7 +89,7 @@ test("the site's events tile has a flag while only some applications report it",
 	const events = site.events as NonNullable<SiteData["events"]>;
 	render(<SiteEventsTile data={site} events={{ ...events, coverage: 0.5 }} />);
 
-	expect(flagOf(someApplicationsReport.text).className).toContain(
-		"text-fg-soft",
+	expect([...flagOf(someApplicationsReport.text).classList]).toContain(
+		"text-foreground-subtle",
 	);
 });

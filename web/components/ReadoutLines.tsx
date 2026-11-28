@@ -28,8 +28,8 @@ export function useReadoutPlace() {
  *
  * The figure and the share are the measurement, so they are in the color of the
  * chart or the bar that is pointed at: the color of the readout's subsystem, if
- * it has one, or else of the card's. The rest is muted: the thing that the
- * measurement is of, its unit, its label and how long ago it was.
+ * it has one, or else of the card's. The rest is in `foreground-subtlest`: the
+ * thing that the measurement is of, its unit, its label and how long ago it was.
  *
  * It is what a pointer shows, and the same figures are given as text elsewhere,
  * so it is hidden from assistive technology by whatever holds it.
@@ -38,7 +38,7 @@ export function ReadoutLines({ readout }: { readout: Readout }) {
 	return (
 		<>
 			{readout.subject !== undefined && (
-				<span className="text-muted">{readout.subject}</span>
+				<span className="text-foreground-subtlest">{readout.subject}</span>
 			)}
 			<span
 				className={cn(
@@ -47,21 +47,26 @@ export function ReadoutLines({ readout }: { readout: Readout }) {
 				)}
 			>
 				{readout.label !== undefined && (
-					<span className="font-normal text-muted">{readout.label} </span>
+					<span className="font-normal text-foreground-subtlest">
+						{readout.label}{" "}
+					</span>
 				)}
 				{readout.figure}
 				{readout.unit !== undefined && (
-					<span className="font-normal text-muted"> {readout.unit}</span>
+					<span className="font-normal text-foreground-subtlest">
+						{" "}
+						{readout.unit}
+					</span>
 				)}
 				{readout.share !== undefined && (
 					<>
-						<span className="font-normal text-muted">, </span>
+						<span className="font-normal text-foreground-subtlest">, </span>
 						{readout.share}
 					</>
 				)}
 			</span>
 			{readout.age !== undefined && (
-				<span className="text-muted">{readout.age}</span>
+				<span className="text-foreground-subtlest">{readout.age}</span>
 			)}
 		</>
 	);

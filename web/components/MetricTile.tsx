@@ -18,8 +18,8 @@ import { type Subsystem, subsystemColors } from "./subsystems.ts";
  * page by a shadow.
  */
 export const cardClasses =
-	"relative overflow-hidden rounded-card bg-panel text-fg";
-export const raisedClasses = "[box-shadow:var(--shadow-raised)]";
+	"relative overflow-hidden rounded-card bg-surface-raised text-foreground";
+export const raisedClasses = "shadow-raised";
 
 /**
  * What a card looks like when it is in an error state: raised, with an accent along
@@ -27,15 +27,15 @@ export const raisedClasses = "[box-shadow:var(--shadow-raised)]";
  */
 export const accentClasses = {
 	failing:
-		"[box-shadow:inset_0_3px_0_var(--color-failing),var(--shadow-raised)]",
-	bad: "[box-shadow:inset_0_3px_0_var(--color-bad),var(--shadow-raised)]",
+		"[box-shadow:inset_0_3px_0_var(--dq-color-warning),var(--dq-shadow-raised)]",
+	bad: "[box-shadow:inset_0_3px_0_var(--dq-color-critical),var(--dq-shadow-raised)]",
 };
 
 /**
  * How a card that is a link looks when it is pointed at: it is outlined.
  */
 export const linkedCardClasses =
-	"no-underline hover:[box-shadow:var(--shadow-raised-pointed)] hover:no-underline";
+	"no-underline hover:ring-1 hover:ring-line-subtle hover:no-underline";
 
 /**
  * MetricTile is one of the three tiles at the top of the cluster view. It shows
@@ -118,7 +118,7 @@ export function MetricTile({
 	const content = (
 		<ReadoutContext.Provider value={setReadout}>
 			<div className="flex items-center justify-between gap-3">
-				<span className="self-start text-4xl leading-none font-bold tracking-[-0.02em] tabular-nums">
+				<span className="self-start text-4xl leading-none font-semibold tracking-[-0.02em] tabular-nums">
 					{value}
 				</span>
 				<div className="flex items-center gap-2.5">
@@ -137,7 +137,7 @@ export function MetricTile({
 					</span>
 				</div>
 			</div>
-			<span className="relative z-10 mt-1 min-h-[calc(2*1.5em)] text-sm text-muted">
+			<span className="relative z-10 mt-1 min-h-[calc(2*1.5em)] text-sm text-foreground-subtlest">
 				{particulars}
 			</span>
 			<Presence>
@@ -169,7 +169,7 @@ export function MetricTile({
  * counts, which stand out from the rest.
  */
 export function Noun({ children }: { children: ReactNode }) {
-	return <span className="text-fg">{children}</span>;
+	return <span className="text-foreground">{children}</span>;
 }
 
 /**
@@ -184,16 +184,16 @@ const holdTime = 1000;
  */
 const setApart = {
 	failing: {
-		ink: "text-failing",
+		ink: "text-warning",
 		spoken: (n: number) => ` and ${countOf(n, "message", "messages")} failing`,
 	},
 	"no-signal-applications": {
-		ink: "text-bad",
+		ink: "text-critical",
 		spoken: (n: number) =>
 			` and ${countOf(n, "application", "applications")} with no signal`,
 	},
 	"no-signal-nodes": {
-		ink: "text-bad",
+		ink: "text-critical",
 		spoken: (n: number) => ` and ${countOf(n, "node", "nodes")} with no signal`,
 	},
 } as const;
@@ -372,7 +372,7 @@ function SetApart({
  */
 export function Alarm({ children }: { children: ReactNode }) {
 	return (
-		<span className="text-bad transition-colors duration-300 motion-reduce:transition-none">
+		<span className="text-critical transition-colors duration-300 motion-reduce:transition-none">
 			{children}
 		</span>
 	);

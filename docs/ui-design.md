@@ -55,8 +55,9 @@ The page uses these words with these meanings, and no other word for them.
   name that is cut short, or the status of an alert flag.
 
 - **Readout**: at most two short lines beside a card's icon that say what is at
-  the place on the card's chart or bar that is pointed at: the thing, in the
-  muted color, over its measurement, in the color of the chart or the bar.
+  the place on the card's chart or bar that is pointed at: the thing, in
+  `foreground-subtlest`, over its measurement, in the color of the chart or the
+  bar.
 
 - **Annotation**: hand-lettered words, with a hand-drawn arrow, that point at one
   part of a figure or a card and say what that part is, such as the labels of the
@@ -500,30 +501,70 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 
 ## Look
 
+- The colors, the fonts of text and code, and the card shadow are the design
+  tokens of the dogmatiq/branding repository, and a color here is named by its
+  token, so that `critical` is `--dq-color-critical`. `web/tokens.css` and
+  `web/tailwind.css` are copies of that repository's files, and are changed only
+  by copying them again. The pictures have colors of their own: the survey's
+  sky, the moon, the red and cyan of the glitch, and the highlighter of the
+  explainers.
+
+  _Why: one source for the colors, so that Dogmatiq's interfaces look alike and
+  a change of color is made once._
+
+  - Text is `foreground`, `foreground-subtle` for supporting text, or
+    `foreground-subtlest` for less important text, such as units, labels and the
+    punctuation of a handler's name.
+  - `foreground-obscured` is for what the reader can do without: a handler
+    digest's figure that is zero, a separator, the rule of the wordmark's
+    lockup, a bar's segment for the rest of its parts or for a node whose
+    workloads are unknown, and the heartbeat chart's line where there is no
+    node to measure, with the lens that searches it.
+  - The parts of a system have their `concept-` colors, `concept-cluster`,
+    `concept-queue`, `concept-stream` and one for each kind of handler. A kind's
+    color is used only on its icon.
+
+- Type, focus and links follow the interface guide of dogmatiq/branding. A
+  card's name, a heading and a figure are at weight 600, and a card's small
+  label at 500. Whatever has the keyboard's focus shows a ring of 2 pixels in
+  `accent`, 2 pixels away from it. A link in a line of text is underlined while
+  it is pointed at, 0.2 em below the text.
+
+  - A link that leads about the page, such as one in the explorer, the trail or
+    the survey's annotations, looks as its component says.
+
+- The search box's field departs from the interface guide and the component
+  notes of dogmatiq/branding: it has no border or fill of its own, and no focus
+  ring.
+
+  _Why: it is the only thing in the box that can have the focus, which it has
+  from the moment that the box opens, and its caret shows where it is. A border
+  and a ring would tell a reader nothing more._
+
 - A component behaves the same wherever it appears, however many of it a
   view has, such as the failing count, which ramps down to "+0", stays, and
   shrinks away on a grid of a hundred compact digests as on the queues tile. A view
   that has too many of something for its behavior to work changes the
   component, for every view, rather than leaving the behavior out.
 
-- Orange is for failing messages: the "+N" count after the count of
-  messages, and the accent along the top of a tile or digest that has them.
-  Red is for a judgment. The only one so far is that there is no signal: a
-  figure such as the 0 of "0 cluster nodes" or "Offline", and the accent along
-  the top of its tile or digest. Health Issues, when they come, are judgments
-  too.
+- Orange, which is `warning`, is for failing messages: the "+N" count after the
+  count of messages, and the accent along the top of a tile or digest that has
+  them. Red, which is `critical`, is for a judgment. The only one so far is
+  that there is no signal: a figure such as the 0 of "0 cluster nodes" or
+  "Offline", and the accent along the top of its tile or digest. Health Issues,
+  when they come, are judgments too.
 
   _Why: a failing message is data, a count above zero, and not a judgment; red
   would read as a health Issue._
 
 - A number whose part needs attention sets that part apart after it, as a
   smaller "+N" in the part's color.
-  - Failing messages are set apart in orange: "24 +1" means 24 messages that are
-    ready to be delivered now, and 1 more that is failing.
-  - Applications and nodes with no signal are set apart in red: "94 +2" on the
-    site view means 94 applications sending a signal and 2 more with none, and
-    "4 +1" on the cluster tile means 4 nodes sending a signal and 1 more with
-    none.
+  - Failing messages are set apart in orange, `warning`: "24 +1" means 24
+    messages that are ready to be delivered now, and 1 more that is failing.
+  - Applications and nodes with no signal are set apart in red, `critical`:
+    "94 +2" on the site view means 94 applications sending a signal and 2 more
+    with none, and "4 +1" on the cluster tile means 4 nodes sending a signal and
+    1 more with none.
   - A "+N" is always added to the number on its left, to make the total: "24 +1"
     is 25 messages.
   - The explainer's annotation of a "+N" says what it counts, such as "the
@@ -548,6 +589,17 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
     that something starts to need attention. Its sizes, and how it grows and
     shrinks, are in `SetApart` in `MetricTile.tsx`.
 
+- The failing "+N" is text in `warning`, which in the light color mode falls
+  short of the contrast that WCAG 2.2 asks of text of its size (1.4.3, level AA,
+  4.5:1 below 24 pixels). It is about 22 pixels after a tile's headline, 16
+  after a card's figure and 11 after a compact digest's, at a weight of 600, and
+  its contrast with the surfaces is 3.1:1 to 3.6:1. In the dark color mode it is
+  above 8:1.
+
+  _Why: the tokens have no orange that is both orange and 4.5:1, and the count
+  is orange to match the failing accent. The tokens advise against small text in
+  `warning`, so this is a departure from them too._
+
 - Every blurred number has a warning icon on its card whose tooltip says
   why, and each such status ends with "Numbers blur as they become less
   reliable." Every explainer ends with a footnote, under a thin line: "Numbers
@@ -561,8 +613,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 - How far a figure can be trusted is shown by blur and glitch, never by color.
   - A figure that can't be trusted at all is a blurred zero in its usual place,
     not words.
-  - A figure is red only when it is itself the judgment, such as the 0 of "0
-    cluster nodes".
+  - A figure is red, `critical`, only when it is itself the judgment, such as
+    the 0 of "0 cluster nodes".
   - "No signal" is shown by red words, or a red figure next to the number, and
     a red edge along the top of the card.
   - The cluster tile is the exception: its red top edge shows only when no
@@ -580,7 +632,7 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   it falls, glitches and lingers is in `HeartbeatChart.tsx`.
 
 - A page that has stopped being updated, because the Observatory can't be
-  reached, has a red alert flag in its title bar, before the color mode
+  reached, has a `critical` alert flag in its title bar, before the color mode
   control. It glitches as it appears, as a card's flag does, and its tooltip
   says "Updates have stopped arriving. This is the last data that arrived." A
   screen reader announces it.
@@ -605,7 +657,9 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 
 - The brand follows the Dogmatiq brand guide, in the dogmatiq/branding
   repository: the wordmark, its sizes and clear space, and its lockup with the
-  product's name.
+  product's name. The icons of the tab and of a phone's home screen,
+  `web/public/favicon.svg`, `favicon-32.png` and `apple-touch-icon.png`, are
+  copies of that repository's favicon files.
 
 ## Navigation
 

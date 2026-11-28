@@ -93,23 +93,27 @@ export function InfoCard({
 				</span>
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					{name !== undefined && (
-						<span className="truncate font-bold tracking-[0.04em] text-fg uppercase">
+						<span className="truncate font-semibold tracking-[0.04em] text-foreground uppercase">
 							{name}
 						</span>
 					)}
-					<span className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
+					<span className="text-2xs font-medium tracking-[0.08em] text-foreground-subtlest uppercase">
 						{kind}
 					</span>
 					{scope && (
-						<span className="text-fg-soft">
+						<span className="text-foreground-subtle">
 							{scope.preposition} the{" "}
-							<span className="font-semibold text-fg">{scope.name}</span>{" "}
+							<span className="font-semibold text-foreground">
+								{scope.name}
+							</span>{" "}
 							{scope.kind}
 							{scope.site !== undefined && (
 								<>
 									{" "}
 									at the{" "}
-									<span className="font-semibold text-fg">{scope.site}</span>{" "}
+									<span className="font-semibold text-foreground">
+										{scope.site}
+									</span>{" "}
 									site
 								</>
 							)}
@@ -122,17 +126,17 @@ export function InfoCard({
 			</div>
 
 			{children && (
-				<div className="flex flex-col gap-2 border-t border-line px-3.5 py-3 text-muted">
+				<div className="flex flex-col gap-2 border-t border-line-subtlest px-3.5 py-3 text-foreground-subtlest">
 					{children}
 				</div>
 			)}
 
 			{status && (
-				<div className="flex items-start gap-2.5 rounded-b-control border-t border-line bg-sunk px-3.5 py-3 text-fg-soft">
+				<div className="flex items-start gap-2.5 rounded-b-control border-t border-line-subtlest bg-surface-inset px-3.5 py-3 text-foreground-subtle">
 					<Icon
 						name={status.icon}
 						className={cn(
-							"mt-0.5 size-4 flex-none text-muted",
+							"mt-0.5 size-4 flex-none text-foreground-subtlest",
 							status.busy && "motion-safe:animate-[turn_2.4s_linear_infinite]",
 						)}
 					/>

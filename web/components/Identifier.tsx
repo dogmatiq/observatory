@@ -60,7 +60,7 @@ export function CopyButton({ value, what }: { value: string; what: string }) {
 			<button
 				ref={button}
 				type="button"
-				className="-m-1 inline-flex cursor-pointer rounded-control p-1 text-muted transition-colors duration-150 hover:bg-sunk hover:text-fg motion-reduce:transition-none"
+				className="-m-1 inline-flex cursor-pointer rounded-control p-1 text-foreground-subtlest transition-colors duration-150 hover:bg-surface-inset hover:text-foreground motion-reduce:transition-none"
 				aria-label={copied ? `Copied ${what}` : `Copy ${what}`}
 				onClick={copy}
 			>

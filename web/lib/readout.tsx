@@ -4,7 +4,7 @@ import type { Subsystem } from "../components/subsystems.ts";
 /**
  * Readout is what a card says about the place on its chart or its bar that is
  * pointed at, beside the card's icon. Its figure is the measurement there, which
- * is shown in the card's color, and the rest is shown in the muted color: the
+ * is shown in the card's color, and the rest in `foreground-subtlest`: the
  * unit of the figure, and how long ago the measurement was, for a chart of a
  * number; or the thing that the measurement is of, and a label that says what is
  * measured, for a chart of things, such as "node 3f8e2a10" over "heartbeat 3 s

@@ -976,7 +976,7 @@ export function Eyepiece({
  * until the eyepiece places it.
  */
 const annotationClasses =
-	"pointer-events-auto invisible absolute top-0 left-0 text-[15px] leading-[16px] tracking-[-0.03em] text-fg-soft [font-family:var(--font-hand)] [overflow-wrap:anywhere]";
+	"pointer-events-auto invisible absolute top-0 left-0 text-[15px] leading-[16px] tracking-[-0.03em] text-foreground-subtle [font-family:var(--font-hand)] [overflow-wrap:anywhere]";
 
 /**
  * Part is a piece of an annotation: words, or a name that is a link to its view.
@@ -1029,7 +1029,7 @@ export function AnnotationText({ parts }: { parts: Part[] }): ReactNode {
 				// biome-ignore lint/suspicious/noArrayIndexKey: the parts are in a fixed order
 				key={i}
 				href={part.href}
-				className="text-fg no-underline transition-[-webkit-text-stroke-width] duration-150 ease-out [-webkit-text-stroke:0_currentColor] hover:no-underline hover:[-webkit-text-stroke-width:0.45px] focus-visible:[-webkit-text-stroke-width:0.45px] motion-reduce:transition-none"
+				className="text-foreground no-underline transition-[-webkit-text-stroke-width] duration-150 ease-out [-webkit-text-stroke:0_currentColor] hover:no-underline hover:[-webkit-text-stroke-width:0.45px] focus-visible:[-webkit-text-stroke-width:0.45px] motion-reduce:transition-none"
 			>
 				{breakable(part.text)}
 			</a>

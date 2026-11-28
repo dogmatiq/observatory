@@ -92,7 +92,7 @@ export function HandlerDigest({
 						<Tooltip text={handler.name}>
 							<span
 								id={nameId}
-								className="min-w-0 truncate text-sm font-bold tracking-[0.04em] uppercase"
+								className="min-w-0 truncate text-sm font-semibold tracking-[0.04em] uppercase"
 							>
 								<HandlerName name={handler.name} />
 							</span>
@@ -100,7 +100,7 @@ export function HandlerDigest({
 					) : (
 						<NameLink
 							href={href}
-							className="text-sm font-bold tracking-[0.04em] uppercase"
+							className="text-sm font-semibold tracking-[0.04em] uppercase"
 						>
 							<Tooltip text={handler.name}>
 								<span id={nameId} className="min-w-0 truncate">
@@ -109,14 +109,14 @@ export function HandlerDigest({
 							</Tooltip>
 						</NameLink>
 					)}
-					<span className="flex min-w-0 items-center gap-3 text-2xs font-medium tracking-[0.08em] text-muted uppercase">
+					<span className="flex min-w-0 items-center gap-3 text-2xs font-medium tracking-[0.08em] text-foreground-subtlest uppercase">
 						<span className="min-w-0 truncate">
 							{handler.disabled ? `${handler.kind}, disabled` : handler.kind}
 							{handler.minimizesConcurrency && (
 								<Popover content={minimizesConcurrencyText}>
 									<span
 										data-minimizes-concurrency
-										className="ml-2 inline-block text-fg-soft"
+										className="ml-2 inline-block text-foreground-subtle"
 									>
 										<Icon
 											name="minimize-concurrency"
@@ -136,7 +136,7 @@ export function HandlerDigest({
 					<span
 						aria-hidden="true"
 						className={cn(
-							"pointer-events-none absolute top-0 right-full mr-2.5 grid bg-panel pl-6 text-right text-xs leading-snug whitespace-nowrap tabular-nums [mask-image:linear-gradient(to_right,transparent,black_1.25rem)] transition-opacity duration-200 ease-out motion-reduce:transition-none",
+							"pointer-events-none absolute top-0 right-full mr-2.5 grid bg-surface-raised pl-6 text-right text-xs leading-snug whitespace-nowrap tabular-nums [mask-image:linear-gradient(to_right,transparent,black_1.25rem)] transition-opacity duration-200 ease-out motion-reduce:transition-none",
 							readout ? "opacity-100" : "opacity-0",
 						)}
 					>
@@ -404,9 +404,9 @@ interface StatProps {
  * subsystem that the thing belongs to.
  */
 const iconColors: Partial<Record<IconName, string>> = {
-	command: "text-queues",
-	deadline: "text-queues",
-	event: "text-streams",
+	command: "text-concept-queue",
+	deadline: "text-concept-queue",
+	event: "text-concept-stream",
 };
 
 function Stat({ icon, number, after, label, end }: StatProps) {
@@ -419,7 +419,7 @@ function Stat({ icon, number, after, label, end }: StatProps) {
 			<span
 				className={cn(
 					"text-2xl leading-[1.2] tabular-nums transition-[color,font-weight] duration-500 motion-reduce:transition-none",
-					zero ? "font-medium text-faint" : "font-semibold",
+					zero ? "font-medium text-foreground-obscured" : "font-semibold",
 				)}
 			>
 				{icon && (
@@ -435,21 +435,21 @@ function Stat({ icon, number, after, label, end }: StatProps) {
 				<Trusted text={formatCompact(shown)} />
 				{after}
 			</span>
-			<span className="text-xs text-muted">{label}</span>
+			<span className="text-xs text-foreground-subtlest">{label}</span>
 		</div>
 	);
 }
 
 /**
- * HandlerName is the name of a handler, with its punctuation in the muted color,
- * the one of a number that is zero, so that the words of the name stand out.
+ * HandlerName is the name of a handler, with its punctuation in
+ * `foreground-subtlest`, so that the words of the name stand out.
  */
 function HandlerName({ name }: { name: string }) {
 	// Splitting on a group keeps what matched, which is at the odd positions.
 	return name.split(/([^\p{L}\p{N}]+)/u).map((part, i) =>
 		i % 2 === 1 ? (
 			// biome-ignore lint/suspicious/noArrayIndexKey: the parts have no identity but their positions
-			<span key={i} className="text-faint">
+			<span key={i} className="text-foreground-subtlest">
 				{part}
 			</span>
 		) : (

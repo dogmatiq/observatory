@@ -92,16 +92,10 @@ These apply to every task. Each is said once, here, and where it came from is in
 
 Each brief says what to do, what is already decided, what is James's to decide, and what done looks like.
 
-- **Branding.** Bring the page up to date with dogmatiq/branding, whose tokens and guides have changed since the page's
-  theme was taken from the prototype.
-  - Read the branding repository's main branch on GitHub, not a local clone that may be behind: `docs/interface.md`,
-    `docs/components.md`, `tokens/tokens.css`, `tokens/tailwind.css`, and above all `docs/migrations/observatory.md`,
-    which lists what to change in the Observatory, starting with `web/index.css`.
-  - The guide says that some token values differ from the page's. Render each page before and after, in light and dark,
-    and bring James the differences to approve before you commit them. The wordmark and its lockup in `TitleBar.tsx`
-    follow the brand guide already; check them again.
-  - Done: the page draws with the tokens, James has approved how it looks, the design doc's Look section names the
-    tokens where it names colors, and `make precommit` passes.
+- **The next copy of the branding theme.** Once
+  [dogmatiq/branding#10](https://github.com/dogmatiq/branding/pull/10), which darkens a field's placeholder, is merged,
+  copy `tokens/tokens.css` and `tokens/tailwind.css` from that repository's `main` over the ones in `web`.
+  - Done: the search box's placeholder has a contrast of at least 4.5:1 in light, and `make precommit` passes.
 - **A real engine.** Check the first release against runkit, through tenet, once runkit serves the metrics API, which
   James is adding. Until then, this task waits.
   - runkit must dial the Observatory's `/-/tunnel` through tenet and serve `EngineAPI` and `MetricsAPI` over it, at the
@@ -135,6 +129,16 @@ Each brief says what to do, what is already decided, what is James's to decide, 
     the pauses matter; the doc no longer promises them. (`Eyepiece.tsx`)
   - The faint stars behind the sky are always dimmer than a handler's star, but at a wide zoom a quiet handler's star
     can be smaller than the largest of them. (`Eyepiece.tsx`, `backdropOf`)
+  - The clouds of the day sky are meant to be white, with a shade of the tile's color under them, and only the shade
+    shows: `bg-white` produces nothing, because only the tokens' colors exist. (`Sky.tsx`, `Day`)
+  - The search box is meant to dim the page behind it as well as blur it, and only blurs it: `bg-black/40` produces
+    nothing, for the same reason. The component notes' dialog overlay is for a dialog drawn straight onto the page,
+    which the search box isn't. (`Search.tsx`)
+  - After the color mode changes, an explainer's "?" button keeps the color that its card's chart had in the other
+    mode, until the card is resized or drawn again. (`Explainer.tsx`, `Explainable`)
+  - For a viewer who asks for less motion, the survey's canvas, with the arrows in its margins, is drawn again only
+    when it is resized, so after the color mode changes the arrows keep the other mode's color. (`SkyCanvas.tsx`,
+    `Eyepiece.tsx`)
 - **The release.** Once the tasks above are done:
   - Write the changelog's entry for the first release, as the `maintaining-changelogs` skill says, from what a user
     would notice: the pages, the command and its environment variables, what it needs in front of it (a proxy that
@@ -1111,7 +1115,13 @@ needs:
   Brief: "A real engine" under "Handing off", near the top.
 - [ ] **Branding**: check the colour tokens and the other values that the UI takes from dogmatiq/branding against that
   repository again, because they have changed since they were last taken (said on 28 Nov), and bring the UI up to date.
-  Brief: "Branding" under "Handing off", near the top.
+  The tokens, the Tailwind theme and the icons are copies of that repository's `main` at `a4fd5f5`. James approved the
+  look on 29 Nov, with the interface guide's weights (600 for names and figures, 500 for labels), its focus ring and
+  the underline of a pointed-at link. He decided to keep the search box's field borderless, against the component
+  notes, which the design doc records. Left as they are, where the page differs from the guides and the migration guide
+  doesn't ask for a change: the colors of names and icons that lead about, the look of hovercards, text of 10 pixels in
+  the explainers, some line heights, and the literal colors of the pictures. The search box's placeholder has too
+  little contrast in light, which "The next copy of the branding theme", under "Remaining work", fixes.
 - [ ] **Release**: the changelog, a version and the release. Brief: "The release" under "Handing off", near the top.
 - Decided and built: a person browses by the application at a site. Its page's address is the application's key and the
   site, and it is what the clusters page links to. Each cluster that runs it is a drill-down beneath it, by the

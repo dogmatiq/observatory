@@ -32,13 +32,15 @@ export function LinksPage({
 	return (
 		<Page stopped={stopped}>
 			<h2 className="mb-4 text-lg font-semibold">{title}</h2>
-			{intro && <p className="mb-4 text-muted">{intro}</p>}
+			{intro && <p className="mb-4 text-foreground-subtlest">{intro}</p>}
 			<ul className="grid gap-2">
 				{links.map((link) => (
 					<li key={link.href}>
 						<a href={link.href}>{link.label}</a>
 						{link.detail && (
-							<span className="ml-2 text-muted">{link.detail}</span>
+							<span className="ml-2 text-foreground-subtlest">
+								{link.detail}
+							</span>
 						)}
 					</li>
 				))}

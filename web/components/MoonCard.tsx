@@ -39,7 +39,7 @@ export function MoonCard({
 				<>
 					{quote.moon ?? "Moon"}
 					{quote.moon && (
-						<span className="font-normal tracking-normal text-fg-soft normal-case">
+						<span className="font-normal tracking-normal text-foreground-subtle normal-case">
 							{" "}
 							the moon
 						</span>
@@ -53,8 +53,8 @@ export function MoonCard({
 			}}
 		>
 			<figure className="flex flex-col gap-2 text-2xs">
-				<blockquote className="border-l-2 border-line-strong pl-3">
-					<p className="whitespace-pre-line text-fg-soft italic">
+				<blockquote className="border-l-2 border-line-subtle pl-3">
+					<p className="whitespace-pre-line text-foreground-subtle italic">
 						{quote.text}
 					</p>
 				</blockquote>
@@ -64,15 +64,15 @@ export function MoonCard({
 						href={quote.url}
 						target="_blank"
 						rel="noreferrer"
-						className="text-fg-soft underline decoration-line-strong underline-offset-2 hover:text-fg"
+						className="text-foreground-subtle underline decoration-line-subtle underline-offset-2 hover:text-foreground"
 					>
 						{quote.work}
 					</a>
 				</figcaption>
 				{quote.translation && (
 					<>
-						<blockquote className="mt-1 border-l-2 border-line-strong pl-3">
-							<p className="whitespace-pre-line text-fg-soft">
+						<blockquote className="mt-1 border-l-2 border-line-subtle pl-3">
+							<p className="whitespace-pre-line text-foreground-subtle">
 								{quote.translation.text}
 							</p>
 						</blockquote>

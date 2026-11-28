@@ -154,7 +154,7 @@ export function cardExplainers(
 					atText: "19",
 					with: [
 						{ at: ":scope > article > span", atText: "messages" },
-						{ at: ".text-4xl .text-failing", atText: true, keepInk: true },
+						{ at: ".text-4xl .text-warning", atText: true, keepInk: true },
 					],
 					approach: "top-left",
 					dy: -40,
@@ -177,7 +177,7 @@ export function cardExplainers(
 					dy: -40,
 				},
 				{
-					at: ".text-4xl .text-failing",
+					at: ".text-4xl .text-warning",
 					text: "the number of messages that are failing",
 					side: "top",
 					wordsLeft: true,
@@ -222,7 +222,10 @@ export function cardExplainers(
 					when: { part: "div.h-2" },
 					text: (
 						<>
-							The <span className="font-semibold text-fg-soft">statements</span>{" "}
+							The{" "}
+							<span className="font-semibold text-foreground-subtle">
+								statements
+							</span>{" "}
 							application's engine spreads messages across several queues. An
 							even spread is better; a queue that holds more than its fair share
 							limits parallel throughput.
@@ -284,8 +287,8 @@ export function cardExplainers(
 	function handlerTitle(name: string, kind: HandlerKind) {
 		return (
 			<>
-				The <span className="font-semibold text-fg">{name}</span> {kind} in the{" "}
-				<ApplicationName application={atSite} />
+				The <span className="font-semibold text-foreground">{name}</span> {kind}{" "}
+				in the <ApplicationName application={atSite} />
 			</>
 		);
 	}
@@ -363,7 +366,7 @@ export function cardExplainers(
 					side: "top",
 				},
 				{
-					at: ".flex-wrap .text-failing",
+					at: ".flex-wrap .text-warning",
 					text: "the number of commands that are failing",
 					side: "right",
 					atText: true,
@@ -376,7 +379,7 @@ export function cardExplainers(
 					atText: "7",
 					with: [
 						{ at: ".flex-wrap", atText: "commands" },
-						{ at: ".flex-wrap .text-failing", atText: true, keepInk: true },
+						{ at: ".flex-wrap .text-warning", atText: true, keepInk: true },
 					],
 					approach: "above",
 					dy: -40,
@@ -473,7 +476,10 @@ export function cardExplainers(
 					when: { part: "div.h-2" },
 					text: (
 						<>
-							The <span className="font-semibold text-fg-soft">statements</span>{" "}
+							The{" "}
+							<span className="font-semibold text-foreground-subtle">
+								statements
+							</span>{" "}
 							application's engine spreads events across several event streams.
 							An even spread is better; a stream that holds more than its fair
 							share limits parallel throughput.
@@ -502,13 +508,13 @@ export function cardExplainers(
 					atText: String(overview.cluster.nodes.length),
 					with: [
 						{ at: ":scope > article > span", atText: "cluster nodes" },
-						{ at: ".text-4xl .text-bad", atText: true, keepInk: true },
+						{ at: ".text-4xl .text-critical", atText: true, keepInk: true },
 					],
 					approach: "top-left",
 					dy: -40,
 				},
 				{
-					at: ".text-4xl .text-bad",
+					at: ".text-4xl .text-critical",
 					text: "the number of nodes with no signal",
 					side: "top",
 					atText: true,
@@ -548,8 +554,8 @@ export function cardExplainers(
 			label: "aggregate digest",
 			title: (
 				<>
-					The <span className="font-semibold text-fg">account</span> aggregate
-					in the <ApplicationName application={atSite} />
+					The <span className="font-semibold text-foreground">account</span>{" "}
+					aggregate in the <ApplicationName application={atSite} />
 				</>
 			),
 			width: 360,
@@ -572,7 +578,7 @@ export function cardExplainers(
 					with: [{ at: ".flex-col .text-xs", atText: "instances" }],
 				},
 				{
-					at: ".ml-auto .text-2xl .text-failing",
+					at: ".ml-auto .text-2xl .text-warning",
 					text: "the number of commands that are failing",
 					side: "right",
 					atText: true,
@@ -585,7 +591,7 @@ export function cardExplainers(
 					atText: "7",
 					with: [
 						{ at: ".ml-auto .text-xs", atText: "commands" },
-						{ at: ".ml-auto .text-failing", atText: true, keepInk: true },
+						{ at: ".ml-auto .text-warning", atText: true, keepInk: true },
 					],
 				},
 				{
@@ -609,7 +615,10 @@ export function cardExplainers(
 					when: { part: "div.h-2 > :nth-child(2)" },
 					text: (
 						<>
-							The <span className="font-semibold text-fg-soft">statements</span>{" "}
+							The{" "}
+							<span className="font-semibold text-foreground-subtle">
+								statements
+							</span>{" "}
 							application's engine spreads this aggregate's instances across
 							several event streams. Each instance is bound to a single stream
 							so that its events can be read in order.
@@ -640,7 +649,7 @@ export function cardExplainers(
 					with: [{ at: ".flex-wrap", atText: "events" }],
 				},
 				{
-					at: ".flex-wrap .text-failing",
+					at: ".flex-wrap .text-warning",
 					text: "the number of deadlines that are failing",
 					side: "right",
 					atText: true,
@@ -653,7 +662,7 @@ export function cardExplainers(
 					atText: "6",
 					with: [
 						{ at: ".flex-wrap", atText: "deadlines" },
-						{ at: ".flex-wrap .text-failing", atText: true, keepInk: true },
+						{ at: ".flex-wrap .text-warning", atText: true, keepInk: true },
 					],
 					approach: "above",
 					dy: -40,
@@ -679,7 +688,10 @@ export function cardExplainers(
 					when: { part: "div.h-2 > :nth-child(2)" },
 					text: (
 						<>
-							The <span className="font-semibold text-fg-soft">statements</span>{" "}
+							The{" "}
+							<span className="font-semibold text-foreground-subtle">
+								statements
+							</span>{" "}
 							application's engine spreads this process's instances across
 							several deadline queues. Each instance is bound to the queue that
 							holds its deadlines.
@@ -722,9 +734,9 @@ export function cardExplainers(
 			label: "compact digest",
 			title: (
 				<>
-					The <span className="font-semibold text-fg">checkout</span>{" "}
+					The <span className="font-semibold text-foreground">checkout</span>{" "}
 					application at the{" "}
-					<span className="font-semibold text-fg">eu-west</span> site
+					<span className="font-semibold text-foreground">eu-west</span> site
 				</>
 			),
 			width: 220,
@@ -746,7 +758,7 @@ export function cardExplainers(
 					dy: 34,
 				},
 				{
-					at: ".tabular-nums > :last-child .text-failing",
+					at: ".tabular-nums > :last-child .text-warning",
 					text: "the number of messages that are failing",
 					side: "right",
 					atText: true,
@@ -759,7 +771,7 @@ export function cardExplainers(
 					atText: formatCompact(compactApp.queues?.messages ?? 0),
 					with: [
 						{
-							at: ".tabular-nums > :last-child .text-failing",
+							at: ".tabular-nums > :last-child .text-warning",
 							atText: true,
 							keepInk: true,
 						},
@@ -769,11 +781,11 @@ export function cardExplainers(
 			paragraphs: [
 				{
 					text: "Commands and deadlines wait on queues until they are delivered. A command is ready to be delivered as soon as it is queued, and a deadline once its scheduled time arrives.",
-					when: { part: '.tabular-nums [class*="color-queues"]' },
+					when: { part: ".tabular-nums [data-queues]" },
 				},
 				{
 					text: "Fewer ready messages is better. If the number keeps rising, messages are becoming ready faster than they are being handled.",
-					when: { part: '.tabular-nums [class*="color-queues"]' },
+					when: { part: ".tabular-nums [data-queues]" },
 				},
 			],
 		},
@@ -1043,7 +1055,8 @@ function siteTitle(what: string, site: string | undefined) {
 		what
 	) : (
 		<>
-			{what} at the <span className="font-semibold text-fg">{site}</span> site
+			{what} at the{" "}
+			<span className="font-semibold text-foreground">{site}</span> site
 		</>
 	);
 }
@@ -1207,13 +1220,13 @@ const siteQueuesExample: ExplainerSpec = {
 			atText: formatCompact(explainedSite.queues?.messages ?? 0),
 			with: [
 				{ at: ":scope > article > span", atText: "messages" },
-				{ at: ".text-4xl .text-failing", atText: true, keepInk: true },
+				{ at: ".text-4xl .text-warning", atText: true, keepInk: true },
 			],
 			approach: "top-left",
 			dy: -40,
 		},
 		{
-			at: ".text-4xl .text-failing",
+			at: ".text-4xl .text-warning",
 			text: "the number of messages that are failing",
 			side: "top",
 			wordsLeft: true,
@@ -1277,13 +1290,13 @@ const siteApplicationsExample: ExplainerSpec = {
 			),
 			with: [
 				{ at: ":scope > article > span", atText: "applications" },
-				{ at: ".text-4xl .text-bad", atText: true, keepInk: true },
+				{ at: ".text-4xl .text-critical", atText: true, keepInk: true },
 			],
 			approach: "top-left",
 			dy: -40,
 		},
 		{
-			at: ".text-4xl .text-bad",
+			at: ".text-4xl .text-critical",
 			text: "the number of applications with no signal",
 			side: "top",
 			atText: true,
@@ -1480,7 +1493,8 @@ export function handlerExplainer(
 		label: `${handler.name} ${handler.kind} digest`,
 		title: (
 			<>
-				The <span className="font-semibold text-fg">{handler.name}</span>{" "}
+				The{" "}
+				<span className="font-semibold text-foreground">{handler.name}</span>{" "}
 				{handler.kind} in the <ApplicationName application={application} />
 			</>
 		),
@@ -1518,12 +1532,15 @@ export function compactExplainer(
 		title:
 			site === undefined ? (
 				<>
-					The <span className="font-semibold text-fg">{name}</span> application
+					The <span className="font-semibold text-foreground">{name}</span>{" "}
+					application
 				</>
 			) : (
 				<>
-					The <span className="font-semibold text-fg">{name}</span> application
-					at the <span className="font-semibold text-fg">{site.name}</span> site
+					The <span className="font-semibold text-foreground">{name}</span>{" "}
+					application at the{" "}
+					<span className="font-semibold text-foreground">{site.name}</span>{" "}
+					site
 				</>
 			),
 	};

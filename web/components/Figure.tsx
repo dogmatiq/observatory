@@ -80,14 +80,14 @@ const untrusted = "distrust-blur";
  * it. The figure ramps to a new number, as [useRamped] says, and doesn't when
  * `unit` has changed.
  *
- * While there is no number, it shows a zero in the color of muted text, with as
- * little trust as there is, if there has never been any. If there was one and it
+ * While there is no number, it shows a zero in `foreground-subtlest`, the color
+ * of less important text, with as little trust as there is, if there has never been any. If there was one and it
  * is lost, such as a rate that has stopped being updated, it keeps showing the
  * last number, which starts as it was and loses trust steadily over `keep`, which
  * is [keepTime] unless it says otherwise, so it gets blurrier. In the last
  * [glitchTime] of that time it glitches, and when the time is up it ramps down to
  * the zero, which has the color of the text while the figure ramps down to it, and
- * then fades to the color of muted text. When there is a number again it gets its
+ * then fades to `foreground-subtlest`. When there is a number again it gets its
  * trust back in a moment.
  *
  * The zero is described to assistive technology as "not available", because it
@@ -176,7 +176,7 @@ export function Figure({
 			<span
 				role="img"
 				aria-label="not available"
-				className={`inline-block transition-colors duration-500 [--distrust:1] ${untrusted} ${ramped === 0 ? "text-muted" : ""}`}
+				className={`inline-block transition-colors duration-500 [--distrust:1] ${untrusted} ${ramped === 0 ? "text-foreground-subtlest" : ""}`}
 			>
 				{dropped ? <Glitch text={text} distrust={1} burst={dropTime} /> : text}
 			</span>

@@ -138,7 +138,7 @@ test("a projection counts the events that aren't failing, and then those that ar
 	expect(stats(container)).toEqual({
 		events: "3+2 and 2 messages failing",
 	});
-	expect(screen.getByRole("article").className).toContain("failing");
+	expect(screen.getByRole("article").className).toContain("--dq-color-warning");
 });
 
 test("a process's failing events are set apart after its events, and its failing deadlines after its deadlines", () => {
@@ -158,7 +158,9 @@ test("a projection whose engine doesn't report failing events shows every event 
 	const { container } = digest("projection", { unhandledEvents: 5 });
 
 	expect(stats(container)).toEqual({ events: "5" });
-	expect(screen.getByRole("article").className).not.toContain("failing");
+	expect(screen.getByRole("article").className).not.toContain(
+		"--dq-color-warning",
+	);
 });
 
 test("a process that schedules no deadlines has no deadlines or bar", () => {
@@ -202,9 +204,9 @@ test("the number that waits is not coloured because some of it is failing, and o
 	// The count is in a box that is red, inside the one that holds it beside the
 	// number that waits, which is not.
 	const failing = screen.getByText("+1").parentElement?.parentElement;
-	expect(failing?.className).toContain("text-failing");
+	expect(failing?.className).toContain("text-warning");
 	expect(failing?.parentElement?.parentElement?.className).not.toContain(
-		"text-failing",
+		"text-warning",
 	);
 });
 
@@ -218,7 +220,8 @@ test("when all that waits is failing, the number that doesn't is zero and recede
 		commands: "0+2 and 2 messages failing",
 	});
 	expect(
-		container.querySelector("span.font-medium.text-faint")?.textContent,
+		container.querySelector("span.font-medium.text-foreground-obscured")
+			?.textContent,
 	).toContain("0");
 });
 
@@ -236,9 +239,10 @@ test("a number that falls to zero recedes once it has got there, and not while i
 	const { container, rerender } = render(
 		<HandlerDigest handler={handler(30)} />,
 	);
-	const faint = () => container.querySelector("span.text-faint");
+	const receded = () =>
+		container.querySelector("span.text-foreground-obscured");
 
-	// Nothing of the stats is faint but the other numbers that are zero.
+	// Nothing of the stats has receded but the other numbers that are zero.
 	expect(container.textContent).toContain("30");
 
 	rerender(<HandlerDigest handler={handler(0)} />);
@@ -250,14 +254,14 @@ test("a number that falls to zero recedes once it has got there, and not while i
 	const progress = [...container.querySelectorAll("span.text-xs")].find(
 		(e) => e.textContent === "in progress",
 	)?.previousElementSibling;
-	expect(progress?.className).not.toContain("text-faint");
+	expect(progress?.className).not.toContain("text-foreground-obscured");
 
 	act(() => {
 		vi.advanceTimersByTime(1000);
 	});
 	expect(progress?.textContent).toBe("0");
-	expect(progress?.className).toContain("text-faint");
-	expect(faint()).not.toBeNull();
+	expect(progress?.className).toContain("text-foreground-obscured");
+	expect(receded()).not.toBeNull();
 	vi.useRealTimers();
 });
 
@@ -408,7 +412,9 @@ test("a digest with a chart has no sky", () => {
 
 test("an integration or a projection whose nodes say nothing has no bar", () => {
 	expect(nodeBar(digest("integration").container)).toEqual([]);
-	expect(digest("integration").container.querySelector(".bg-sunk")).toBeNull();
+	expect(
+		digest("integration").container.querySelector(".bg-surface-inset"),
+	).toBeNull();
 });
 
 test("nodes that all handled nothing give an empty track, that keeps the digest's place", () => {
@@ -419,14 +425,14 @@ test("nodes that all handled nothing give an empty track, that keeps the digest'
 	);
 
 	expect(nodeBar(container)).toEqual([]);
-	expect(container.querySelector(".bg-sunk")).not.toBeNull();
+	expect(container.querySelector(".bg-surface-inset")).not.toBeNull();
 });
 
 test("a handler with an empty list of nodes has an empty track too", () => {
 	const { container } = digest("integration", {}, { nodes: [] });
 
 	expect(nodeBar(container)).toEqual([]);
-	expect(container.querySelector(".bg-sunk")).not.toBeNull();
+	expect(container.querySelector(".bg-surface-inset")).not.toBeNull();
 });
 
 test("an aggregate and a process don't draw a bar of nodes", () => {
@@ -445,7 +451,9 @@ test("a chart has the color of the messages that it counts", () => {
 		{},
 		{ history: chart, charted: "commands" },
 	).container;
-	expect(colorOf(commands.querySelector("svg.h-10"))).toBe("--color-queues");
+	expect(colorOf(commands.querySelector("svg.h-10"))).toBe(
+		"--dq-color-concept-queue",
+	);
 
 	cleanup();
 
@@ -454,14 +462,16 @@ test("a chart has the color of the messages that it counts", () => {
 		{},
 		{ history: chart, charted: "events" },
 	).container;
-	expect(colorOf(events.querySelector("svg.h-10"))).toBe("--color-streams");
+	expect(colorOf(events.querySelector("svg.h-10"))).toBe(
+		"--dq-color-concept-stream",
+	);
 });
 
 /** The color of the subsystem that an element takes its colors from. */
 function colorOf(element: Element | null): string | undefined {
 	const colored = element?.closest('[class*="[--subsystem:"]');
 	return colored?.className.match(
-		/\[--subsystem:var\((--color-[a-z]+)\)\]/,
+		/\[--subsystem:var\((--dq-color-[a-z-]+)\)\]/,
 	)?.[1];
 }
 
@@ -478,10 +488,10 @@ test("a digest whose chart has been at zero for the whole of its minute has a sk
 	const moon = container.querySelector("[data-moon]");
 	expect(moon).not.toBeNull();
 	expect(container.querySelector("svg.h-10")).toBeNull();
-	expect(colorOf(moon)).toBe("--color-streams");
+	expect(colorOf(moon)).toBe("--dq-color-concept-stream");
 });
 
-test("the punctuation of a handler's name is muted, and the words are not, and a tooltip has the whole name when it is cut short", async () => {
+test("the punctuation of a handler's name is quieter than its words, and a tooltip has the whole name when it is cut short", async () => {
 	render(
 		<HandlerDigest
 			handler={{
@@ -504,10 +514,10 @@ test("the punctuation of a handler's name is muted, and the words are not, and a
 	Object.defineProperty(name, "clientWidth", { value: 100 });
 	expect(await tipOf(name)).toBe("statement-schedule.v2");
 
-	const muted = [...name.querySelectorAll(".text-faint")].map(
+	const subtlest = [...name.querySelectorAll(".text-foreground-subtlest")].map(
 		(e) => e.textContent,
 	);
-	expect(muted).toEqual(["-", "."]);
+	expect(subtlest).toEqual(["-", "."]);
 });
 
 test("a handler's name that fits has no tooltip", () => {

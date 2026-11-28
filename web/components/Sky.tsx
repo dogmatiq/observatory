@@ -164,7 +164,7 @@ function Ground({ tint }: { tint: string }) {
 			viewBox="0 0 100 64"
 			preserveAspectRatio="none"
 		>
-			<path d={d} className="fill-panel" />
+			<path d={d} className="fill-surface-raised" />
 			<path d={d} className={tint} />
 		</svg>
 	);
@@ -234,7 +234,7 @@ function Stars({ random, count }: { random: () => number; count: number }) {
  */
 function Night({ random, moon }: { random: () => number; moon: ReactNode }) {
 	return (
-		<div className="absolute inset-0 text-fg">
+		<div className="absolute inset-0 text-foreground">
 			<Drift seconds={900}>
 				<Stars random={random} count={16} />
 			</Drift>
@@ -256,7 +256,7 @@ function Night({ random, moon }: { random: () => number; moon: ReactNode }) {
  */
 const moonColors = {
 	night: {
-		base: "var(--color-panel)",
+		base: "var(--dq-color-surface-raised)",
 		shadow: "#e8ecf5",
 		shadowOpacity: 0.12,
 		lit: "#ffffff",

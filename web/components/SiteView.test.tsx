@@ -139,7 +139,7 @@ test("a compact digest's flag says that its rate isn't known yet, while it isn't
 	const digest = screen.getByRole("article", { name: app.application.name });
 	const flag = within(digest).getByText(/samples/).parentElement as HTMLElement;
 
-	expect(flag.className).toContain("text-fg-soft");
+	expect([...flag.classList]).toContain("text-foreground-subtle");
 	expect(await tipOf(flag)).toMatch(/samples/);
 });
 
@@ -194,12 +194,12 @@ test("a compact digest has the failing accent while its application's handlers a
 	const { rerender } = render(<SiteBreakdown data={siteOf([quiet], euWest)} />);
 	const digest = () =>
 		screen.getByRole("article", { name: app.application.name });
-	expect(digest().className).not.toContain("failing");
+	expect(digest().className).not.toContain("--dq-color-warning");
 
 	rerender(
 		<SiteBreakdown data={siteOf([{ ...quiet, failingEvents: 1 }], euWest)} />,
 	);
-	expect(digest().className).toContain("failing");
+	expect(digest().className).toContain("--dq-color-warning");
 });
 
 test("a compact digest whose figures only some of its application's nodes report says so by its flag", async () => {

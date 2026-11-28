@@ -37,7 +37,9 @@ export function ApplicationsPage({
 	return (
 		<Page stopped={stopped}>
 			{all.length === 0 ? (
-				<p className="text-muted">No application has connected yet.</p>
+				<p className="text-foreground-subtlest">
+					No application has connected yet.
+				</p>
 			) : (
 				<div className="grid gap-8">
 					{unsited && (
@@ -52,7 +54,7 @@ export function ApplicationsPage({
 							<h2 className="mb-3">
 								<a
 									href={sitePath(data.site?.key)}
-									className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-muted uppercase no-underline hover:text-fg hover:no-underline"
+									className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-foreground-subtlest uppercase no-underline hover:text-foreground hover:no-underline"
 								>
 									<Icon name="pin" className="size-3.5" />
 									{data.site?.name}

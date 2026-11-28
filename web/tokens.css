@@ -1,0 +1,263 @@
+/*
+ * Design tokens for Dogmatiq's web interfaces.
+ *
+ * Every name starts with --dq-, followed by the kind of value, such as
+ * --dq-color-surface. Use the --dq-color-* colors in your interface. The
+ * --dq-palette-* colors are what those are built from, so don't use them
+ * directly.
+ *
+ * Colors switch between light and dark with the color-scheme property, which
+ * follows the browser's preference by default.
+ */
+
+:root {
+	color-scheme: light dark;
+
+	/* Surfaces: the backgrounds that everything else sits on. */
+
+	/* The page background. */
+	--dq-color-surface: light-dark(#f4f5f8, #0a0d13);
+
+	/* Cards, and anything else that sits on top of the page. */
+	--dq-color-surface-raised: light-dark(#ffffff, #10151f);
+
+	/* Recessed areas within the page or a card. */
+	--dq-color-surface-inset: light-dark(#eceef3, #070a0f);
+
+	/* Behind a full-screen dialog, with a backdrop blur: the page at 90%. */
+	--dq-color-surface-overlay: light-dark(#f4f5f8e6, #0a0d13e6);
+
+	/*
+	 * Palette. The contrast ratios noted below are against the page, raised
+	 * and inset surfaces, in both themes. "Text" means WCAG 2.2 AA 1.4.3, and
+	 * "non-text" means WCAG 2.2 AA 1.4.11.
+	 */
+	--dq-palette-gray-a: light-dark(#161a21, #e4e9f2); /* text: ≥ 4.5:1 */
+	--dq-palette-gray-b: light-dark(#3b4250, #b9c2d3); /* text: ≥ 4.5:1 */
+	--dq-palette-gray-c: light-dark(#646c7e, #7d889c); /* text: ≥ 4.5:1 */
+	--dq-palette-gray-d: light-dark(#7a8393, #586375); /* non-text: ≥ 3:1 */
+	--dq-palette-gray-e: light-dark(#cdd2db, #2c3647); /* no contrast promise */
+	--dq-palette-gray-f: light-dark(#e1e4ea, #1f2735); /* no contrast promise */
+
+	--dq-palette-red: light-dark(#c81e1e, #ff6b6b); /* text: ≥ 4.5:1 */
+	--dq-palette-orange: light-dark(#df6006, #fb923c); /* non-text: ≥ 3:1 */
+	--dq-palette-yellow: light-dark(#b07d00, #f2c94c); /* non-text: ≥ 3:1 */
+	--dq-palette-lime: light-dark(#5c9604, #a3e635); /* non-text: ≥ 3:1 */
+	--dq-palette-teal: light-dark(#0a9a7e, #2bd4a8); /* non-text: ≥ 3:1 */
+	--dq-palette-sky: light-dark(#0284c7, #38bdf8); /* non-text: ≥ 3:1 */
+	--dq-palette-indigo: light-dark(#4f46e5, #8f8cff); /* text: ≥ 4.5:1 */
+	--dq-palette-violet: light-dark(#8b5cf6, #b794f6); /* non-text: ≥ 3:1 */
+	--dq-palette-pink: light-dark(#e0559a, #f472b6); /* non-text: ≥ 3:1 */
+	--dq-palette-slate: light-dark(#6b7486, #8592a8); /* non-text: ≥ 3:1 */
+
+	/*
+	 * Tints: pale backgrounds in each hue. In light, a tint is its hue at 11%
+	 * on the raised surface, so it's opaque. In dark, it's its hue at 13% over
+	 * whatever is beneath it.
+	 */
+	--dq-palette-red-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-red) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-red) 13%, transparent)
+	);
+	--dq-palette-orange-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-orange) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-orange) 13%, transparent)
+	);
+	--dq-palette-yellow-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-yellow) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-yellow) 13%, transparent)
+	);
+	--dq-palette-lime-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-lime) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-lime) 13%, transparent)
+	);
+	--dq-palette-teal-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-teal) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-teal) 13%, transparent)
+	);
+	--dq-palette-sky-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-sky) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-sky) 13%, transparent)
+	);
+	--dq-palette-indigo-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-indigo) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-indigo) 13%, transparent)
+	);
+	--dq-palette-violet-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-violet) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-violet) 13%, transparent)
+	);
+	--dq-palette-pink-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-pink) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-pink) 13%, transparent)
+	);
+	--dq-palette-slate-tint: light-dark(
+		color-mix(
+			in srgb,
+			var(--dq-palette-slate) 11%,
+			var(--dq-color-surface-raised)
+		),
+		color-mix(in srgb, var(--dq-palette-slate) 13%, transparent)
+	);
+
+	/* Primary text, such as headings and names. */
+	--dq-color-foreground: var(--dq-palette-gray-a);
+
+	/* Supporting text, such as a paragraph under a heading. */
+	--dq-color-foreground-subtle: var(--dq-palette-gray-b);
+
+	/* Less important text, such as units and captions. */
+	--dq-color-foreground-subtlest: var(--dq-palette-gray-c);
+
+	/*
+	 * For incidental content, such as a zero count, a flat chart line or a
+	 * copyright notice. It doesn't meet WCAG's contrast for text, so don't use
+	 * it for functional parts of the interface, such as labels, values, links
+	 * and controls.
+	 */
+	--dq-color-foreground-obscured: var(--dq-palette-gray-d);
+
+	/* Lines that need to be visible, such as the border of a text field. */
+	--dq-color-line: var(--dq-palette-gray-d);
+
+	/* Less prominent lines, such as the border of a button. */
+	--dq-color-line-subtle: var(--dq-palette-gray-e);
+
+	/* Dividers, such as between table rows. */
+	--dq-color-line-subtlest: var(--dq-palette-gray-f);
+
+	/*
+	 * The accent, for links, the current item and the main button. Use it for
+	 * small areas only, not for large fills.
+	 */
+	--dq-color-accent: var(--dq-palette-indigo);
+
+	/*
+	 * A pale background in the accent color, such as behind an icon. Text on it
+	 * uses the accent itself.
+	 */
+	--dq-color-accent-tint: var(--dq-palette-indigo-tint);
+
+	/* The most serious level, such as a failed check or destructive action. */
+	--dq-color-critical: var(--dq-palette-red);
+
+	/*
+	 * A pale background at the critical level, such as a delete button. Text on
+	 * it uses --dq-color-critical.
+	 */
+	--dq-color-critical-tint: var(--dq-palette-red-tint);
+
+	/*
+	 * A lesser level, for something that may resolve on its own, such as
+	 * messages that are failing to deliver. It doesn't meet WCAG's contrast
+	 * for text below 24 pixels, so use it for marks and large text, with any
+	 * smaller text in a foreground color beside it.
+	 */
+	--dq-color-warning: var(--dq-palette-orange);
+
+	/* A pale background at the warning level, such as behind a warning icon. */
+	--dq-color-warning-tint: var(--dq-palette-orange-tint);
+
+	/*
+	 * The concepts of a Dogma system, wherever they're shown. Each has a tint,
+	 * for a pale background in its color, such as behind an icon. Don't put
+	 * text on a concept's tint.
+	 */
+
+	/* A cluster, and the engines in it. */
+	--dq-color-concept-cluster: var(--dq-palette-teal);
+	--dq-color-concept-cluster-tint: var(--dq-palette-teal-tint);
+
+	/* Queues, and the messages in them. */
+	--dq-color-concept-queue: var(--dq-palette-sky);
+	--dq-color-concept-queue-tint: var(--dq-palette-sky-tint);
+
+	/* Event streams, and the events in them. */
+	--dq-color-concept-stream: var(--dq-palette-indigo);
+	--dq-color-concept-stream-tint: var(--dq-palette-indigo-tint);
+
+	/* The four kinds of handler, in the colors of event storming's notes. */
+	--dq-color-concept-aggregate: var(--dq-palette-yellow);
+	--dq-color-concept-aggregate-tint: var(--dq-palette-yellow-tint);
+	--dq-color-concept-process: var(--dq-palette-violet);
+	--dq-color-concept-process-tint: var(--dq-palette-violet-tint);
+	--dq-color-concept-integration: var(--dq-palette-pink);
+	--dq-color-concept-integration-tint: var(--dq-palette-pink-tint);
+	--dq-color-concept-projection: var(--dq-palette-lime);
+	--dq-color-concept-projection-tint: var(--dq-palette-lime-tint);
+
+	/*
+	 * The font for text. Your product has to load IBM Plex Sans, or the
+	 * fallbacks are used. It's listed under both of its family names, since
+	 * they depend on how the font is loaded.
+	 */
+	--dq-font-sans:
+		"IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+		"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+	/*
+	 * The font for code. Your product has to load JetBrains Mono, or the
+	 * fallbacks are used.
+	 */
+	--dq-font-mono:
+		"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono",
+		SFMono-Regular, Menlo, Consolas, monospace;
+
+	/*
+	 * The shadow of something raised off the page, such as a card. In light,
+	 * it's a faint edge and a soft dark shadow. In dark, a dark shadow wouldn't
+	 * show, so the light edge is what sets the card apart.
+	 */
+	--dq-shadow-raised:
+		0 0 0 1px
+		light-dark(
+			color-mix(in srgb, var(--dq-palette-gray-a) 4%, transparent),
+			color-mix(in srgb, var(--dq-palette-gray-a) 5%, transparent)
+		),
+		0 1px 2px
+		light-dark(
+			color-mix(in srgb, var(--dq-palette-gray-a) 5%, transparent),
+			color-mix(in srgb, var(--dq-color-surface-inset) 30%, transparent)
+		),
+		0 4px 12px
+		light-dark(
+			color-mix(in srgb, var(--dq-palette-gray-a) 6%, transparent),
+			color-mix(in srgb, var(--dq-color-surface-inset) 35%, transparent)
+		);
+}

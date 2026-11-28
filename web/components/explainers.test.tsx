@@ -43,6 +43,20 @@ test("a compact digest's explainer draws its copy with the application's name", 
 	expect(screen.getByRole("article", { name: /ledger/ })).toBeDefined();
 });
 
+test("a compact digest's explainer says what its queues are, if its card shows them", () => {
+	const spec = cardExplainers(application).compact;
+	const { container } = render(<ExampleData>{spec.card}</ExampleData>);
+
+	const parts = (spec.paragraphs ?? []).flatMap((p) =>
+		typeof p === "object" && "when" in p && p.when?.part ? [p.when.part] : [],
+	);
+
+	expect(parts).toHaveLength(2);
+	for (const part of parts) {
+		expect(container.querySelector(part)).not.toBeNull();
+	}
+});
+
 test("the cluster explainer's copy shows its member with no signal, with its workloads sharp and no flag", () => {
 	const spec = cardExplainers(application).cluster;
 
@@ -51,6 +65,6 @@ test("the cluster explainer's copy shows its member with no signal, with its wor
 	expect(screen.getByRole("article").textContent).toMatch(/^3\+1/);
 	expect(container.querySelector(".distrust-blur")).toBeNull();
 	expect(
-		container.querySelector(".text-fg-soft svg, .text-bad svg"),
+		container.querySelector(".text-foreground-subtle svg, .text-critical svg"),
 	).toBeNull();
 });

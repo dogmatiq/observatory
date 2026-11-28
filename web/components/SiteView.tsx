@@ -481,14 +481,14 @@ function CompactDigest({
 			className={cn(
 				cardClasses,
 				accent ? accentClasses[accent] : raisedClasses,
-				"group/digest flex flex-col gap-1.5 px-3.5 pt-3 pb-2.5 text-fg",
+				"group/digest flex flex-col gap-1.5 px-3.5 pt-3 pb-2.5 text-foreground",
 			)}
 		>
 			<span className="relative flex items-center gap-2">
 				<NameLink
 					id={nameId}
 					href={applicationAtSitePath(site?.key, app.application.key)}
-					className="text-xs font-bold tracking-[0.04em] uppercase"
+					className="text-xs font-semibold tracking-[0.04em] uppercase"
 				>
 					<span className="min-w-0 truncate">{app.application.name}</span>
 				</NameLink>
@@ -499,7 +499,7 @@ function CompactDigest({
 					</span>
 				) : (
 					out && (
-						<span className="ml-auto flex-none text-xs text-bad">
+						<span className="ml-auto flex-none text-xs text-critical">
 							{alert.words}
 						</span>
 					)
@@ -563,13 +563,16 @@ function ApplicationFigures({ app }: { app: SiteApplication }) {
 								format={formatCompact}
 								unit={per}
 							/>
-							<span className="text-muted">{shortPer[per]}</span>
+							<span className="text-foreground-subtlest">{shortPer[per]}</span>
 						</span>
 					)}
 					{unhandledEvents !== undefined && (
 						<>
 							{app.events && (
-								<span className="px-0.5 text-faint" aria-hidden="true">
+								<span
+									className="px-0.5 text-foreground-obscured"
+									aria-hidden="true"
+								>
 									·
 								</span>
 							)}
@@ -589,6 +592,7 @@ function ApplicationFigures({ app }: { app: SiteApplication }) {
 			)}
 			{app.queues && (
 				<span
+					data-queues
 					className={cn(
 						"inline-flex items-baseline gap-1",
 						subsystemColors.queues,

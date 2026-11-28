@@ -69,10 +69,10 @@ export function Search({ places }: { places: Places | undefined }) {
 				type="button"
 				onClick={show}
 				aria-keyshortcuts="/"
-				className="flex items-center gap-2 rounded-control border border-line px-2.5 py-1 text-sm text-muted hover:bg-sunk"
+				className="flex items-center gap-2 rounded-control border border-line-subtle px-2.5 py-1 text-sm text-foreground-subtlest hover:border-line hover:bg-surface-inset"
 			>
 				Search
-				<kbd className="rounded border border-line px-1 font-mono text-2xs text-faint">
+				<kbd className="rounded border border-line-subtlest px-1 font-mono text-2xs text-foreground-subtlest">
 					/
 				</kbd>
 			</button>
@@ -126,7 +126,7 @@ function SearchBox({
 				role="dialog"
 				aria-label="Search"
 				aria-modal="true"
-				className="w-[min(36rem,92vw)] overflow-hidden rounded-card border border-line bg-panel shadow-2xl"
+				className="w-[min(36rem,92vw)] overflow-hidden rounded-card border border-line-subtlest bg-surface-raised shadow-2xl"
 			>
 				<input
 					ref={input}
@@ -161,13 +161,13 @@ function SearchBox({
 						}
 					}}
 					placeholder="A site or an application, by its name or its key"
-					className="w-full border-b border-line bg-transparent px-4 py-3 text-base outline-none"
+					className="w-full border-b border-line-subtlest bg-transparent px-4 py-3 text-base outline-none"
 				/>
 				{places === undefined ? (
-					<p className="px-4 py-2 text-muted">Loading…</p>
+					<p className="px-4 py-2 text-foreground-subtlest">Loading…</p>
 				) : (
 					shown.length === 0 && (
-						<p className="px-4 py-2 text-muted">
+						<p className="px-4 py-2 text-foreground-subtlest">
 							Nothing has that name or key.
 						</p>
 					)
@@ -189,12 +189,16 @@ function SearchBox({
 							onPointerEnter={() => setActive(i)}
 							className={cn(
 								"flex items-center gap-3 px-4 py-2 no-underline hover:no-underline",
-								i === chosen ? "bg-accent-soft text-accent" : "text-fg-soft",
+								i === chosen
+									? "bg-accent-tint text-accent"
+									: "text-foreground-subtle",
 							)}
 						>
 							<Icon name={p.icon} className="size-4 flex-none" />
 							<span className="font-medium">{p.label}</span>
-							<span className="ml-auto text-xs text-muted">{p.detail}</span>
+							<span className="ml-auto text-xs text-foreground-subtlest">
+								{p.detail}
+							</span>
 						</a>
 					))}
 				</div>

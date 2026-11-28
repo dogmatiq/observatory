@@ -9,13 +9,16 @@ import type { Application } from "../model.ts";
 export function ApplicationName({ application }: { application: Application }) {
 	return (
 		<>
-			<span className="font-semibold text-fg">{application.name}</span>{" "}
+			<span className="font-semibold text-foreground">{application.name}</span>{" "}
 			application
 			{application.site !== undefined && (
 				<>
 					{" "}
 					at the{" "}
-					<span className="font-semibold text-fg">{application.site}</span> site
+					<span className="font-semibold text-foreground">
+						{application.site}
+					</span>{" "}
+					site
 				</>
 			)}
 		</>

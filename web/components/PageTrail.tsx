@@ -79,7 +79,7 @@ export function PageTrail({
 			card
 			interactive
 			content={
-				<div className="flex min-w-64 flex-col divide-y divide-line">
+				<div className="flex min-w-64 flex-col divide-y divide-line-subtlest">
 					{steps.map((s) => (
 						<StepHeading key={s.kind} step={s} />
 					))}
@@ -88,12 +88,15 @@ export function PageTrail({
 		>
 			<nav
 				aria-label="Where this page is"
-				className="flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap text-muted"
+				className="flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap text-foreground-subtlest"
 			>
 				{shown.map((s, i) => (
 					<Fragment key={s.kind}>
 						{i > 0 && (
-							<Icon name="chevron" className="size-3 flex-none text-faint" />
+							<Icon
+								name="chevron"
+								className="size-3 flex-none text-foreground-obscured"
+							/>
 						)}
 						<a
 							href={s.href}
@@ -106,11 +109,11 @@ export function PageTrail({
 								}
 							}}
 							className={cn(
-								"no-underline decoration-from-font underline-offset-2 hover:underline",
+								"no-underline decoration-from-font underline-offset-[0.2em] hover:underline",
 								// The last step, which is where the page is, is cut short last.
 								i === shown.length - 1
-									? "flex-none font-medium text-fg-soft"
-									: "min-w-0 truncate text-muted",
+									? "flex-none font-medium text-foreground-subtle"
+									: "min-w-0 truncate text-foreground-subtlest",
 							)}
 						>
 							{s.name === undefined
@@ -223,36 +226,39 @@ function stepsOf(
 function StepHeading({ step: s }: { step: Step }) {
 	return (
 		<div className="flex gap-3 px-3.5 py-3">
-			<Icon name={s.icon} className="mt-px size-5 flex-none text-cluster" />
+			<Icon
+				name={s.icon}
+				className="mt-px size-5 flex-none text-concept-cluster"
+			/>
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				{/* A long name is cut short before its version. The row is positioned,
 				so that on a screen that is touched the name's link covers the row and
 				no more. */}
 				<span className="relative flex items-center justify-between gap-6">
 					{s.name === undefined ? (
-						<span className="min-w-0 truncate font-bold tracking-[0.04em] text-fg uppercase">
+						<span className="min-w-0 truncate font-semibold tracking-[0.04em] text-foreground uppercase">
 							{s.id && <Identifier id={s.id.id} what={s.id.what} />}
 						</span>
 					) : (
 						<NameLink
 							href={s.href}
-							className="font-bold tracking-[0.04em] text-fg uppercase"
+							className="font-semibold tracking-[0.04em] text-foreground uppercase"
 						>
 							<span className="min-w-0 truncate">{s.name}</span>
 						</NameLink>
 					)}
 					{s.version !== undefined && (
-						<span className="flex-none rounded-full bg-sunk px-2 py-0.5 text-2xs font-medium text-fg-soft tabular-nums">
+						<span className="flex-none rounded-full bg-surface-inset px-2 py-0.5 text-2xs font-medium text-foreground-subtle tabular-nums">
 							{s.version}
 						</span>
 					)}
 				</span>
 				<span className="flex items-center justify-between gap-6">
-					<span className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
+					<span className="text-2xs font-medium tracking-[0.08em] text-foreground-subtlest uppercase">
 						{s.kind}
 					</span>
 					{s.name !== undefined && s.id !== undefined && (
-						<span className="text-xs text-fg-soft tabular-nums">
+						<span className="text-xs text-foreground-subtle tabular-nums">
 							<Identifier id={s.id.id} what={s.id.what} />
 						</span>
 					)}

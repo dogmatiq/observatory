@@ -73,7 +73,7 @@ export function Explainable({
 }) {
 	const ref = useRef<HTMLDivElement>(null);
 	const [at, setAt] = useState<{ x: number; y: number }>();
-	const [ink, setInk] = useState("var(--color-accent)");
+	const [ink, setInk] = useState("var(--dq-color-accent)");
 
 	useLayoutEffect(() => {
 		const el = ref.current;
@@ -85,7 +85,7 @@ export function Explainable({
 				return;
 			}
 			const box = el.getBoundingClientRect();
-			setInk(chartInk(el) ?? "var(--color-accent)");
+			setInk(chartInk(el) ?? "var(--dq-color-accent)");
 			setAt({ x: box.width - 18, y: box.height - 18 });
 		}
 		place();
@@ -108,7 +108,7 @@ export function Explainable({
 				<button
 					type="button"
 					aria-label={`Explain the ${label}`}
-					className="absolute z-20 flex size-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-panel opacity-0 transition-[opacity,transform] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:scale-110 pointer-coarse:opacity-100 motion-reduce:transition-none"
+					className="absolute z-20 flex size-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface-raised opacity-0 transition-[opacity,transform] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:scale-110 pointer-coarse:opacity-100 motion-reduce:transition-none"
 					style={{ left: at.x, top: at.y, color: ink }}
 					onClick={explain}
 				>
@@ -125,7 +125,7 @@ export function Explainable({
 						{/* Lucide's circle-question-mark, with its circle filled and its
 						mark in the card's ground. */}
 						<circle cx="12" cy="12" r="10" fill="currentColor" />
-						<g stroke="var(--color-panel)">
+						<g stroke="var(--dq-color-surface-raised)">
 							<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
 							<path d="M12 17h.01" />
 						</g>
@@ -683,7 +683,7 @@ export function Explainer({
 
 	// While an annotation of some text is pointed at, that text, in the copy in
 	// color, is drawn in the color of the most prominent text, so that the figure
-	// stands out from the words around it, which are often in muted text.
+	// stands out from the words around it, which are often in a quieter color.
 	const focusedNote = active === undefined ? undefined : drawn[active]?.note;
 	useEffect(() => {
 		const part =
@@ -740,7 +740,7 @@ export function Explainer({
 			aria-modal="true"
 			aria-label={`The ${explainer.label}, explained`}
 			className={cn(
-				"fixed inset-0 z-50 overflow-y-auto bg-page/90 backdrop-blur-sm transition-opacity duration-200",
+				"fixed inset-0 z-50 overflow-y-auto bg-surface-overlay backdrop-blur-sm transition-opacity duration-200",
 				start ? "opacity-0" : "opacity-100",
 			)}
 		>
@@ -761,7 +761,7 @@ export function Explainer({
 				ref={close}
 				type="button"
 				aria-label="Close"
-				className="fixed top-4 right-4 z-10 flex size-8 cursor-pointer items-center justify-center rounded-control bg-page/80 text-muted hover:bg-sunk hover:text-fg"
+				className="fixed top-4 right-4 z-10 flex size-8 cursor-pointer items-center justify-center rounded-control bg-surface/80 text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
 				onClick={onClose}
 			>
 				<svg
@@ -779,7 +779,7 @@ export function Explainer({
 					<path d="m6 6 12 12" />
 				</svg>
 			</button>
-			<style>{`::highlight(${focusName}) { color: var(--color-fg); }`}</style>
+			<style>{`::highlight(${focusName}) { color: var(--dq-color-foreground); }`}</style>
 			{/* The stage is in the middle of the window, and the window scrolls when
 			the stage is taller than it. */}
 			<div className="pointer-events-none relative flex min-h-full items-center justify-center py-6">
@@ -822,7 +822,7 @@ export function Explainer({
 						<div
 							aria-hidden="true"
 							className={cn(
-								"pointer-events-none absolute inset-0 rounded-card bg-panel transition-opacity duration-200 ease-out",
+								"pointer-events-none absolute inset-0 rounded-card bg-surface-raised transition-opacity duration-200 ease-out",
 								pointed ? "opacity-70" : "opacity-0",
 							)}
 						/>
@@ -876,7 +876,7 @@ export function Explainer({
 					</div>
 					<p
 						ref={caption}
-						className="mt-1.5 text-right text-[10px] tracking-[0.08em] text-faint uppercase"
+						className="mt-1.5 text-right text-[10px] tracking-[0.08em] text-foreground-subtlest uppercase"
 						style={{ width: cardWidth, marginLeft: inset }}
 					>
 						Example data only
@@ -893,7 +893,7 @@ export function Explainer({
 					in plain type, apart from the hand-lettered annotations around the
 					card. */}
 					<div
-						className="pointer-events-auto flex flex-col gap-2 text-[13px] leading-5 text-muted"
+						className="pointer-events-auto flex flex-col gap-2 text-[13px] leading-5 text-foreground-subtlest"
 						style={{
 							width: textWidth,
 							// The text starts below the words of any annotation under the
@@ -910,7 +910,9 @@ export function Explainer({
 							),
 						}}
 					>
-						<h2 className="text-sm text-fg-soft">{explainer.title}</h2>
+						<h2 className="text-sm text-foreground-subtle">
+							{explainer.title}
+						</h2>
 						{explainer.paragraphs?.map((paragraph, i) =>
 							shown[i] === false ? null : typeof paragraph === "string" ? (
 								<p key={paragraph}>{paragraph}</p>
@@ -919,7 +921,7 @@ export function Explainer({
 							) : (
 								<p
 									key={paragraph.key}
-									className="flex gap-2.5 rounded-control bg-sunk px-3 py-2.5"
+									className="flex gap-2.5 rounded-control bg-surface-inset px-3 py-2.5"
 								>
 									<Icon name="engine" className="mt-0.5 size-4 flex-none" />
 									<span className="flex flex-col gap-2">
@@ -931,7 +933,7 @@ export function Explainer({
 						)}
 						{/* Every explainer says what a blurred number means, because the copy of
 						the card never shows one. */}
-						<p className="mt-2 border-t border-line pt-3 text-xs text-faint">
+						<p className="mt-2 border-t border-line-subtlest pt-3 text-xs text-foreground-subtlest">
 							{blurFootnote}
 						</p>
 					</div>
@@ -1233,9 +1235,11 @@ function Badge({
 	return (
 		<span
 			className={cn(
-				"flex flex-none items-center justify-center rounded-full font-semibold tabular-nums ring-2 ring-panel transition-colors duration-150",
+				"flex flex-none items-center justify-center rounded-full font-semibold tabular-nums ring-2 ring-surface-raised transition-colors duration-150",
 				small ? "size-4 text-[10px]" : "size-5 text-[11px]",
-				active ? "bg-fg text-page" : "bg-fg-soft text-page",
+				active
+					? "bg-foreground text-surface"
+					: "bg-foreground-subtle text-surface",
 			)}
 		>
 			{n}
@@ -1313,10 +1317,10 @@ function Legend({
 						className={cn(
 							"flex w-full cursor-pointer items-start gap-2.5 text-left text-[16px] leading-[18px] transition-colors duration-150 [font-family:var(--font-hand)] tracking-[-0.03em]",
 							active === undefined
-								? "text-fg-soft"
+								? "text-foreground-subtle"
 								: active === i
-									? "text-fg"
-									: "text-faint",
+									? "text-foreground"
+									: "text-foreground-subtlest",
 						)}
 						onPointerEnter={() => onActive(i)}
 						onPointerLeave={() => onActive(undefined)}
@@ -1397,10 +1401,10 @@ function Arrows({
 	const id = useId();
 	const ink = (i: number) =>
 		active === undefined
-			? "text-fg-soft"
+			? "text-foreground-subtle"
 			: active === i
-				? "text-fg"
-				: "text-faint";
+				? "text-foreground"
+				: "text-foreground-subtlest";
 
 	// The words of the annotations are kept apart by at least the clearance:
 	// going down each side, each is moved down until it clears the one above it,

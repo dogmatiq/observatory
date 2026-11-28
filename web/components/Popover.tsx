@@ -44,7 +44,7 @@ let closeOpen: (() => void) | undefined;
  * a panel where it stands.
  */
 export const panelClasses =
-	"rounded-control border border-line-strong bg-panel text-xs text-fg";
+	"rounded-control border border-line-subtle bg-surface-raised text-xs text-foreground";
 
 /** The room that a popover leaves between itself and the edges of the window. */
 const margin = 8;

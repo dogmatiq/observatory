@@ -152,7 +152,7 @@ test("a cluster with no live nodes has a red number, and the words after it stil
 	const tile = screen.getByRole("article", { name: "Cluster" });
 	// The alert flag reads its status where it is, after the number.
 	expect(tile.textContent).toBe(`0${noSignalFromNodes.text}cluster nodes`);
-	expect(tile.querySelector(".text-bad")?.textContent).toBe("0");
+	expect(tile.querySelector(".text-critical")?.textContent).toBe("0");
 });
 
 /** A cluster of three nodes sending a signal and one member with no signal. */
@@ -177,7 +177,7 @@ test("a cluster sets apart the members that there is no signal from in red after
 	const tile = screen.getByRole("article", { name: "Cluster" });
 	expect(tile.textContent).toMatch(/^3\+1 and 1 node with no signal/);
 	expect(tile.textContent).toMatch(/cluster nodes, 4 workloads$/);
-	expect(tile.className).not.toContain("color-bad");
+	expect(tile.className).not.toContain("--dq-color-critical");
 });
 
 test("a member with no signal counts as a node that doesn't report its workloads, so the number of workloads is blurred", () => {
@@ -471,7 +471,7 @@ test("an engine that doesn't cluster has an engine tile in place of the cluster 
 
 	// An engine that doesn't cluster has no nodes, so the tile never names one.
 	expect(engine.textContent).not.toMatch(/node|cluster/i);
-	expect(engine.className).not.toContain("--color-bad");
+	expect(engine.className).not.toContain("--dq-color-critical");
 });
 
 test("the engine tile of an engine whose process isn't live says that it is offline, in red", () => {
@@ -486,8 +486,10 @@ test("the engine tile of an engine whose process isn't live says that it is offl
 		screen.getByRole("region", { name: "Totals" }),
 	).getByRole("article", { name: "Engine" });
 	expect(engine.textContent).toBe(`Offline${noSignalFromEngine.text}`);
-	expect(engine.className).toContain("--color-bad");
-	expect(within(engine).getByText("Offline").className).toContain("text-bad");
+	expect(engine.className).toContain("--dq-color-critical");
+	expect(within(engine).getByText("Offline").className).toContain(
+		"text-critical",
+	);
 });
 
 test("a rate that is built from the messages that handlers handle says so", () => {
@@ -609,7 +611,7 @@ test("a tile in an error state has an accent along its top, orange for failing m
 	const accentOf = (name: string) =>
 		within(screen.getByRole("region", { name: "Totals" }))
 			.getByRole("article", { name })
-			.className.match(/inset_0_3px_0_var\(--color-(\w+)\)/)?.[1];
+			.className.match(/inset_0_3px_0_var\(--dq-color-(\w+)\)/)?.[1];
 
 	const { rerender } = render(
 		<Overview application={application} data={overview} />,
@@ -629,8 +631,8 @@ test("a tile in an error state has an accent along its top, orange for failing m
 		/>,
 	);
 	expect(accentOf("Events")).toBeUndefined();
-	expect(accentOf("Queues")).toBe("failing");
-	expect(accentOf("Cluster")).toBe("bad");
+	expect(accentOf("Queues")).toBe("warning");
+	expect(accentOf("Cluster")).toBe("critical");
 });
 
 test("a cluster that is down keeps its tiles and its cards, with their numbers as zeros that are not available, and not the cluster tile's", () => {

@@ -147,7 +147,7 @@ test("a figure that is kept for less time glitches at the end of it, and ramps d
 	);
 });
 
-test("a lost figure's zero has the color of the text while it ramps down, and fades to muted when it is there", () => {
+test("a lost figure's zero has the color of the text while it ramps down, and fades to the color of less important text when it is there", () => {
 	vi.stubGlobal("matchMedia", () => ({ matches: false }));
 	const { rerender } = render(<Figure number={12} format={String} />);
 	rerender(<Figure number={undefined} format={String} />);
@@ -160,7 +160,7 @@ test("a lost figure's zero has the color of the text while it ramps down, and fa
 	});
 	const ramping = screen.getByRole("img", { name: "not available" });
 	expect(ramping.textContent).not.toBe("0");
-	expect(ramping.className).not.toContain("text-muted");
+	expect(ramping.className).not.toContain("text-foreground-subtlest");
 	expect(ramping.className).toContain("transition-colors");
 
 	act(() => {
@@ -168,7 +168,7 @@ test("a lost figure's zero has the color of the text while it ramps down, and fa
 	});
 	expect(
 		screen.getByRole("img", { name: "not available" }).className,
-	).toContain("text-muted");
+	).toContain("text-foreground-subtlest");
 	vi.unstubAllGlobals();
 });
 

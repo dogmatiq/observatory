@@ -3,75 +3,25 @@
 /*
  * The theme.
  *
- * The colors, type, spacing, radii and shadows are the prototype's, as
- * Tailwind theme values. Each color is a role, such as "panel" or "muted",
- * rather than a shade. The values below are the light theme, which is the
- * default. The dark theme replaces the colors and shadows that differ, below.
+ * The colors, fonts and shadow are Dogmatiq's design tokens, from the
+ * dogmatiq/branding repository, as the Tailwind theme that comes with them
+ * gives them: "bg-surface-raised" is the --dq-color-surface-raised token.
+ * Only the tokens' colors exist. Each is a role, such as "surface-raised" or
+ * "foreground-subtlest", rather than a shade, and has a light and a dark value,
+ * so it follows the color mode on its own. The page follows the browser's
+ * preference, unless the "data-theme" attribute of the root element says which
+ * mode the viewer chose.
+ *
+ * tokens.css and tailwind.css are copies of the files in dogmatiq/branding,
+ * and are changed only by copying them again, until there is a package to take
+ * them from. The Observatory's own theme, below, holds what the tokens don't
+ * define.
  */
+@import "./tailwind.css";
+
 @theme {
-	/* Only the colors in this theme exist. */
-	--color-*: initial;
-
-	/* The page, and what sits on it. */
-	--color-page: #f4f5f8;
-	--color-sunk: #eceef3;
-	--color-panel: #ffffff;
-	--color-line: #e1e4ea;
-	--color-line-strong: #cdd2db;
-
-	/* Text, from the one that stands out the most to the one that recedes. */
-	--color-fg: #161a21;
-	--color-fg-soft: #3b4250;
-	--color-muted: #6b7486;
-	--color-faint: #a3abb9;
-
-	--color-accent: #4f46e5;
-	--color-accent-soft: #eef0ff;
-
-	/* A health Issue, which is a judgment that something is wrong. */
-	--color-bad: #c81e1e;
-	--color-bad-soft: #fde8e8;
-
-	/*
-	 * Messages whose delivery is failing, which is a fact that may pass, and not
-	 * a judgment. It is a red-orange that is not the red kept for Issues, and
-	 * that is far from the yellow of an aggregate.
-	 */
-	--color-failing: #e8480c;
-
-	/*
-	 * The engine's subsystems: teal for the cluster, blue for queues and the
-	 * messages in them, purple for event streams and events, and gray for what
-	 * belongs to none of them.
-	 */
-	--color-cluster: #0a9a7e;
-	--color-cluster-soft: #e1f3ef;
-	--color-queues: #0284c7;
-	--color-queues-soft: #e2f1fa;
-	--color-streams: #4f46e5;
-	--color-streams-soft: #eef0ff;
-	--color-neutral: #6b7486;
-	--color-neutral-soft: #eef0f4;
-
-	/*
-	 * The kinds of handler, in the colors of the sticky notes of event
-	 * storming: an aggregate is yellow, a process is a policy and is lilac, an
-	 * integration is an external system and is pink, and a projection is a read
-	 * model and is green, a lime green that stays apart from the cluster's. They color only the icon of a kind.
-	 */
-	--color-sticky-aggregate: #c99a06;
-	--color-sticky-process: #8b5cf6;
-	--color-sticky-integration: #e0559a;
-	--color-sticky-projection: #65a30d;
-
-	--font-sans:
-		"IBM Plex Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto,
-		"Helvetica Neue", Arial, sans-serif;
 	/* A hand-written face, for annotations that are drawn over the page. */
 	--font-hand: "Gaegu", cursive;
-	--font-mono:
-		"JetBrains Mono Variable", ui-monospace, "SF Mono", SFMono-Regular, Menlo,
-		Consolas, monospace;
 
 	/*
 	 * The type scale. Every size has the line height of the page's text, which
@@ -91,13 +41,6 @@
 	--radius-control: 7px;
 	--radius-card: 12px;
 
-	/* A card is raised off the page by a shadow, and outlined when pointed at. */
-	--shadow-raised:
-		0 1px 2px rgb(16 24 40 / 0.05), 0 4px 12px rgb(16 24 40 / 0.06);
-	--shadow-raised-pointed:
-		0 1px 2px rgb(16 24 40 / 0.05), 0 4px 12px rgb(16 24 40 / 0.06),
-		0 0 0 1px var(--color-line-strong);
-
 	/* The width of the page's content, and of the title bar's. */
 	--container-page: 1280px;
 
@@ -111,21 +54,34 @@
 }
 
 /*
- * The dark theme applies when the viewer chose it, and when the viewer has not
- * chosen light and the browser prefers dark. The choice is the "data-theme"
- * attribute of the root element, which is absent while the page follows the
- * browser.
+ * The colors that a chart drawn on a canvas reads, apart from its text color.
+ * Registering each as a color makes the browser work out which of a token's two
+ * values applies before the chart reads it, which a canvas can't do.
  */
-@custom-variant dark {
-	&:where([data-theme="dark"], [data-theme="dark"] *) {
-		@slot;
-	}
+@property --subsystem {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
 
-	@media (prefers-color-scheme: dark) {
-		&:where(:not([data-theme="light"], [data-theme="light"] *)) {
-			@slot;
-		}
-	}
+@property --subsystem-soft {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+/* The line of a chart that has nothing to measure. */
+@property --chart-flat {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+/* The interference on such a line. */
+@property --chart-static {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
 }
 
 /*
@@ -329,7 +285,10 @@
 
 @layer base {
 	:root {
-		color-scheme: light;
+		accent-color: var(--dq-color-accent);
+
+		--chart-flat: var(--dq-color-foreground-obscured);
+		--chart-static: var(--dq-color-foreground-subtlest);
 
 		/*
 		 * How much of the color of the text the ring of a chart cursor's dot, just
@@ -341,42 +300,8 @@
 		--cursor-edge: 4%;
 
 		@variant dark {
-			color-scheme: dark;
-
 			--cursor-ring: 45%;
 			--cursor-edge: 12%;
-
-			--color-page: #0a0d13;
-			--color-sunk: #070a0f;
-			--color-panel: #10151f;
-			--color-line: #1f2735;
-			--color-line-strong: #2c3647;
-			--color-fg: #e4e9f2;
-			--color-fg-soft: #b9c2d3;
-			--color-muted: #7d889c;
-			--color-faint: #4f596b;
-			--color-accent: #8f8cff;
-			--color-accent-soft: rgb(143 140 255 / 0.12);
-			--color-bad: #ff6b6b;
-			--color-bad-soft: rgb(255 107 107 / 0.13);
-			--color-failing: #fb923c;
-			--color-cluster: #2bd4a8;
-			--color-cluster-soft: rgb(43 212 168 / 0.13);
-			--color-queues: #38bdf8;
-			--color-queues-soft: rgb(56 189 248 / 0.13);
-			--color-streams: #8f8cff;
-			--color-streams-soft: rgb(143 140 255 / 0.15);
-			--color-neutral: #8592a8;
-			--color-neutral-soft: rgb(133 146 168 / 0.13);
-			--color-sticky-aggregate: #f2c94c;
-			--color-sticky-process: #b794f6;
-			--color-sticky-integration: #f472b6;
-			--color-sticky-projection: #a3e635;
-			--shadow-raised:
-				0 0 0 1px rgb(255 255 255 / 0.05), 0 8px 24px rgb(0 0 0 / 0.35);
-			--shadow-raised-pointed:
-				0 0 0 1px rgb(255 255 255 / 0.05), 0 8px 24px rgb(0 0 0 / 0.35),
-				0 0 0 1px var(--color-line-strong);
 		}
 	}
 
@@ -385,20 +310,31 @@
 	}
 
 	body {
-		background: var(--color-page);
-		color: var(--color-fg);
-		font-family: var(--font-sans);
+		background: var(--dq-color-surface);
+		color: var(--dq-color-foreground);
+		font-family: var(--dq-font-sans);
 		font-size: 14px;
 		line-height: 1.5;
 		-webkit-font-smoothing: antialiased;
 	}
 
 	a {
-		color: var(--color-accent);
+		color: var(--dq-color-accent);
+		text-underline-offset: 0.2em;
+	}
+
+	a:hover {
+		text-decoration-line: underline;
+	}
+
+	/* The focus ring, which shows only when the focus came from the keyboard. */
+	:focus-visible {
+		outline: 2px solid var(--dq-color-accent);
+		outline-offset: 2px;
 	}
 
 	code {
-		font-family: var(--font-mono);
+		font-family: var(--dq-font-mono);
 		font-size: 12.5px;
 	}
 }

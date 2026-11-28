@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { parseColor, rgbOf } from "../lib/color.ts";
 import {
 	type Flatline,
 	type Frame,
@@ -856,7 +857,7 @@ function drawLine(
 
 	// The color of the line is a mix of the heartbeats' and the flat line's.
 	const heartbeatColor = rgbOf(g, style.color);
-	const flatColor = rgbOf(g, style.getPropertyValue("--color-faint").trim());
+	const flatColor = rgbOf(g, style.getPropertyValue("--chart-flat").trim());
 	const mixed = (grey: number, alpha = 1) =>
 		`rgba(${heartbeatColor
 			.map((c, i) => Math.round(c + ((flatColor[i] as number) - c) * grey))
@@ -876,8 +877,10 @@ function drawLine(
 
 		// The shading fades in from the edges of the window, with the line.
 		const edge = Math.min(0.5, window.feather / (right - left));
-		const [r, gr, b] = rgbOf(g, fill);
-		const [, , , a = 1] = (fill.match(/[\d.]+/g) ?? []).map(Number);
+		const {
+			rgb: [r, gr, b],
+			alpha: a,
+		} = parseColor(g, fill);
 		const shade = (k: number) => `rgba(${r}, ${gr}, ${b}, ${a * k})`;
 		const gradient = g.createLinearGradient(left, 0, right, 0);
 		gradient.addColorStop(0, shade(0));
@@ -922,30 +925,6 @@ function drawLine(
 	g.stroke();
 
 	g.restore();
-}
-
-/**
- * rgbOf returns the red, green and blue of a CSS color, each from 0 to 255.
- */
-function rgbOf(
-	g: CanvasRenderingContext2D,
-	color: string,
-): [number, number, number] {
-	// The canvas gives back a color that it has understood as "#rrggbb", or as
-	// "rgba(r, g, b, a)" if it isn't opaque.
-	g.fillStyle = color;
-	const read = String(g.fillStyle);
-
-	if (read.startsWith("#") && read.length === 7) {
-		return [
-			Number.parseInt(read.slice(1, 3), 16),
-			Number.parseInt(read.slice(3, 5), 16),
-			Number.parseInt(read.slice(5, 7), 16),
-		];
-	}
-
-	const [r = 0, gr = 0, b = 0] = (read.match(/[\d.]+/g) ?? []).map(Number);
-	return [r, gr, b];
 }
 
 /**
@@ -1062,7 +1041,7 @@ function drawLens(
 ) {
 	// The circle is the color of the line, and the line seen through it is the color
 	// of the cluster.
-	const [fr, fg, fb] = rgbOf(g, style.getPropertyValue("--color-faint").trim());
+	const [fr, fg, fb] = rgbOf(g, style.getPropertyValue("--chart-flat").trim());
 	const [r, gr, b] = rgbOf(g, style.getPropertyValue("--subsystem").trim());
 	const detail = (a: number) => `rgba(${r}, ${gr}, ${b}, ${a})`;
 
@@ -1137,8 +1116,8 @@ function drawFlat(
 	opacity = 1,
 	gap?: readonly [number, number],
 ) {
-	const faint = style.getPropertyValue("--color-faint").trim();
-	const muted = style.getPropertyValue("--color-muted").trim();
+	const flatColor = style.getPropertyValue("--chart-flat").trim();
+	const staticColor = style.getPropertyValue("--chart-static").trim();
 	const flatY = levelY(1, height, ratio);
 
 	g.lineWidth = 1.5 * ratio;
@@ -1194,7 +1173,7 @@ function drawFlat(
 		g.moveTo(Math.max(0, from), flatY);
 		g.lineTo(width, flatY);
 	}
-	stroke(faint, frame?.burst === undefined ? 1 : 0.35);
+	stroke(flatColor, frame?.burst === undefined ? 1 : 0.35);
 
 	if (lens !== undefined && lensBrightness > 0) {
 		drawLens(
@@ -1226,7 +1205,7 @@ function drawFlat(
 	for (let x = 0; x <= width; x += 3 * ratio) {
 		g.lineTo(x, flatY + (Math.random() - 0.5) * 2 * jitter);
 	}
-	stroke(muted, 0.35 + 0.5 * strength);
+	stroke(staticColor, 0.35 + 0.5 * strength);
 
 	for (let i = 0; i < 3; i++) {
 		const length = width * (0.08 + Math.random() * 0.17);
@@ -1236,7 +1215,7 @@ function drawFlat(
 		g.beginPath();
 		g.moveTo(x, y);
 		g.lineTo(x + length, y);
-		stroke(muted, 0.6 * strength);
+		stroke(staticColor, 0.6 * strength);
 	}
 }
 
@@ -1667,7 +1646,7 @@ function drawGone(
 
 	// The line is drawn over in gray, a little wider, so that none of its color
 	// shows at its edges.
-	const [r, gr, b] = rgbOf(g, style.getPropertyValue("--color-faint").trim());
+	const [r, gr, b] = rgbOf(g, style.getPropertyValue("--chart-flat").trim());
 	trace();
 	g.lineWidth = (lineWidth + 0.5) * ratio;
 	g.strokeStyle = across((a) => `rgba(${r}, ${gr}, ${b}, ${a})`);

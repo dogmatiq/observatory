@@ -16,7 +16,7 @@ test("a page that has stopped being updated has a red alert flag in its title ba
 	render(<Page stopped={stopped}>content</Page>);
 
 	const bar = screen.getByRole("banner");
-	const flag = bar.querySelector(".text-bad") as HTMLElement;
+	const flag = bar.querySelector(".text-critical") as HTMLElement;
 
 	expect(flag).not.toBeNull();
 	expect(await tipOf(flag)).toContain(stopped);
@@ -31,5 +31,5 @@ test("a screen reader is told when a page stops being updated", () => {
 test("a page that is being updated has no alert flag in its title bar", () => {
 	render(<Page>content</Page>);
 
-	expect(screen.getByRole("banner").querySelector(".text-bad")).toBeNull();
+	expect(screen.getByRole("banner").querySelector(".text-critical")).toBeNull();
 });

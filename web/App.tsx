@@ -95,7 +95,7 @@ function PageAt({ route }: { route: ReturnType<typeof routeOf> }) {
 function Loading() {
 	return (
 		<Page>
-			<p className="text-muted">Loading…</p>
+			<p className="text-foreground-subtlest">Loading…</p>
 		</Page>
 	);
 }

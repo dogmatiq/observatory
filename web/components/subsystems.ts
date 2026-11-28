@@ -16,13 +16,13 @@ export type Subsystem = "cluster" | "queues" | "streams" | "neutral";
  */
 export const subsystemColors: Record<Subsystem, string> = {
 	cluster:
-		"[--subsystem:var(--color-cluster)] [--subsystem-soft:var(--color-cluster-soft)]",
+		"[--subsystem:var(--dq-color-concept-cluster)] [--subsystem-soft:var(--dq-color-concept-cluster-tint)]",
 	queues:
-		"[--subsystem:var(--color-queues)] [--subsystem-soft:var(--color-queues-soft)]",
+		"[--subsystem:var(--dq-color-concept-queue)] [--subsystem-soft:var(--dq-color-concept-queue-tint)]",
 	streams:
-		"[--subsystem:var(--color-streams)] [--subsystem-soft:var(--color-streams-soft)]",
+		"[--subsystem:var(--dq-color-concept-stream)] [--subsystem-soft:var(--dq-color-concept-stream-tint)]",
 	neutral:
-		"[--subsystem:var(--color-neutral)] [--subsystem-soft:var(--color-neutral-soft)]",
+		"[--subsystem:var(--dq-color-foreground-subtlest)] [--subsystem-soft:var(--dq-color-surface-inset)]",
 };
 
 /**
@@ -33,10 +33,10 @@ export const subsystemColors: Record<Subsystem, string> = {
  * the source for it.
  */
 export const kindColors: Record<HandlerKind, string> = {
-	aggregate: "text-sticky-aggregate",
-	process: "text-sticky-process",
-	integration: "text-sticky-integration",
-	projection: "text-sticky-projection",
+	aggregate: "text-concept-aggregate",
+	process: "text-concept-process",
+	integration: "text-concept-integration",
+	projection: "text-concept-projection",
 };
 
 /**

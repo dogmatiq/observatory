@@ -13,7 +13,7 @@ export function Message({
 	return (
 		<Page>
 			<h2 className="mb-2 text-lg font-semibold">{title}</h2>
-			{children && <p className="text-muted">{children}</p>}
+			{children && <p className="text-foreground-subtlest">{children}</p>}
 			<p className="mt-4">
 				<a href="/">Go to the clusters</a>
 			</p>

@@ -10,7 +10,7 @@ export function UnableToRead({ error }: { error: unknown }) {
 	return (
 		<div
 			role="alert"
-			className="mb-3.5 rounded-lg bg-bad-soft px-3.5 py-2.5 wrap-anywhere text-bad"
+			className="mb-3.5 rounded-lg bg-critical-tint px-3.5 py-2.5 wrap-anywhere text-critical"
 		>
 			<strong>Unable to read this.</strong> <code>{message}</code>
 		</div>

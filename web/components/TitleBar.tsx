@@ -27,8 +27,9 @@ export interface NavItem {
  * x-height tall. With the wordmark 80px wide an x-height is 9.27px, so the gaps
  * are 4.6px and the name is 13.28px, on a line as tall as the wordmark so that
  * its baseline is level with the wordmark's. The rule is a pixel wide, as that is
- * the thinnest that can be drawn, and in the faint text color. The name is in the
- * soft text color, a touch duller than the wordmark, so that the wordmark leads.
+ * the thinnest that can be drawn, and in `foreground-obscured`. The name is in
+ * `foreground-subtle`, a touch duller than the wordmark, so that the wordmark
+ * leads.
  *
  * The bar stays at the top as the page scrolls. Its background spans the window,
  * and its content has the page's width and is centered, so the brand lines up
@@ -67,22 +68,22 @@ export function TitleBar({
 		<header
 			className={
 				hidden
-					? "group border-b border-transparent transition-colors duration-200 focus-within:border-line focus-within:bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] hover:border-line hover:bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] motion-reduce:transition-none"
-					: "sticky top-0 z-10 border-b border-line bg-[color-mix(in_srgb,var(--color-panel)_86%,transparent)] [backdrop-filter:saturate(1.4)_blur(10px)]"
+					? "group border-b border-transparent transition-colors duration-200 focus-within:border-line-subtlest focus-within:bg-[color-mix(in_srgb,var(--dq-color-surface-raised)_86%,transparent)] hover:border-line-subtlest hover:bg-[color-mix(in_srgb,var(--dq-color-surface-raised)_86%,transparent)] motion-reduce:transition-none"
+					: "sticky top-0 z-10 border-b border-line-subtlest bg-[color-mix(in_srgb,var(--dq-color-surface-raised)_86%,transparent)] [backdrop-filter:saturate(1.4)_blur(10px)]"
 			}
 		>
 			<div className="mx-auto flex h-13 max-w-page items-center gap-6 px-6 max-narrow:h-auto max-narrow:flex-wrap max-narrow:gap-x-3 max-narrow:gap-y-1.5 max-narrow:px-4 max-narrow:py-2">
 				<a
-					className="flex items-center whitespace-nowrap text-fg no-underline hover:no-underline"
+					className="flex items-center whitespace-nowrap text-foreground no-underline hover:no-underline"
 					href="/"
 					aria-label="dogmatiq observatory"
 				>
 					<Logo className="h-auto w-20 flex-none fill-current" />
 					<span
-						className="mx-[4.6px] h-[19px] w-px flex-none bg-faint"
+						className="mx-[4.6px] h-[19px] w-px flex-none bg-foreground-obscured"
 						aria-hidden="true"
 					/>
-					<span className="text-[13.28px] leading-[19.46px] font-light text-fg-soft">
+					<span className="text-[13.28px] leading-[19.46px] font-light text-foreground-subtle">
 						observatory
 					</span>
 				</a>
@@ -122,7 +123,7 @@ function NavGroup({ items, divided }: { items: NavItem[]; divided: boolean }) {
 		<>
 			{divided && (
 				<span
-					className="mx-2 h-5 w-px flex-none self-center bg-line-strong max-narrow:hidden"
+					className="mx-2 h-5 w-px flex-none self-center bg-line-subtle max-narrow:hidden"
 					aria-hidden="true"
 				/>
 			)}
@@ -132,8 +133,8 @@ function NavGroup({ items, divided }: { items: NavItem[]; divided: boolean }) {
 					className={cn(
 						"inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 whitespace-nowrap no-underline hover:no-underline",
 						item.current
-							? "bg-accent-soft font-semibold text-accent"
-							: "text-fg-soft hover:bg-sunk",
+							? "bg-accent-tint font-semibold text-accent"
+							: "text-foreground-subtle hover:bg-surface-inset",
 					)}
 					href={item.href}
 					aria-current={item.current ? "page" : undefined}

@@ -56,7 +56,7 @@ export function AlertFlag({
 					<span
 						className={cn(
 							"flex size-4 flex-none",
-							bad ? "text-bad" : "text-fg-soft",
+							bad ? "text-critical" : "text-foreground-subtle",
 						)}
 					>
 						{glitching ? (

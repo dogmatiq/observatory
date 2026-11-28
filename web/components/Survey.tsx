@@ -57,18 +57,18 @@ export function Survey({
 			<div className="@min-[40rem]:flex @min-[40rem]:h-[calc(100dvh-125px)] @min-[40rem]:flex-col">
 				<header className="text-center">
 					{/* The title is on two lines: a smaller "A survey of" over "the known universe". */}
-					<h2 className="font-semibold tracking-[0.3em] text-fg-soft uppercase">
+					<h2 className="font-semibold tracking-[0.3em] text-foreground-subtle uppercase">
 						<span className="block text-2xs">A survey of</span>{" "}
 						<span className="mt-1 block text-base max-narrow:text-sm">
 							the known universe
 						</span>
 					</h2>
 					{/* Beneath the title, as on the title page of an old pamphlet, a line says at length what it holds. */}
-					<p className="mx-auto mt-1.5 max-w-md text-xs text-muted italic [text-wrap:balance]">
+					<p className="mx-auto mt-1.5 max-w-md text-xs text-foreground-subtlest italic [text-wrap:balance]">
 						Being an Account of the Sites, Applications &amp; Handlers within
 						Sight of the Observatory, with Remarks upon their Industry
 					</p>
-					<p className="mx-auto mt-2 w-fit border-t border-line pt-1.5 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
+					<p className="mx-auto mt-2 w-fit border-t border-line-subtlest pt-1.5 text-2xs font-semibold tracking-[0.08em] text-foreground-subtlest uppercase">
 						{observed.toLocaleDateString(undefined, {
 							day: "numeric",
 							month: "long",
@@ -82,7 +82,7 @@ export function Survey({
 					</p>
 				</header>
 
-				<div className="mt-4 aspect-square w-full text-fg-soft @min-[40rem]:mt-6 @min-[40rem]:aspect-auto @min-[40rem]:min-h-[16rem] @min-[40rem]:flex-1">
+				<div className="mt-4 aspect-square w-full text-foreground-subtle @min-[40rem]:mt-6 @min-[40rem]:aspect-auto @min-[40rem]:min-h-[16rem] @min-[40rem]:flex-1">
 					<Eyepiece
 						sites={sites}
 						observations={observations}
@@ -92,7 +92,7 @@ export function Survey({
 							// The way from the survey into the pages to move about in.
 							<a
 								href={applicationsPath()}
-								className="inline-flex items-center gap-1.5 rounded-control bg-accent px-4 py-2 text-sm font-semibold text-panel no-underline shadow-lg hover:no-underline hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+								className="inline-flex items-center gap-1.5 rounded-control bg-accent px-4 py-2 text-sm font-semibold text-surface no-underline shadow-lg hover:bg-[color-mix(in_srgb,var(--dq-color-accent)_85%,var(--dq-color-foreground))] hover:no-underline"
 							>
 								Explore
 								<span aria-hidden="true">→</span>
@@ -135,9 +135,9 @@ function Quote({
 	return (
 		// The figure is laid out as blocks, not flex, so that in the survey's
 		// corner its lines can wrap around the eyepiece's curve.
-		<figure className="text-xs text-muted">
+		<figure className="text-xs text-foreground-subtlest">
 			{/* The quote's last line is never one word on its own: the space before each paragraph's last word doesn't break, and the browser evens out the lines before it. */}
-			<blockquote className="whitespace-pre-line text-fg-soft italic [text-wrap:pretty]">
+			<blockquote className="whitespace-pre-line text-foreground-subtle italic [text-wrap:pretty]">
 				{withoutWidows(quote.translation?.text ?? quote.text)}
 			</blockquote>
 			{/* The attribution is right-aligned in the corner, and centered under the eyepiece. It breaks only between its parts, such as before "translated by", and never inside a name or a short part such as "1874". */}
@@ -149,7 +149,7 @@ function Quote({
 					href={quote.url}
 					target="_blank"
 					rel="noreferrer"
-					className="text-fg-soft underline decoration-line-strong underline-offset-2 hover:text-fg"
+					className="text-foreground-subtle underline decoration-line-subtle underline-offset-2 hover:text-foreground"
 				>
 					<Parts text={quote.work} />
 				</a>

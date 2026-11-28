@@ -254,7 +254,7 @@ export function CursorDot({
 				bottom: `${(y * 100).toFixed(3)}%`,
 				width: size,
 				height: size,
-				background: `radial-gradient(circle closest-side, var(--color-fg) ${center.toFixed(1)}%, color-mix(in srgb, var(--color-fg) var(--cursor-ring), transparent) ${(center + 1).toFixed(1)}%, color-mix(in srgb, var(--color-fg) var(--cursor-edge), transparent) 100%)`,
+				background: `radial-gradient(circle closest-side, var(--dq-color-foreground) ${center.toFixed(1)}%, color-mix(in srgb, var(--dq-color-foreground) var(--cursor-ring), transparent) ${(center + 1).toFixed(1)}%, color-mix(in srgb, var(--dq-color-foreground) var(--cursor-edge), transparent) 100%)`,
 			}}
 		/>
 	);

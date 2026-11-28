@@ -100,7 +100,7 @@ export function Explorer({
 			)}
 		>
 			<div className="mb-1 flex items-center justify-between pr-0.5 pl-2">
-				<span className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
+				<span className="text-2xs font-medium tracking-[0.08em] text-foreground-subtlest uppercase">
 					Explorer
 				</span>
 				<button
@@ -108,7 +108,7 @@ export function Explorer({
 					onClick={onHide}
 					aria-label="Hide the explorer"
 					title="Hide the explorer (E)"
-					className="grid size-6 place-items-center rounded-control text-faint hover:bg-sunk hover:text-fg"
+					className="grid size-6 place-items-center rounded-control text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
 				>
 					<Icon name="chevron" className="size-3.5 rotate-180" />
 				</button>
@@ -133,7 +133,9 @@ export function Explorer({
 					depth={0}
 				/>
 				{places === undefined ? (
-					<p className="px-2 py-1 text-muted">Loading the sites…</p>
+					<p className="px-2 py-1 text-foreground-subtlest">
+						Loading the sites…
+					</p>
 				) : (
 					<>
 						{places.unsited.map((app) => applicationRow(app, 0))}
@@ -180,7 +182,7 @@ export function FoldedExplorer({ onShow }: { onShow: () => void }) {
 				onClick={onShow}
 				aria-label="Show the explorer"
 				title="Show the explorer (E)"
-				className="grid size-6 place-items-center rounded-control text-faint hover:bg-sunk hover:text-fg"
+				className="grid size-6 place-items-center rounded-control text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
 			>
 				<Icon name="chevron" className="size-3.5" />
 			</button>
@@ -394,8 +396,10 @@ function Row({
 	return (
 		<div
 			className={cn(
-				"flex items-center gap-1 rounded-control pr-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent [&_a]:outline-none",
-				current ? "bg-accent-soft font-semibold text-accent" : "hover:bg-sunk",
+				"flex items-center gap-1 rounded-control pr-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent [&_a]:outline-none",
+				current
+					? "bg-accent-tint font-semibold text-accent"
+					: "hover:bg-surface-inset",
 			)}
 			style={{ paddingLeft: `${depth * 14 + 2}px` }}
 		>
@@ -406,7 +410,7 @@ function Row({
 					aria-label={toggle.open ? `Fold ${label}` : `Unfold ${label}`}
 					aria-expanded={toggle.open}
 					onClick={toggle.flip}
-					className="grid size-5 flex-none place-items-center rounded text-faint hover:text-fg"
+					className="grid size-5 flex-none place-items-center rounded text-foreground-subtlest hover:text-foreground"
 				>
 					<Icon
 						name="chevron"
@@ -433,7 +437,7 @@ function Row({
 				tabIndex={tabbable ? 0 : -1}
 				className={cn(
 					"flex min-w-0 flex-1 items-center gap-1.5 py-1 no-underline hover:no-underline",
-					current ? "text-accent" : "text-fg-soft",
+					current ? "text-accent" : "text-foreground-subtle",
 				)}
 			>
 				<Icon name={icon} className="size-4 flex-none" />

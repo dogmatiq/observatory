@@ -23,7 +23,7 @@ export function Ramped({
 			text={format(ramped)}
 			className={cn(
 				"transition-colors duration-500",
-				ramped === 0 && "text-muted",
+				ramped === 0 && "text-foreground-subtlest",
 			)}
 		/>
 	);

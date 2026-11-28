@@ -219,7 +219,7 @@ export function StackedBar({
 		<div
 			ref={bar}
 			className={cn(
-				"relative block h-2 w-full rounded bg-sunk",
+				"relative block h-2 w-full rounded bg-surface-inset",
 				subsystemColors[subsystem],
 			)}
 			{...(described
@@ -238,7 +238,7 @@ export function StackedBar({
 						className={cn(
 							"absolute transition-[left,width,top,bottom,opacity] duration-500 ease-out motion-safe:animate-[bar-in_0.5s_ease-out] motion-reduce:transition-none",
 							tapTarget,
-							look?.isOther ? "bg-faint" : "bg-(--subsystem)",
+							look?.isOther ? "bg-foreground-obscured" : "bg-(--subsystem)",
 							// The segments at the two ends of the bar have its rounded
 							// ends, which stay as round as the segment is high when it
 							// rises.
@@ -287,7 +287,7 @@ export function NodeBar({ segments }: { segments: NodeSegment[] }) {
 	const { pointed, handlers } = usePointed(segments, "cluster", bar);
 
 	return (
-		<div ref={bar} className="flex h-2 gap-0.5 rounded bg-sunk">
+		<div ref={bar} className="flex h-2 gap-0.5 rounded bg-surface-inset">
 			{Array.from({ length: extent }, (_, i) => {
 				const s = segments[i];
 
@@ -299,7 +299,7 @@ export function NodeBar({ segments }: { segments: NodeSegment[] }) {
 						className={cn(
 							"relative min-w-0",
 							tapTarget,
-							s?.faint ? "bg-faint" : "bg-cluster",
+							s?.faint ? "bg-foreground-obscured" : "bg-concept-cluster",
 							s === undefined || s.percent !== undefined
 								? "flex-initial"
 								: "flex-none",
