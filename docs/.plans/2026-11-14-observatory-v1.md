@@ -919,7 +919,7 @@ needs:
   dev server's plugin that kept the review's decisions, and the explainers' review-only comparisons are gone. The
   explainers keep their example cards, which use the overview fixture: an explainer shows what a card means, with
   example numbers, and never as the cluster's own. `docs/reviewing.md` says how to bring the review page back.
-- [x] **dogmatiq/protobuf 0.14.0**: tagged on 29 Nov. Orphaned commands and deadlines, which no handler can receive,
+- [x] **dogmatiq/protobuf 0.14.0** (221cfd7): tagged on 29 Nov. Orphaned commands and deadlines, which no handler can receive,
   have metrics of their own, `QueueCommandsOrphaned` and `QueueDeadlinesOrphaned`, and are no longer in the ready,
   scheduled or failing counts. The Observatory reads the new metrics as it reads any count, and holds them back from
   the views until it is decided where they show (see "Held back from the views").
