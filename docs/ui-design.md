@@ -786,7 +786,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 
 - The explorer works from the keyboard as a tree: Tab reaches it once, the
   arrow keys move between rows and fold and unfold them, Home and End go to the
-  ends, and Enter follows a row.
+  ends, and Enter follows a row. The page that a row leads to gives that row
+  the keyboard's focus, so that moving through the tree carries on from there.
 
   _Why: the Observatory is to be usable from the keyboard alone, and every new
   control is designed for it from the start._

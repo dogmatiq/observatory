@@ -3,6 +3,7 @@ import {
 	type ReactNode,
 	useCallback,
 	useEffect,
+	useRef,
 	useState,
 } from "react";
 import { cn } from "../lib/cn.ts";
@@ -24,7 +25,10 @@ import { cardClasses, raisedClasses } from "./MetricTile.tsx";
  * that is open, or at its first row if no row is; the up and down arrows move
  * between the rows that are showing; the right arrow unfolds a row, or moves into
  * it; the left arrow folds it, or moves out to the row that holds it; Home and
- * End go to the first and the last row; and Enter follows a row's link.
+ * End go to the first and the last row; and Enter follows a row's link. After
+ * a row's link is followed, the new page's explorer gives the keyboard's focus
+ * to the row of that page, so that moving through the tree carries on from
+ * there.
  *
  * `places` is undefined while they are not known yet.
  */
@@ -70,6 +74,18 @@ export function Explorer({
 		/>
 	);
 
+	// When the page was opened from the tree, the row of the page takes the
+	// keyboard's focus, as it had it on the page before.
+	const tree = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (places === undefined || !takeFocusAfterFollowing()) {
+			return;
+		}
+		tree.current
+			?.querySelector<HTMLElement>('[data-tree-row][tabindex="0"]')
+			?.focus();
+	}, [places]);
+
 	return (
 		<nav
 			aria-label="Explorer"
@@ -94,16 +110,22 @@ export function Explorer({
 				</button>
 			</div>
 			<div
+				ref={tree}
 				role="tree"
 				aria-label="Sites and applications"
 				onKeyDown={moveThroughTree}
+				onClick={(e) => {
+					if ((e.target as HTMLElement).closest("a[data-tree-row]")) {
+						followedFromTree();
+					}
+				}}
 			>
 				<Row
 					href={sitesPath()}
 					icon="globe"
 					label="All sites"
 					current={here.page === "sites"}
-					tabbable={!marked}
+					tabbable={here.page === "sites" || !marked}
 					depth={0}
 				/>
 				{places === undefined ? (
@@ -163,6 +185,45 @@ export function FoldedExplorer({ onShow }: { onShow: () => void }) {
 }
 
 const openKey = "observatory-explorer-open";
+
+/**
+ * followedKey holds, for the pages that are opened next in the same tab, when a
+ * row of the tree was last followed.
+ */
+const followedKey = "observatory-explorer-followed";
+
+/**
+ * followedFor is how long after a row of the tree is followed the explorer of
+ * the page that opens gives its row the keyboard's focus. A page can draw its
+ * explorer more than once as it loads, such as while it is loading and again
+ * once it has its data, so each of them takes the focus in that time.
+ */
+const followedFor = 10_000;
+
+/** followedFromTree records that a row of the tree is being followed. */
+function followedFromTree() {
+	try {
+		window.sessionStorage.setItem(followedKey, String(Date.now()));
+	} catch {
+		// The focus starts where the browser puts it.
+	}
+}
+
+/**
+ * takeFocusAfterFollowing returns true if the page was opened by following a
+ * row of the tree a moment ago, and nothing else has the keyboard's focus, so
+ * that the explorer never takes it from anything.
+ */
+function takeFocusAfterFollowing(): boolean {
+	const free =
+		document.activeElement === null || document.activeElement === document.body;
+	try {
+		const at = Number(window.sessionStorage.getItem(followedKey));
+		return free && at > 0 && Date.now() - at < followedFor;
+	} catch {
+		return false;
+	}
+}
 
 /**
  * useExplorerOpen returns whether the explorer is showing, and a function that

@@ -102,6 +102,61 @@ test("Tab reaches the tree once, at the row of the page that is open, or at its 
 	).toEqual(["All sites"]);
 });
 
+test("on the overview of the sites, Tab reaches the tree at its first row, which is that page", () => {
+	explore({ page: "sites" });
+
+	expect(
+		screen
+			.getAllByRole("treeitem")
+			.filter((r) => r.tabIndex === 0)
+			.map((r) => r.textContent),
+	).toEqual(["All sites"]);
+});
+
+test("after a row is followed, the next page's explorer gives the keyboard's focus to that page's row", () => {
+	window.sessionStorage.clear();
+	explore({ page: "sites" });
+	const row = screen.getByRole("treeitem", { name: "reports" });
+	row.addEventListener("click", (e) => e.preventDefault());
+	fireEvent.click(row);
+	cleanup();
+
+	explore({
+		page: "application-at-site",
+		siteKey: "00000000-0000-0000-0000-000000000000",
+		applicationKey: "r",
+	});
+
+	expect(document.activeElement?.textContent).toBe("reports");
+});
+
+test("a page opened long after a row was followed leaves the keyboard's focus alone", () => {
+	vi.useFakeTimers({ toFake: ["Date"] });
+	window.sessionStorage.clear();
+	explore({ page: "sites" });
+	const row = screen.getByRole("treeitem", { name: "reports" });
+	row.addEventListener("click", (e) => e.preventDefault());
+	fireEvent.click(row);
+	cleanup();
+
+	vi.setSystemTime(Date.now() + 60_000);
+	explore({
+		page: "application-at-site",
+		siteKey: "00000000-0000-0000-0000-000000000000",
+		applicationKey: "r",
+	});
+
+	expect(document.activeElement).toBe(document.body);
+	vi.useRealTimers();
+});
+
+test("a page that wasn't opened from the tree a moment ago leaves the keyboard's focus alone", () => {
+	window.sessionStorage.clear();
+	explore({ page: "application-at-site", siteKey: "s1", applicationKey: "a1" });
+
+	expect(document.activeElement).toBe(document.body);
+});
+
 test("the arrow keys move between the rows, unfold a row, and move out to the row that holds it", () => {
 	explore({ page: "sites" });
 	const row = (name: string) => screen.getByRole("treeitem", { name });
