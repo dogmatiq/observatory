@@ -1113,15 +1113,16 @@ needs:
   runkit doesn't serve the metrics API yet, and James is adding it separately; the release waits for it, and is checked
   against runkit once runkit serves it. Whether the release waits for mutual TLS inside the tunnel is not decided.
   Brief: "A real engine" under "Handing off", near the top.
-- [ ] **Branding**: check the colour tokens and the other values that the UI takes from dogmatiq/branding against that
+- [x] **Branding**: check the colour tokens and the other values that the UI takes from dogmatiq/branding against that
   repository again, because they have changed since they were last taken (said on 28 Nov), and bring the UI up to date.
-  The tokens, the Tailwind theme and the icons are copies of that repository's `main` at `a4fd5f5`. James approved the
-  look on 29 Nov, with the interface guide's weights (600 for names and figures, 500 for labels), its focus ring and
-  the underline of a pointed-at link. He decided to keep the search box's field borderless, against the component
-  notes, which the design doc records. Left as they are, where the page differs from the guides and the migration guide
-  doesn't ask for a change: the colors of names and icons that lead about, the look of hovercards, text of 10 pixels in
-  the explainers, some line heights, and the literal colors of the pictures. The search box's placeholder has too
-  little contrast in light, which "The next copy of the branding theme", under "Remaining work", fixes.
+  Done on 29 Nov, in `ae10a4d`. The tokens, the Tailwind theme and the icons are copies of that repository's `main` at
+  `a4fd5f5`. James approved the look on 29 Nov, with the interface guide's weights (600 for names and figures, 500 for
+  labels), its focus ring and the underline of a pointed-at link. He decided to keep the search box's field borderless,
+  against the component notes, which the design doc records. Left as they are, where the page differs from the guides
+  and the migration guide doesn't ask for a change: the colors of names and icons that lead about, the look of
+  hovercards, text of 10 pixels in the explainers, some line heights, and the literal colors of the pictures. The search
+  box's placeholder has too little contrast in light, which "The next copy of the branding theme", under "Remaining
+  work", fixes.
 - [ ] **Release**: the changelog, a version and the release. Brief: "The release" under "Handing off", near the top.
 - Decided and built: a person browses by the application at a site. Its page's address is the application's key and the
   site, and it is what the clusters page links to. Each cluster that runs it is a drill-down beneath it, by the
