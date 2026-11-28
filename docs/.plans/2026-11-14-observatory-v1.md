@@ -93,9 +93,12 @@ These apply to every task. Each is said once, here, and where it came from is in
 Each brief says what to do, what is already decided, what is James's to decide, and what done looks like.
 
 - **The next copy of the branding theme.** Once
-  [dogmatiq/branding#10](https://github.com/dogmatiq/branding/pull/10), which darkens a field's placeholder, is merged,
-  copy `tokens/tokens.css` and `tokens/tailwind.css` from that repository's `main` over the ones in `web`.
-  - Done: the search box's placeholder has a contrast of at least 4.5:1 in light, and `make precommit` passes.
+  [dogmatiq/branding#10](https://github.com/dogmatiq/branding/pull/10), which makes the theme use the tokens' colors
+  where Tailwind's defaults don't, is merged, copy `tokens/tokens.css` and `tokens/tailwind.css` from that repository's
+  `main` over the ones in `web`. Then delete from `web/index.css` what the theme now sets: the page's background and
+  text color, the color of links and `accent-color`.
+  - Done: the search box's placeholder has a contrast of at least 4.5:1 in light, the pages look as they did apart from
+    that, and `make precommit` passes.
 - **A real engine.** Check the first release against runkit, through tenet, once runkit serves the metrics API, which
   James is adding. Until then, this task waits.
   - runkit must dial the Observatory's `/-/tunnel` through tenet and serve `EngineAPI` and `MetricsAPI` over it, at the
