@@ -129,13 +129,15 @@ func Run(ctx context.Context, o *observe.Observer, combinations, universe bool) 
 // applications, beside the example application's cluster at eu-west, so that
 // the navigation between them can be tried: billing and notifications at
 // eu-west, statements and billing at us-east and at staging, and reports at no
-// site. Each application has the same key at every site.
+// site and at us-east, so that an application runs both at a site and at none.
+// Each application has the same key at every site.
 func universeClusters(statements *cluster) []*cluster {
 	euWest := statements.site
 	usEast := identity("us-east", uuidpb.Generate())
 	staging := identity("staging", uuidpb.Generate())
 
 	billing := uuidpb.Generate()
+	reports := uuidpb.Generate()
 	n := uint64(0)
 	at := func(name string, key *uuidpb.UUID, site *identitypb.Identity, nodes int, t temper) *cluster {
 		n++
@@ -157,7 +159,8 @@ func universeClusters(statements *cluster) []*cluster {
 		at("billing", billing, usEast, 3, temper{period: 90, phase: 10, busy: 25, scale: 2}),
 		at("statements", statements.app.GetIdentity().GetKey(), staging, 1, temper{period: 240, phase: 200, busy: 20, scale: 1}),
 		at("billing", billing, staging, 1, temper{period: 300, phase: 0, scale: 1, calm: true}),
-		at("reports", uuidpb.Generate(), nil, 1, temper{period: 130, phase: 70, busy: 35, scale: 20}),
+		at("reports", reports, nil, 1, temper{period: 130, phase: 70, busy: 35, scale: 20}),
+		at("reports", reports, usEast, 1, temper{period: 150, phase: 20, busy: 30, scale: 5}),
 	}
 }
 
