@@ -33,7 +33,11 @@ export function LinksPage({
 		<Page stopped={stopped}>
 			<h2 className="mb-4 text-lg font-semibold">{title}</h2>
 			{intro && <p className="mb-4 text-foreground-subtlest">{intro}</p>}
-			<ul className="grid gap-2">
+			<ul
+				// biome-ignore lint/a11y/noRedundantRoles: VoiceOver drops the role of a list with no markers
+				role="list"
+				className="grid gap-2"
+			>
 				{links.map((link) => (
 					<li key={link.href}>
 						<a href={link.href}>{link.label}</a>

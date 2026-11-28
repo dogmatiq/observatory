@@ -541,6 +541,11 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   from the moment that the box opens, and its caret shows where it is. A border
   and a ring would tell a reader nothing more._
 
+- A list says that it is one, with `role="list"` on its element.
+
+  _Why: Tailwind removes the markers of lists, and VoiceOver in Safari then
+  doesn't announce a list as one._
+
 - A component behaves the same wherever it appears, however many of it a
   view has, such as the failing count, which ramps down to "+0", stays, and
   shrinks away on a grid of a hundred compact digests as on the queues tile. A view

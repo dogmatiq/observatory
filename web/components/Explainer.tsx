@@ -1307,6 +1307,8 @@ function Legend({
 		.sort((a, b) => a.n - b.n);
 	return (
 		<ol
+			// biome-ignore lint/a11y/noRedundantRoles: VoiceOver drops the role of a list with no markers
+			role="list"
 			className="pointer-events-auto mt-3 flex flex-col gap-1.5"
 			style={{ width }}
 		>

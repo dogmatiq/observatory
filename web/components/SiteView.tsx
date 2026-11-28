@@ -414,7 +414,11 @@ export function CompactDigests({
 	);
 
 	return (
-		<ul className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] gap-3">
+		<ul
+			// biome-ignore lint/a11y/noRedundantRoles: VoiceOver drops the role of a list with no markers
+			role="list"
+			className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] gap-3"
+		>
 			{data.applications.map((a) => (
 				<li key={a.application.key} className="min-w-0">
 					<ErrorBoundary>
