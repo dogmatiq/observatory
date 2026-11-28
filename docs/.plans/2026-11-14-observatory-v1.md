@@ -55,7 +55,9 @@ The rest of the plan is the record of what was decided and why; search it rather
 
 - James doesn't read this repository's code line by line. Review your own work hard: have an independent agent check it
   against the code and the spec, not against your opinion of it, then run `make precommit`, then use it in a browser.
-- Commit work that you have checked yourself, with the commit's hash beside the task's tick in this plan. Ask before a
+- Commit work that you have checked yourself, with the commit's hash beside the task's tick in this plan. Commit
+  straight to `main`, as every commit so far has been; this repository has no pull requests yet. The branch
+  `navigation-discovery` was a discovery, isn't for merging, and everything decided on it is on `main`. Ask before a
   push, a force-push or a merge, and before work in another repository.
 - Bring James only what is his to decide, as recommendations: a word or term that the page shows (he chooses it by
   seeing it in its sentence, with candidates); what the page shows, with rendered before and after; anything about
