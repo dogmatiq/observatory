@@ -936,7 +936,7 @@ needs:
   application can start at another site. A stream doesn't end for any of them, and a request every 5 seconds is
   cheap. The cluster, site and survey pages already come from streams. The list of clusters at `/` still asks every
   5 seconds: whether it stays, and so whether it gets a stream, is for the navigation's discovery to settle.
-- [x] **Navigation** between the existing pages, with the survey at `/`. It started with discovery (said on 28 Nov),
+- [x] **Navigation** (5cbfc66) between the existing pages, with the survey at `/`. It started with discovery (said on 28 Nov),
   on the branch `navigation-discovery`, which isn't for merging: an explorer, a trail whose steps open menus, and a
   search were tried on a demo universe (`go run ./demo -universe`). Decided on 28 Nov, and built: the survey is at `/`,
   with its title bar hidden but for the brand and "Explore" inside the eyepiece, which leads to the overview of the
