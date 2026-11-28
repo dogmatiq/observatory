@@ -24,6 +24,12 @@ import (
 
 const address = "localhost:8080"
 
+var universe = flag.Bool(
+	"universe",
+	false,
+	"also simulate several sites and applications, for trying the navigation between them",
+)
+
 var combinations = flag.Bool(
 	"combinations",
 	false,
@@ -48,7 +54,7 @@ func run(ctx context.Context) error {
 	go observe.Maintain(ctx, observer, recorder)
 
 	go func() {
-		if err := demo.Run(ctx, observer, *combinations); err != nil {
+		if err := demo.Run(ctx, observer, *combinations, *universe); err != nil {
 			log.Print(err)
 		}
 	}()

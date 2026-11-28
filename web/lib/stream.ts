@@ -1032,6 +1032,10 @@ function siteApplicationOf(
 	if (failingEvents !== undefined) {
 		app.failingEvents = failingEvents;
 	}
+	const unhandledEvents = maybeNumber(a.unhandledEvents, "unhandledEvents");
+	if (unhandledEvents !== undefined) {
+		app.unhandledEvents = unhandledEvents;
+	}
 
 	return app;
 }

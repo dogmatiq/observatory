@@ -11,8 +11,8 @@ import {
 const uuid = "113cbdc3-2f6a-4bd5-9c2e-1d0f4a8b7e65";
 
 test.each([
-	["/", { page: "clusters" }],
-	["", { page: "clusters" }],
+	["/", { page: "survey" }],
+	["", { page: "survey" }],
 	["/-/site/s1", { page: "site", siteKey: "s1" }],
 	["/-/site/s1/", { page: "site", siteKey: "s1" }],
 	[
@@ -27,7 +27,9 @@ test.each([
 	["/-/cluster/abc-123", { page: "cluster", id: "abc-123" }],
 	["/-/cluster/abc-123/", { page: "cluster", id: "abc-123" }],
 	["/-/cluster/a%20b", { page: "cluster", id: "a b" }],
-	["/-/survey", { page: "survey" }],
+	["/-/sites", { page: "sites" }],
+	["/-/sites/x", { page: "not-found" }],
+	["/-/survey", { page: "not-found" }],
 	["/-/survey/x", { page: "not-found" }],
 	["/-/review", { page: "not-found" }],
 	["/-/fixture", { page: "not-found" }],

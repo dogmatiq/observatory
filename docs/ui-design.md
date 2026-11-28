@@ -626,8 +626,17 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
     the same way: the number is those that aren't failing, and the "+N" those
     that are, which add up to every event that it has yet to handle. A handler
     with failing events has the failing accent, as one with failing commands
-    or deadlines does, and so does its application's digest on the site view.
-    The survey counts them among the handler's failing messages.
+    or deadlines does, and so does its application's compact digest, which
+    gives the events that its processes and projections have yet to handle in
+    the same way. The survey counts them among the handler's failing messages.
+  - A "+N" is smaller than its number: about three fifths of a tile's
+    headline, two thirds of a card's figure, and four fifths of a compact
+    digest's figure, whose figures are so small that two thirds is hard to
+    read. Its top is level with the top of the number's digits, and its gap
+    from the number is about a sixth of the number's height.
+
+    _Why: at two thirds, a compact digest's "+N" was about 9px, and its gap,
+    the same 4px as a card's, put it too far from so small a number._
   - When a "+N" first appears, it grows from nothing beside the number and
     glitches once. For a viewer who asks for less motion, it just appears.
 
@@ -749,6 +758,66 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 - The brand follows the Dogmatiq brand guide, in the dogmatiq/branding
   repository: the wordmark, its sizes and clear space, and its lockup with the
   product's name.
+
+## Navigation
+
+- The first page, at `/`, is the survey. Its title bar is hidden: only the
+  brand shows, and the rest of the bar appears while it is pointed at or
+  something in it has the keyboard's focus. An "Explore" button inside the
+  eyepiece, near its bottom, leads to the overview of the sites, where the
+  pages to move about in begin.
+
+  _Why: the survey is a picture more than a page to move about from, and a way
+  in that is plainly a button is found without being explained._
+
+- Every other page has the explorer: a card beside the page, within the page's
+  width, so that it lines up with the brand above it. It is shown at first, and
+  hidden or shown again by its own button or by the E key, and the page
+  remembers which. It isn't on the survey.
+
+  _Why: popping in and out over the survey was jarring, and a card reads as part
+  of the product where a sidebar fixed to the window's edge doesn't._
+
+- The explorer is a tree: the overview of every site, then the applications at
+  no site, then each site with its applications. No site is not a level: its
+  applications sit at the top, beside the sites, and before them, so that they
+  can't be taken for part of a site. The way to the page that is open is
+  unfolded, and its row is marked. It lists only pages that exist.
+
+- The explorer works from the keyboard as a tree: Tab reaches it once, the
+  arrow keys move between rows and fold and unfold them, Home and End go to the
+  ends, and Enter follows a row.
+
+  _Why: the Observatory is to be usable from the keyboard alone, and every new
+  control is designed for it from the start._
+
+- The search is a button in the title bar, and the "/" key, anywhere that
+  isn't a field. It finds a site or an application by its name or its key,
+  narrowing as each word is typed, and the arrow keys and Enter go. Each
+  action has one shortcut.
+
+  _Why: a second shortcut for the same thing is one more to learn and to
+  remember, for nothing._
+
+- The overview of the sites has no title, as no other page has. It has the
+  site view's compact digests: first those of the applications at no site,
+  with no heading, then each site's, under its name, which links to the site
+  view.
+
+  _Why: its own cards and title looked unlike every other page; and the
+  applications at no site, last and with no heading, looked like part of the
+  site above them._
+
+- A compact digest's figures are its events, under one icon, as the events
+  recorded per minute and the events that its processes and projections have
+  yet to handle, with the failing ones set apart, and then the messages ready
+  in its queues, with the failing ones set apart. Each figure stays on one
+  line, and every figure is shown while the engine supports it, so the digest
+  never changes height.
+
+  _Why: an accent with no orange number on the card gave a warning without its
+  reason; counting events among the queue's messages would make a total that
+  isn't true; and a figure that came and went made the cards in a row jump._
 
 ## The survey
 

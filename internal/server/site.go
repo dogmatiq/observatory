@@ -225,6 +225,9 @@ func siteDocumentOf(view observe.SiteView) map[string]any {
 		if a.FailingEvents != nil {
 			app["failingEvents"] = *a.FailingEvents
 		}
+		if a.UnhandledEvents != nil {
+			app["unhandledEvents"] = *a.UnhandledEvents
+		}
 
 		applications[a.Application.Key] = app
 	}
@@ -236,4 +239,77 @@ func siteDocumentOf(view observe.SiteView) map[string]any {
 // streamsDocument returns the part of a document that is some event streams.
 func streamsDocument(s observe.StreamCount) map[string]any {
 	return map[string]any{"count": s.Count, "events": s.Events}
+}
+
+// serveSitesStream serves the stream of every site. See [Stream].
+func serveSitesStream(w http.ResponseWriter, req *http.Request, o *observe.Observer, r *observe.Recorder) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "streaming is not supported", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-store")
+
+	heartbeats := o.WatchHeartbeats(req.Context())
+
+	s := &stream{
+		w:      w,
+		flush:  flusher.Flush,
+		charts: map[string]time.Time{},
+	}
+
+	document := func(now time.Time) (map[string]any, []observe.Member) {
+		sites := map[string]any{}
+		var members []observe.Member
+		for _, i := range o.Installations() {
+			key := noSite
+			if i.Site != nil {
+				key = i.Site.Key
+			}
+			if _, done := sites[key]; done {
+				continue
+			}
+			if view, _, ok := siteViewOf(o, r, now, key); ok {
+				sites[key] = siteDocumentOf(view)
+				for _, a := range view.Applications {
+					members = append(members, a.Members...)
+				}
+			}
+		}
+		return map[string]any{"sites": sites}, members
+	}
+
+	now := time.Now()
+	doc, members := document(now)
+	if s.send(now, doc, nil) != nil || s.heartbeats(members) != nil || s.write("synced", struct{}{}) != nil {
+		return
+	}
+
+	ticker := time.NewTicker(updateInterval)
+	defer ticker.Stop()
+
+	for {
+		var err error
+		select {
+		case <-req.Context().Done():
+			return
+		case <-ticker.C:
+			now = time.Now()
+			doc, _ = document(now)
+			err = s.send(now, doc, nil)
+		case beat, ok := <-heartbeats:
+			if !ok {
+				continue
+			}
+			err = s.write("heartbeat", heartbeat{
+				Node:   beat.Node,
+				Expiry: float64(beat.Expiry) / float64(time.Millisecond),
+			})
+		}
+		if err != nil {
+			return
+		}
+	}
 }

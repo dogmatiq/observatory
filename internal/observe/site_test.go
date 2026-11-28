@@ -211,6 +211,37 @@ func TestSiteViewOf(t *testing.T) {
 		}
 	})
 
+	t.Run("it adds up the events that an application's handlers have yet to handle over its live clusters", func(t *testing.T) {
+		withHandlers := func(view ClusterView, unhandled ...*uint64) ClusterView {
+			for _, u := range unhandled {
+				view.Overview.Handlers = append(view.Overview.Handlers, HandlerCard{Summary: HandlerSummary{UnhandledEvents: u}})
+			}
+			return view
+		}
+
+		view := SiteViewOf(nil, [][]ClusterView{
+			{
+				withHandlers(cluster(statements, []string{"a"}, nil, nil), new(uint64(3)), nil),
+				withHandlers(cluster(statements, []string{"b"}, nil, nil), new(uint64(4))),
+				down(withHandlers(cluster(statements, []string{"c"}, nil, nil), new(uint64(8)))),
+			},
+			{
+				withHandlers(cluster(billing, []string{"d"}, nil, nil), nil),
+			},
+		})
+
+		unhandled := map[string]*uint64{}
+		for _, a := range view.Applications {
+			unhandled[a.Application.Name] = a.UnhandledEvents
+		}
+		if got := unhandled["statements"]; got == nil || *got != 7 {
+			t.Fatalf("got %v events yet to handle for statements, want 7", got)
+		}
+		if got := unhandled["billing"]; got != nil {
+			t.Fatalf("got %v events yet to handle for billing, want none", *got)
+		}
+	})
+
 	t.Run("it adds up the failing events of an application's handlers over its live clusters", func(t *testing.T) {
 		withHandlers := func(view ClusterView, failing ...*uint64) ClusterView {
 			for _, f := range failing {

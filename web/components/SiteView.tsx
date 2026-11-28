@@ -414,7 +414,7 @@ export function CompactDigests({
 	);
 
 	return (
-		<ul className="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-3">
+		<ul className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] gap-3">
 			{data.applications.map((a) => (
 				<li key={a.application.key} className="min-w-0">
 					<ErrorBoundary>
@@ -523,19 +523,26 @@ export const noSignalText =
 	"There is no signal from the application, so it's unknown whether it is working.";
 
 /**
- * ApplicationFigures is the events per minute and the messages that are ready of one
- * application, each with the icon of what it counts, in the colors of its
- * subsystem, for whichever of them the application's engine supports. The rate
- * of events is a whole number, per minute, or per hour or per day if it is less
- * than one per minute, as the events tile's is, and is held while it is being
- * measured, as [useRate] says.
+ * ApplicationFigures is what one application's compact digest counts, each in
+ * the colors of its subsystem, for whichever of them the application's engine
+ * supports: its events, under one icon, as the events recorded per minute and
+ * the events that its processes and projections have yet to handle, with the
+ * failing ones set apart; and the messages that are ready in its queues, with
+ * the failing ones set apart. The rate of events is a whole number, per minute,
+ * or per hour or per day if it is less than one per minute, as the events
+ * tile's is, and is held while it is being measured, as [useRate] says.
+ *
+ * Each figure stays on one line, and every figure is always shown while the
+ * engine supports it, so that the digest doesn't change height as its numbers
+ * change.
  */
 function ApplicationFigures({ app }: { app: SiteApplication }) {
 	const { scaled, per } = useRate(app.events?.perMinute, app.events?.measuring);
+	const { unhandledEvents, failingEvents = 0 } = app;
 
 	return (
-		<span className="flex items-baseline gap-4 text-sm tabular-nums">
-			{app.events && (
+		<span className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm whitespace-nowrap tabular-nums">
+			{(app.events || unhandledEvents !== undefined) && (
 				<span
 					className={cn(
 						"inline-flex items-baseline gap-1",
@@ -546,10 +553,35 @@ function ApplicationFigures({ app }: { app: SiteApplication }) {
 						name="event"
 						className="size-3.5 self-center text-(--subsystem)"
 					/>
-					<span>
-						<Figure number={scaled?.amount} format={formatCompact} unit={per} />
-						<span className="text-muted">{shortPer[per]}</span>
-					</span>
+					{app.events && (
+						<span>
+							<Figure
+								number={scaled?.amount}
+								format={formatCompact}
+								unit={per}
+							/>
+							<span className="text-muted">{shortPer[per]}</span>
+						</span>
+					)}
+					{unhandledEvents !== undefined && (
+						<>
+							{app.events && (
+								<span className="px-0.5 text-faint" aria-hidden="true">
+									·
+								</span>
+							)}
+							{/* The failing events are among those yet to handle, because the
+							    handlers haven't got past them, so they are taken out of the
+							    number and set apart after it. */}
+							<span>
+								<Figure
+									number={Math.max(0, unhandledEvents - failingEvents)}
+									format={formatCompact}
+								/>
+								<Failing count={failingEvents} size="compact" />
+							</span>
+						</>
+					)}
 				</span>
 			)}
 			{app.queues && (
@@ -565,7 +597,7 @@ function ApplicationFigures({ app }: { app: SiteApplication }) {
 					/>
 					<span>
 						<Figure number={app.queues.messages} format={formatCompact} />
-						<Failing count={app.queues.failing} size="stat" />
+						<Failing count={app.queues.failing} size="compact" />
 					</span>
 				</span>
 			)}

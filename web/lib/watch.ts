@@ -5,6 +5,7 @@ import {
 	checkSite,
 	checkSky,
 	NotFound,
+	sitesWatchPath,
 	siteWatchPath,
 	skyWatchPath,
 	watchPath,
@@ -105,6 +106,42 @@ export function useWatchedSite(
  */
 export function useWatchedSky(clock: Clock = browserClock): Polled<SkySite[]> {
 	return useStream(skyStream, clock);
+}
+
+/**
+ * useWatchedSites returns what the site view shows for every site, by the
+ * site's key, which {@link noSite} is for the applications at no site, from one
+ * stream of all of them, so that a page of every site holds one connection,
+ * however many sites there are.
+ */
+export function useWatchedSites(
+	clock: Clock = browserClock,
+): Polled<Map<string, SiteData>> {
+	return useStream(sitesStream, clock);
+}
+
+const sitesStream: Stream<Map<string, SiteData>> = {
+	path: sitesWatchPath(),
+	check: checkSky,
+	reducer: skyWatchReducer,
+	select: (snapshot, ref) => {
+		const doc = snapshot.document;
+		if (!isRecord(doc) || !isRecord(doc.sites)) {
+			return undefined;
+		}
+		const out = new Map<string, SiteData>();
+		for (const [key, site] of Object.entries(doc.sites)) {
+			const data = selectSite({ ...snapshot, document: site }, ref);
+			if (data !== undefined) {
+				out.set(key, data);
+			}
+		}
+		return out;
+	},
+};
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+	return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
 /**

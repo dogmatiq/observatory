@@ -178,6 +178,13 @@ export interface SiteApplication {
 	 * the engine doesn't report it.
 	 */
 	failingEvents?: number;
+
+	/**
+	 * The number of events that the application's processes and projections have
+	 * yet to handle, added up over its handlers, which `failingEvents` are among.
+	 * Absent if the engine doesn't report it.
+	 */
+	unhandledEvents?: number;
 }
 
 /**
@@ -190,8 +197,8 @@ export interface Streams {
 }
 
 /**
- * ClusterSummary is one cluster in the list of the clusters that the
- * Observatory knows.
+ * ClusterSummary is one of the clusters that the Observatory sees an
+ * installation through.
  */
 export interface ClusterSummary {
 	/** The ID of the cluster, which is a UUID. */

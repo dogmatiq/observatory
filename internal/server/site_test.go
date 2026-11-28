@@ -146,6 +146,43 @@ func TestServerSites(t *testing.T) {
 		})
 	})
 
+	t.Run("GET /-/api/sites/watch", func(t *testing.T) {
+		t.Run("it is every site's document, by its key, then the heartbeats of every node, then synced", func(t *testing.T) {
+			withSites(t, func(t *testing.T, o *observe.Observer, r *observe.Recorder, s sited) {
+				ready(t, s.Statements1, 1, 2)
+				s.Statements1.heartbeat(t)
+				s.Unsited.heartbeat(t)
+
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				w := startStream(ctx, New(o, r), "/-/api/sites/watch")
+				synctest.Wait()
+
+				events := w.events(t)
+				if got, want := names(events), []string{"changed", "heartbeat", "heartbeat", "synced"}; !slices.Equal(got, want) {
+					t.Fatalf("got events %v, want %v", got, want)
+				}
+
+				doc := events[0].Data
+				if got := at(t, doc, "sites", s.EuWest.AsString(), "site", "name"); got != "eu-west" {
+					t.Fatalf("got site %v, want eu-west", got)
+				}
+				if got := at(t, doc, "sites", s.EuWest.AsString(), "queues", "messages"); got != 2.0 {
+					t.Fatalf("got %v messages at eu-west, want 2", got)
+				}
+				if got := at(t, doc, "sites", nilUUID, "applications", s.Statements.AsString(), "name"); got != "statements" {
+					t.Fatalf("got application %v at no site, want statements", got)
+				}
+				if got := len(at(t, doc, "sites").(map[string]any)); got != 3 {
+					t.Fatalf("got %d sites, want 3: eu-west, us-east and no site", got)
+				}
+
+				w.Cancel()
+				<-w.Done
+			})
+		})
+	})
+
 	t.Run("GET /-/api/sites/{key}/watch", func(t *testing.T) {
 		// watch starts the stream of the site, and gives the test its events.
 		watch := func(t *testing.T, o *observe.Observer, r *observe.Recorder, key string, test func(w *watchRequest)) {

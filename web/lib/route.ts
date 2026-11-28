@@ -5,7 +5,8 @@
  * application's identity.
  */
 export type Route =
-	| { page: "clusters" }
+	| { page: "survey" }
+	| { page: "sites" }
 	| { page: "site"; siteKey: string }
 	| { page: "application-at-site"; siteKey: string; applicationKey: string }
 	| { page: "application"; applicationKey: string }
@@ -17,7 +18,6 @@ export type Route =
 			applicationName: string;
 	  }
 	| { page: "moved"; to: string }
-	| { page: "survey" }
 	| { page: "not-found" };
 
 /**
@@ -33,14 +33,15 @@ export const noSite = "00000000-0000-0000-0000-000000000000";
  * The Observatory's own addresses begin with `/-/`, because no name can be `-`,
  * and the other addresses are names. The addresses are:
  *
- * - `/`, the list of the clusters;
+ * - `/`, the survey of everything that the Observatory sees;
+ * - `/-/sites`, every site, with the applications at each, where the pages to
+ *   move about in begin;
  * - `/-/site/{site key}`, a site, with the applications at it;
  * - `/-/site/{site key}/app/{application key}`, the application at that site,
  *   which is the application view. An application that runs at no site is at
  *   the site whose key is {@link noSite};
  * - `/-/app/{application key}`, the application at every site that it runs at;
  * - `/-/cluster/{id}`, one cluster;
- * - `/-/survey`, the survey of everything that the Observatory sees;
  * - `/{name}`, the site or the application with that name;
  * - `/{site name}/{application name}`, the application with that name at the
  *   site with that name;
@@ -63,7 +64,7 @@ export function routeOf(path: string): Route {
 	const [first, ...rest] = parts;
 
 	if (first === undefined) {
-		return { page: "clusters" };
+		return { page: "survey" };
 	}
 
 	if (first === "-") {
@@ -134,8 +135,8 @@ function ownRouteOf(parts: string[]): Route {
  * address of.
  */
 function pageRouteOf(name: string | undefined): Route {
-	if (name === "survey") {
-		return { page: "survey" };
+	if (name === "sites") {
+		return { page: "sites" };
 	}
 
 	return { page: "not-found" };
@@ -153,6 +154,11 @@ function isUUID(text: string): boolean {
  */
 export function clusterPath(id: string): string {
 	return `/-/cluster/${encodeURIComponent(id)}`;
+}
+
+/** sitesPath returns the address of every site. */
+export function sitesPath(): string {
+	return "/-/sites";
 }
 
 /**

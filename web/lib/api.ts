@@ -33,14 +33,6 @@ async function getJSON<T>(path: string, signal: AbortSignal): Promise<T> {
 }
 
 /**
- * fetchClusters returns the clusters that the Observatory sees each installation
- * through.
- */
-export function fetchClusters(signal: AbortSignal): Promise<ClusterSummary[]> {
-	return getJSON("/-/api/clusters", signal);
-}
-
-/**
  * fetchClustersOf returns the clusters that the Observatory sees the
  * installation of the application with the given key through, at the site with
  * the given key, or at no site if the site's key is undefined. They are empty if
@@ -149,6 +141,14 @@ async function check(path: string, signal: AbortSignal): Promise<void> {
  */
 export function watchPath(id: string): string {
 	return `/-/api/clusters/${encodeURIComponent(id)}/watch`;
+}
+
+/**
+ * sitesWatchPath returns the path of the stream of events that tells of each
+ * change to the site view of every site, which the overview of the sites draws.
+ */
+export function sitesWatchPath(): string {
+	return "/-/api/sites/watch";
 }
 
 /**

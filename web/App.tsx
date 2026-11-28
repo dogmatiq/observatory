@@ -1,17 +1,14 @@
 import { type ReactNode, useCallback, useEffect } from "react";
 import { ClusterPage } from "./components/ClusterPage.tsx";
-import { ClustersPage } from "./components/ClustersPage.tsx";
 import { LinksPage } from "./components/LinksPage.tsx";
 import { Message } from "./components/Message.tsx";
 import { Page } from "./components/Page.tsx";
 import { SitePage } from "./components/SitePage.tsx";
+import { SitesPage } from "./components/SitesPage.tsx";
 import { Survey } from "./components/Survey.tsx";
-import {
-	fetchClusters,
-	fetchClustersOf,
-	fetchInstallations,
-} from "./lib/api.ts";
+import { fetchClustersOf, fetchInstallations } from "./lib/api.ts";
 import { shortId } from "./lib/format.ts";
+import { HereContext } from "./lib/here.ts";
 import { LiveData } from "./lib/live.tsx";
 import { type Polled, usePolled } from "./lib/poll.ts";
 import {
@@ -21,7 +18,12 @@ import {
 	routeOf,
 	sitePath,
 } from "./lib/route.ts";
-import { useWatched, useWatchedSite, useWatchedSky } from "./lib/watch.ts";
+import {
+	useWatched,
+	useWatchedSite,
+	useWatchedSites,
+	useWatchedSky,
+} from "./lib/watch.ts";
 import type { Installation, Site } from "./model.ts";
 
 /**
@@ -38,10 +40,18 @@ const updatesStopped =
  */
 export function App({ path = window.location.pathname }: { path?: string }) {
 	const route = routeOf(path);
+	return (
+		<HereContext.Provider value={route}>
+			<PageAt route={route} />
+		</HereContext.Provider>
+	);
+}
 
+/** PageAt is the page that a route is the address of. */
+function PageAt({ route }: { route: ReturnType<typeof routeOf> }) {
 	switch (route.page) {
-		case "clusters":
-			return <Clusters />;
+		case "sites":
+			return <Sites />;
 
 		case "site":
 			return <SiteByKey siteKey={route.siteKey} />;
@@ -94,26 +104,33 @@ function Loading() {
 	);
 }
 
-function Clusters() {
-	const polled = usePolled(fetchClusters);
+/** Sites is the overview of every site. */
+function Sites() {
+	const watched = useWatchedSites();
 
-	if (polled.status === "failed" || polled.status === "unknown") {
-		return (
-			<Message title="The clusters can't be read">
-				The Observatory can't be reached.
-			</Message>
-		);
+	switch (watched.status) {
+		case "loading":
+		case "unknown":
+			return <Loading />;
+
+		case "failed":
+			return (
+				<Message title="The sites can't be read">
+					The Observatory can't be reached.
+				</Message>
+			);
+
+		case "ready":
+		case "stale":
+			return (
+				<LiveData receivedAt={watched.at}>
+					<SitesPage
+						sites={watched.data}
+						stopped={watched.status === "stale" ? updatesStopped : undefined}
+					/>
+				</LiveData>
+			);
 	}
-
-	const clusters =
-		polled.status === "ready" || polled.status === "stale" ? polled.data : [];
-
-	return (
-		<ClustersPage
-			clusters={polled.status === "loading" ? undefined : clusters}
-			stopped={polled.status === "stale" ? updatesStopped : undefined}
-		/>
-	);
 }
 
 /**
@@ -231,7 +248,7 @@ function SurveyOfTheSky() {
 		case "stale":
 			return (
 				<Page
-					bare
+					titleBarHidden
 					stopped={watched.status === "stale" ? updatesStopped : undefined}
 				>
 					<Survey sites={watched.data} linger={lingerFor} />

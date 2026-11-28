@@ -54,16 +54,23 @@ function fakeTheClock() {
 
 /**
  * serve makes the Observatory's API answer as the given function says. It
- * returns the requests that were made, as their paths.
+ * returns the requests that the page made, as their paths, leaving out the
+ * lookup of every installation that each page makes for its explorer and its
+ * search.
  */
 function serve(answer: (path: string) => Response | Promise<Response>) {
 	const requests: string[] = [];
 	vi.stubGlobal("fetch", async (path: string) => {
-		requests.push(path);
+		if (path !== navigationLookup) {
+			requests.push(path);
+		}
 		return answer(path);
 	});
 	return requests;
 }
+
+/** The lookup of every installation that each page makes for its navigation. */
+const navigationLookup = "/-/api/installations?";
 
 function json(body: unknown): Response {
 	return new Response(JSON.stringify(body), {
@@ -134,45 +141,48 @@ test("the title bar's color mode control changes the page's colors", async () =>
 	expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 });
 
-test("the first page lists the clusters, each linking to the application view of its application at its site", async () => {
-	const clusters: ClusterSummary[] = [
-		{
-			id: "aaa",
-			application: { name: "statements", key: "k1" },
-			site: { name: "eu-west", key: "s/1" },
-			reporting: true,
-		},
-		{ id: "bbb", application: { name: "billing", key: "k2" }, reporting: true },
-	];
-	const requests = serve(() => json(clusters));
+test("the first page is the survey, whose title bar is hidden, and which leads to every site", async () => {
+	serve(() => new Response("{}"));
 
 	render(<App path="/" />);
-
-	const link = await screen.findByRole("link", { name: "statements" });
-	expect(link.getAttribute("href")).toBe("/-/site/s%2F1/app/k1");
-	expect(
-		screen.getByRole("link", { name: "billing" }).getAttribute("href"),
-	).toBe(`/-/site/${noSite}/app/k2`);
-	expect(requests).toEqual(["/-/api/clusters"]);
-});
-
-test("the first page says so when no cluster has connected", async () => {
-	serve(() => json([]));
-
-	render(<App path="/" />);
+	await waitFor(() => expect(FakeEventSource.live).toHaveLength(1));
+	act(() => {
+		const source = FakeEventSource.live[0];
+		source?.open();
+		source?.send("changed", { sites: {} });
+		source?.send("synced", {});
+	});
 
 	expect(
-		await screen.findByText("No cluster has connected yet."),
-	).toBeDefined();
+		(await screen.findByRole("link", { name: /Explore/ })).getAttribute("href"),
+	).toBe("/-/sites");
+	expect(screen.queryByRole("navigation", { name: "Explorer" })).toBeNull();
 });
 
-test("the first page has no application in its title bar", async () => {
-	serve(() => json([]));
+test("every site's page has the explorer, whose sites and applications come from the navigation's lookup", async () => {
+	serve((path) =>
+		path === navigationLookup
+			? json([
+					{ application: { name: "reports", key: "r" } },
+					{
+						application: { name: "statements", key: "a1" },
+						site: { name: "eu-west", key: "s1" },
+					},
+				])
+			: new Response("{}"),
+	);
 
-	render(<App path="/" />);
-	await screen.findByText("No cluster has connected yet.");
+	render(<App path="/-/sites" />);
 
-	expect(screen.getByRole("banner").textContent).not.toContain("statements");
+	const explorer = await screen.findByRole("navigation", { name: "Explorer" });
+	await within(explorer).findByRole("treeitem", { name: "reports" });
+	const rows = within(explorer).getAllByRole("treeitem");
+	expect(rows.map((r) => r.textContent)).toEqual([
+		"All sites",
+		"reports",
+		"eu-west",
+	]);
+	expect(FakeEventSource.live[0]?.url).toBe("/-/api/sites/watch");
 });
 
 test("a cluster's page shows what the stream tells it, and never asks about the cluster", async () => {

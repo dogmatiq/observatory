@@ -151,6 +151,43 @@ test("a compact digest has no flag while its rate is known and its application s
 	expect(within(digest).queryByText(/samples|signal/)).toBeNull();
 });
 
+test("a compact digest gives its events per minute and the events yet to handle under one icon, with the failing ones set apart, and then its messages", () => {
+	const app = siteApplications[0] as (typeof siteApplications)[number];
+	render(
+		<SiteBreakdown
+			data={siteOf(
+				[
+					{
+						...app,
+						events: { perMinute: 120 },
+						unhandledEvents: 5,
+						failingEvents: 2,
+						queues: { messages: 7, failing: 1 },
+					},
+				],
+				euWest,
+			)}
+		/>,
+	);
+
+	const digest = screen.getByRole("article", { name: app.application.name });
+	expect(digest.textContent).toContain("120/min·3+2 and 2 messages failing");
+	expect(digest.textContent).toContain("7+1 and 1 message failing");
+	expect(digest.querySelectorAll("svg").length).toBeGreaterThanOrEqual(2);
+});
+
+test("a compact digest whose engine doesn't report the events yet to handle gives only its rate", () => {
+	const app = siteApplications[0] as (typeof siteApplications)[number];
+	render(
+		<SiteBreakdown
+			data={siteOf([{ ...app, events: { perMinute: 120 } }], euWest)}
+		/>,
+	);
+
+	const digest = screen.getByRole("article", { name: app.application.name });
+	expect(digest.textContent).not.toContain("·");
+});
+
 test("a compact digest has the failing accent while its application's handlers are failing to handle events, though its queues have none failing", () => {
 	const app = siteApplications[0] as (typeof siteApplications)[number];
 	const quiet = { ...app, queues: app.queues && { ...app.queues, failing: 0 } };

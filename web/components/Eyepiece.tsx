@@ -15,6 +15,12 @@ import type { Observation } from "../lib/survey.ts";
 import { type Painter, SkyCanvas } from "./SkyCanvas.tsx";
 
 /**
+ * insideAt is where what sits inside the eyepiece is centred: this share of
+ * the eyepiece's radius below its middle.
+ */
+const insideAt = 0.8;
+
+/**
  * Eyepiece is the view through the Observatory's telescope: a round eyepiece
  * with a hand-drawn sky inside, in graphite on black, and annotations about it
  * scribbled in the margins on either side, as the explainers' annotations are.
@@ -47,9 +53,16 @@ export function Eyepiece({
 	observations,
 	corner,
 	onCornerFits,
+	inside,
 }: {
 	sites: SkySite[];
 	observations: Observation[];
+
+	/**
+	 * What sits inside the eyepiece, centred near the bottom of its circle, over
+	 * the sky, such as a way into the pages to move about in.
+	 */
+	inside?: ReactNode;
 
 	/**
 	 * What is tucked into the bottom-right corner, beside the eyepiece, while
@@ -102,6 +115,7 @@ export function Eyepiece({
 	const lastNoted = useRef(new Map<string, number>());
 	const [noting, setNoting] = useState<{ id: string; parts: Part[] }[]>([]);
 	const cornerEl = useRef<HTMLDivElement>(null);
+	const insideEl = useRef<HTMLDivElement>(null);
 	const curveEl = useRef<HTMLDivElement>(null);
 	const cornerBody = useRef<HTMLDivElement>(null);
 	const placed = useRef<Place | undefined>(undefined);
@@ -534,10 +548,28 @@ export function Eyepiece({
 							q.y < p.top + p.tall + 4
 						);
 					}).length;
+				// A place that would cover what sits inside the eyepiece is taken only
+				// if there is no other.
+				const inner = insideEl.current;
+				const blocks = (p: Place) => {
+					if (!inner) {
+						return false;
+					}
+					const w = inner.offsetWidth / 2 + 8;
+					const h = inner.offsetHeight / 2 + 8;
+					const y = cy + r * insideAt;
+					return (
+						p.left < cx + w &&
+						p.left + p.width > cx - w &&
+						p.top < y + h &&
+						p.top + p.tall > y - h
+					);
+				};
 				placed.current = options
 					.map((p) => ({
 						p,
 						cost:
+							(blocks(p) ? 1000 : 0) +
 							covered(p) * 2 +
 							(Math.hypot(p.from.x - pointed.x, p.from.y - pointed.y) / r) * 10,
 					}))
@@ -595,6 +627,17 @@ export function Eyepiece({
 		// The corner's last line is level with the bottom of the eyepiece,
 		// wherever that is in the canvas.
 		const foot = Math.max(0, height - (cy + rim));
+
+		// What sits inside the eyepiece is centred near the bottom of its circle.
+		const inner = insideEl.current;
+		if (inner) {
+			const left = `${cx.toFixed(1)}px`;
+			const top = `${(cy + r * insideAt).toFixed(1)}px`;
+			if (inner.style.left !== left || inner.style.top !== top) {
+				inner.style.left = left;
+				inner.style.top = top;
+			}
+		}
 		if (c) {
 			const display = roomy ? "" : "none";
 			if (c.style.display !== display) {
@@ -874,6 +917,14 @@ export function Eyepiece({
 				}}
 			/>
 			<div className="pointer-events-none absolute inset-0 overflow-hidden">
+				{inside && (
+					<div
+						ref={insideEl}
+						className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2"
+					>
+						{inside}
+					</div>
+				)}
 				{corner && (
 					<div
 						ref={cornerEl}

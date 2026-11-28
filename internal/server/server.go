@@ -128,7 +128,8 @@
 //     "rates.throughput" is for a cluster, without "of". "coverage" is as it
 //     is for "events".
 //   - "applications": each application at the site, keyed by its key, each
-//     {"name", "nodes", "coverage", "events", "queues", "failingEvents"}.
+//     {"name", "nodes", "coverage", "events", "queues", "unhandledEvents",
+//     "failingEvents"}.
 //     "nodes" is the nodes
 //     of every cluster that runs the application at the site, keyed by ID, each
 //     {"noSignal"} as it is for a cluster. "coverage" is the lowest share of the
@@ -136,12 +137,24 @@
 //     if every node does. "events" is {"rate", "streams"} and "queues" is
 //     {"messages", "failing", "queues"}, as they are for the site, and each is
 //     absent if the application's engine doesn't support them.
-//     "failingEvents" is the events that the application's processes and
-//     projections are failing to handle, as "failingEvents" is for a handler
-//     on the cluster view, added up, and is absent if no node reports them.
+//     "unhandledEvents" is the events that the application's processes and
+//     projections have yet to handle, as "unhandledEvents" is for a handler on
+//     the cluster view, added up over its handlers, so that an event counts
+//     once for each handler that has yet to reach it. "failingEvents" is those
+//     of them that they are failing to handle, as "failingEvents" is for a
+//     handler, added up. Each is absent if no node reports it.
 //
 // The time series are "events" and "throughput", the sums of those of every
 // cluster at the site.
+//
+// # The stream of every site
+//
+// GET /-/api/sites/watch serves a stream of the same events about a document
+// of every site, which the overview of the sites draws, so that a page holds
+// one stream for all of them. It has no time series. The document has one
+// field, "sites", which is each site's document, as the stream of a site has
+// it, keyed by the site's key, which is the nil UUID for the applications at no
+// site. Its heartbeat events are those of every node.
 //
 // # The stream of the sky
 //
@@ -204,6 +217,8 @@ const noSite = "00000000-0000-0000-0000-000000000000"
 //   - GET /-/api/sites/{key} gives the site view of one site, as an
 //     [observe.SiteView]. It fails with the status 404 if the Observatory has
 //     never had a node at the site.
+//   - GET /-/api/sites/watch keeps what the overview of the sites draws up to
+//     date, as a stream of server-sent events. See the package documentation.
 //   - GET /-/api/sites/{key}/watch keeps what a page draws of the site up to
 //     date, as a stream of server-sent events. See the package documentation.
 //     It fails with the status 404 if the Observatory has never had a node at
@@ -267,6 +282,10 @@ func New(o *observe.Observer, r *observe.Recorder) http.Handler {
 			return
 		}
 		respond(w, view)
+	})
+
+	mux.HandleFunc("GET /-/api/sites/watch", func(w http.ResponseWriter, req *http.Request) {
+		serveSitesStream(w, req, o, r)
 	})
 
 	mux.HandleFunc("GET /-/api/sites/{key}/watch", func(w http.ResponseWriter, req *http.Request) {

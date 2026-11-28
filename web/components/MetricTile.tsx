@@ -208,7 +208,7 @@ export function Failing({
 	size,
 }: {
 	count: number;
-	size: "headline" | "stat";
+	size: "headline" | "stat" | "compact";
 }) {
 	return <SetApart kind="failing" count={count} size={size} />;
 }
@@ -234,6 +234,11 @@ export function NoSignal({
  * than the number it follows, and has the color of its kind: orange for failing
  * messages, and red for what there is no signal from.
  *
+ * Its size is a share of the number's: about three fifths after a tile's
+ * headline, two thirds after a card's figure, and four fifths after a compact
+ * digest's, whose figures are so small that two thirds would be hard to read.
+ * Its gap from the number is about a sixth of the number's height.
+ *
  * It is spoken in full, because "+1" says little to a screen reader.
  *
  * When there are none it is not shown. When there begin to be some it grows from
@@ -252,7 +257,7 @@ function SetApart({
 }: {
 	kind: keyof typeof setApart;
 	count: number;
-	size: "headline" | "stat";
+	size: "headline" | "stat" | "compact";
 }) {
 	// A count that is not current is no count.
 	count = useCurrent(count);
@@ -303,7 +308,9 @@ function SetApart({
 				"inline-grid grid-cols-[1fr]",
 				size === "headline"
 					? "align-[0.43em] text-[0.62em]"
-					: "align-[0.36em] text-[0.66em]",
+					: size === "stat"
+						? "align-[0.36em] text-[0.66em]"
+						: "align-[0.19em] text-[0.79em]",
 				phase === "in" && "motion-safe:animate-[failing-in_0.55s_ease-out]",
 				phase === "out" &&
 					"motion-safe:animate-[failing-out_0.8s_ease-in-out_forwards]",
@@ -318,7 +325,16 @@ function SetApart({
 					setApart[kind].ink,
 				)}
 			>
-				<span className={cn("block", size === "headline" ? "pl-1.5" : "pl-1")}>
+				<span
+					className={cn(
+						"block",
+						size === "headline"
+							? "pl-1.5"
+							: size === "stat"
+								? "pl-1"
+								: "pl-0.5",
+					)}
+				>
 					<span aria-hidden="true">
 						{phase === "in" && !prefersReducedMotion() ? (
 							<Glitch

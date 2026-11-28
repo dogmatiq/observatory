@@ -108,6 +108,13 @@ type SiteApplication struct {
 	// once, as [HandlerSummary.FailingEvents] counts them, added up. It is nil
 	// if no node of a live cluster reports them for any handler.
 	FailingEvents *uint64 `json:"failingEvents,omitempty"`
+
+	// UnhandledEvents is the number of events that the application's processes
+	// and projections have yet to handle, as [HandlerSummary.UnhandledEvents]
+	// counts them, added up over its handlers, which counts an event once for
+	// each handler that has yet to reach it. FailingEvents are among them. It
+	// is nil if no node of a live cluster reports it for any handler.
+	UnhandledEvents *uint64 `json:"unhandledEvents,omitempty"`
 }
 
 // ApplicationEvents is the events of one application at a site.
@@ -218,6 +225,12 @@ func SiteViewOf(site *Site, applications [][]ClusterView) SiteView {
 							app.FailingEvents = new(uint64)
 						}
 						*app.FailingEvents += *f
+					}
+					if u := h.Summary.UnhandledEvents; u != nil {
+						if app.UnhandledEvents == nil {
+							app.UnhandledEvents = new(uint64)
+						}
+						*app.UnhandledEvents += *u
 					}
 				}
 			}

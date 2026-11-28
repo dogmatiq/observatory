@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from "react";
+import { sitesPath } from "../lib/route.ts";
 import type { SkySite } from "../lib/sky.ts";
 import { Register } from "../lib/survey.ts";
 import { type SurveyQuote, surveyQuotes } from "../lib/survey-quotes.ts";
@@ -80,6 +81,16 @@ export function Survey({
 						observations={observations}
 						corner={quote && <Quote quote={quote} />}
 						onCornerFits={setCornerFits}
+						inside={
+							// The way from the survey into the pages to move about in.
+							<a
+								href={sitesPath()}
+								className="inline-flex items-center gap-1.5 rounded-control bg-accent px-4 py-2 text-sm font-semibold text-panel no-underline shadow-lg hover:no-underline hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+							>
+								Explore
+								<span aria-hidden="true">→</span>
+							</a>
+						}
 					/>
 				</div>
 

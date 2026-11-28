@@ -936,9 +936,20 @@ needs:
   application can start at another site. A stream doesn't end for any of them, and a request every 5 seconds is
   cheap. The cluster, site and survey pages already come from streams. The list of clusters at `/` still asks every
   5 seconds: whether it stays, and so whether it gets a stream, is for the navigation's discovery to settle.
-- [ ] **Navigation** between the existing pages, with the survey at `/`. It starts with discovery (said on 28 Nov):
-  a tree view or explorer of sites, applications and clusters isn't ruled out, and nor is a plain list. Whether the
-  list of clusters stays, and so whether it gets a stream, is settled here.
+- [x] **Navigation** between the existing pages, with the survey at `/`. It started with discovery (said on 28 Nov),
+  on the branch `navigation-discovery`, which isn't for merging: an explorer, a trail whose steps open menus, and a
+  search were tried on a demo universe (`go run ./demo -universe`). Decided on 28 Nov, and built: the survey is at `/`,
+  with its title bar hidden but for the brand and "Explore" inside the eyepiece, which leads to the overview of the
+  sites at `/-/sites`; every other page has the explorer, a card beside the page that can be hidden, and the search,
+  opened by "/" only. The explorer lists only pages that exist, so far the sites and their applications, and the
+  search finds them by name or key; both read them from the installations every 5 seconds, so that each page holds
+  only its own stream. The overview is made of the site view's compact digests, from one stream of every site,
+  `GET /-/api/sites/watch`, with the applications at no site first. The compact digest gives its events, as the rate
+  and the events yet to handle, under one icon, and its messages, each with the failing ones set apart. The list of
+  clusters is gone, so it never got a stream. Rules in the design doc's Navigation section.
+  Still open, for later: what else the search holds (it must accept IDs and keys, and message types, said on 28 Nov);
+  the explorer's rows for the pages to come, such as streams, queues and handlers; and how to move about on a phone,
+  where the explorer has no room beside the page and only the search is there.
 - [ ] **The design doc**: keep in `docs/ui-design.md` the words and terms, the judgements and their cut-offs, and the
   reasons; move each rule that belongs to one component into that component's doc comment, and into its types or tests
   where it can be enforced, and take it out of the doc.

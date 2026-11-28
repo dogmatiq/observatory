@@ -85,7 +85,7 @@ const (
 // each. Each of those clusters is named by its tile and what its node reports.
 //
 // It returns when ctx ends, or when a node can't be served.
-func Run(ctx context.Context, o *observe.Observer, combinations bool) error {
+func Run(ctx context.Context, o *observe.Observer, combinations, universe bool) error {
 	// The cluster of the example application is at a site, which the page names
 	// wherever it names the application. The others are at none.
 	statements := newCluster("statements", nodeCount, nil)
@@ -94,6 +94,9 @@ func Run(ctx context.Context, o *observe.Observer, combinations bool) error {
 	clusters := []*cluster{statements}
 	if combinations {
 		clusters = append(clusters, combinationClusters()...)
+	}
+	if universe {
+		clusters = append(clusters, universeClusters(statements)...)
 	}
 
 	ctx, cancel := context.WithCancel(ctx)
@@ -120,6 +123,42 @@ func Run(ctx context.Context, o *observe.Observer, combinations bool) error {
 
 	wg.Wait()
 	return err
+}
+
+// universeClusters returns the clusters of a universe of several sites and
+// applications, beside the example application's cluster at eu-west, so that
+// the navigation between them can be tried: billing and notifications at
+// eu-west, statements and billing at us-east and at staging, and reports at no
+// site. Each application has the same key at every site.
+func universeClusters(statements *cluster) []*cluster {
+	euWest := statements.site
+	usEast := identity("us-east", uuidpb.Generate())
+	staging := identity("staging", uuidpb.Generate())
+
+	billing := uuidpb.Generate()
+	n := uint64(0)
+	at := func(name string, key *uuidpb.UUID, site *identitypb.Identity, nodes int, t temper) *cluster {
+		n++
+		c := newCluster(name, nodes, []proto.Message{})
+		c.app.SetIdentity(identity(name, key))
+		c.site = site
+		c.randomness = rand.New(rand.NewPCG(n, 11))
+		t.salt = 100 + n
+		c.temper = t
+		return c
+	}
+
+	// Each has a temper of its own: some fail now and then, on rhythms that
+	// don't line up, one never does, and their backlogs are of different sizes.
+	return []*cluster{
+		at("billing", billing, euWest, 3, temper{period: 110, phase: 30, busy: 30, scale: 3}),
+		at("notifications", uuidpb.Generate(), euWest, 2, temper{period: 70, phase: 50, scale: 1, calm: true}),
+		at("statements", statements.app.GetIdentity().GetKey(), usEast, 3, temper{period: 160, phase: 90, busy: 40, scale: 8}),
+		at("billing", billing, usEast, 3, temper{period: 90, phase: 10, busy: 25, scale: 2}),
+		at("statements", statements.app.GetIdentity().GetKey(), staging, 1, temper{period: 240, phase: 200, busy: 20, scale: 1}),
+		at("billing", billing, staging, 1, temper{period: 300, phase: 0, scale: 1, calm: true}),
+		at("reports", uuidpb.Generate(), nil, 1, temper{period: 130, phase: 70, busy: 35, scale: 20}),
+	}
 }
 
 // An ingredient is something that a tile is made from, which the nodes of a
@@ -233,6 +272,30 @@ type cluster struct {
 	// fixed, if it is not nil, is what the nodes never support, in place of the
 	// profiles.
 	fixed []proto.Message
+
+	// temper is how the cluster's failures and backlogs behave.
+	temper temper
+}
+
+// temper is how a simulated cluster behaves, so that the clusters of a universe
+// don't all fail at once, with the same numbers.
+type temper struct {
+	// period is how many ticks the cluster's failures take to come round again,
+	// and phase how far into that round the cluster starts.
+	period, phase int
+
+	// calm is true for a cluster that never fails.
+	calm bool
+
+	// busy is the share of each period, in percent, in which the cluster's
+	// failures come round, from its start; it is quiet for the rest.
+	busy int
+
+	// scale is how much larger its backlogs are than the example's.
+	scale int
+
+	// salt makes its nodes go down and come back on a rhythm of their own.
+	salt uint64
 }
 
 // deadlinesReady returns the number of the cluster's deadlines whose scheduled
@@ -287,6 +350,7 @@ func newCluster(name string, nodes int, fixed []proto.Message) *cluster {
 		totals:         map[string]uint64{},
 		shares:         map[string][]float64{},
 		state:          state{deadlinesQueued: 19},
+		temper:         temper{period: 40, busy: 100, scale: 1, salt: 7},
 	}
 
 	for range nodes {
@@ -464,32 +528,37 @@ func (c *cluster) advance() {
 	c.grow("removed.commands", float64(recorded+delivered))
 	c.grow("removed.deadlines", float64(scheduled+canceled))
 
-	c.state.commandsQueued = c.walk(c.state.commandsQueued, 0, 4)
-	c.state.deadlinesQueued = c.walk(c.state.deadlinesQueued, 10, 30)
-	c.state.eventsPending = c.walk(c.state.eventsPending, 0, 6)
+	k := c.temper.scale
+	c.state.commandsQueued = c.walk(c.state.commandsQueued, 0, 4*k)
+	c.state.deadlinesQueued = c.walk(c.state.deadlinesQueued, 10, 30*k)
+	c.state.eventsPending = c.walk(c.state.eventsPending, 0, 6*k)
 	c.state.reconciling = c.walk(c.state.reconciling, 4, 14)
 
-	// Commands for the mailer fail for twenty seconds in every forty, so that
-	// failures begin and end often enough to watch. There are more of them as the
-	// twenty seconds go on.
-	c.state.failing = 0
-	if at := c.ticks % 40; at >= 10 && at < 30 {
-		c.state.failing = 1 + (at-10)/7
-	}
-
-	// Deadlines for the process fail for twenty seconds in every forty too, but
-	// begin ten seconds after the mailer's commands do, so that the two overlap
-	// for ten seconds of each forty, and are alone for ten seconds each.
-	c.state.failingDeadlines = 0
-	if at := c.ticks % 40; at >= 20 {
-		c.state.failingDeadlines = 1 + (at-20)/7
-	}
-
-	// An event fails for the balances projection for ten seconds in every
-	// forty, while nothing else is failing.
-	c.state.failingEvents = 0
-	if at := c.ticks % 40; at < 10 {
-		c.state.failingEvents = 1
+	// The failures come round once in each period of the cluster's temper,
+	// which is forty seconds for the example, so that failures begin and end
+	// often enough to watch. Commands for the mailer fail for the middle half of
+	// it, more of them as it goes on; deadlines for the process fail for its
+	// second half, so that the two overlap for a quarter of it and are alone for
+	// a quarter each; and an event fails for the balances projection for its
+	// first quarter, while nothing else is failing. They come round within the
+	// busy share of the period, and the rest of it is quiet. A calm cluster never
+	// fails.
+	p := c.temper.period * c.temper.busy / 100
+	at := (c.ticks + c.temper.phase) % c.temper.period
+	c.state.failing, c.state.failingDeadlines, c.state.failingEvents = 0, 0, 0
+	if !c.temper.calm && at < p {
+		// One more fails every seven fortieths of the period, which is every seven
+		// seconds for the example's.
+		step := max(1, p*7/40)
+		if at >= p/4 && at < 3*p/4 {
+			c.state.failing = 1 + (at-p/4)/step
+		}
+		if at >= p/2 {
+			c.state.failingDeadlines = 1 + (at-p/2)/step
+		}
+		if at < p/4 {
+			c.state.failingEvents = 1
+		}
 	}
 }
 
@@ -787,7 +856,7 @@ func (c *cluster) runNode(ctx context.Context, o *observe.Observer, node int) er
 	}
 
 	// Each node has a rhythm of its own, which is the same on each run.
-	r := rand.New(rand.NewPCG(uint64(node), 7))
+	r := rand.New(rand.NewPCG(uint64(node), c.temper.salt))
 	seconds := func(from, spread int) time.Duration {
 		return time.Duration(from+r.IntN(spread)) * time.Second
 	}
