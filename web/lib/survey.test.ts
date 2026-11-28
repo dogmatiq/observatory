@@ -84,6 +84,18 @@ describe("Register", () => {
 		]);
 	});
 
+	test("a whole site's disturbance whose signal returned, and then goes from one application, is that application's, noted as gone again", () => {
+		const register = new Register(1000);
+		register.observe(staging("a", "b", "c"), 0);
+		register.observe(staging(), 100);
+
+		const now = disturbances(register.observe(staging("a"), 200));
+
+		expect(now.map((d) => [d.app, d.number, d.over, d.recurred])).toEqual([
+			["a", 1, false, true],
+		]);
+	});
+
 	test("a disturbance whose signal returns is noted as over until it has lingered", () => {
 		const register = new Register(1000);
 		register.observe(staging("a"), 0);

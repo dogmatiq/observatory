@@ -37,8 +37,13 @@ const minimizesConcurrencyText =
  * how many of its messages are failing, and, while only some of the cluster's
  * nodes report it, an alert flag that says so. Along its bottom are a bar of how its
  * instances are spread, if it has instances, and a chart of the events that it
- * records or handles per minute, if it has one. Pointing at the bar or the chart
- * shows what is there beside the kind icon, over the end of the name.
+ * records or handles per minute, if it has one.
+ *
+ * Pointing at the bar or the chart shows its readout to the left of the kind
+ * icon, and of the alert flag if there is one, over the end of the name. The
+ * chart has a readout as a tile's chart does. The kind icon doesn't move, and the
+ * name keeps its size and fades out under the readout's left edge, because a name
+ * that shortened as the readout came and went would make the digest jump.
  *
  * The digest is an article named by the handler's name. If it has an `href`, the
  * name is a link to the handler's page, and is the only part of the digest that
@@ -109,7 +114,10 @@ export function HandlerDigest({
 							{handler.disabled ? `${handler.kind}, disabled` : handler.kind}
 							{handler.minimizesConcurrency && (
 								<Popover content={minimizesConcurrencyText}>
-									<span className="ml-2 inline-block text-fg-soft">
+									<span
+										data-minimizes-concurrency
+										className="ml-2 inline-block text-fg-soft"
+									>
 										<Icon
 											name="minimize-concurrency"
 											className="inline size-3 align-[-2px]"

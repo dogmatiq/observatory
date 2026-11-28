@@ -21,6 +21,9 @@ const appearGlitchTime = 500;
  * the eye goes to it, and when the last one stops, it fades out. It doesn't
  * move when the page first draws, nor for a viewer who asks for less motion.
  *
+ * Pointing at the flag keeps the ordinary pointer, not the question mark of a
+ * help cursor.
+ *
  * A screen reader reads the statuses where the flag is, because the tooltip only
  * appears to a pointer or a finger. In an explainer's copy of a card, the flag
  * shows only the statuses that say that something is wrong.

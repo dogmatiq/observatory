@@ -22,7 +22,8 @@ const showDelay = 300;
 
 /**
  * How soon after one popover has gone another appears without waiting, in
- * milliseconds, so that moving along a bar shows each segment's at once.
+ * milliseconds, so that moving from one thing to the next, such as from one
+ * card's alert flag to another's, shows each one's at once.
  */
 const followDelay = 500;
 

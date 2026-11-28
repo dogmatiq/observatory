@@ -22,9 +22,14 @@ export function useReadoutPlace() {
 /**
  * ReadoutLines draws a readout, right-aligned, as at most two lines: the subject
  * or nothing, then the figure, with its label before it and its unit and share
- * after it, then the age or nothing. The figure and the share are in the color of
- * the readout's subsystem, if it has one, or else of the card's, and the rest is
- * muted.
+ * after it, then the age or nothing. It is never more than two lines, so that it
+ * never makes the card's top row taller and doesn't move anything under the
+ * pointer.
+ *
+ * The figure and the share are the measurement, so they are in the color of the
+ * chart or the bar that is pointed at: the color of the readout's subsystem, if
+ * it has one, or else of the card's. The rest is muted: the thing that the
+ * measurement is of, its unit, its label and how long ago it was.
  *
  * It is what a pointer shows, and the same figures are given as text elsewhere,
  * so it is hidden from assistive technology by whatever holds it.

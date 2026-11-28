@@ -1,11 +1,14 @@
 # UI design rules
 
-This document holds the rules that the Observatory's pages follow, each with the
-reason for it. Use it to design a new part of a page, or to check one, so that
-it comes out the way the existing parts did.
+This document holds the rules that cut across the Observatory's pages: the words
+and terms, the judgements and their cut-offs, and the reasons for them. Use it
+to design a new part of a page, or to check one, so that it comes out the way
+the existing parts did.
 
-The rules came from reviewing each part of the cluster view in every state that
-it can be in. Where a rule has an exception, the exception is written next to it.
+A rule that one component follows, such as how an explainer's arrows are drawn
+or how the heartbeat chart falls, is in that component's doc comment instead,
+beside the code that does it. Where a rule has an exception, the exception is
+written next to it.
 
 ## Words
 
@@ -275,8 +278,7 @@ Checklist:
 An explainer explains a whole vital card or digest at once: a dialog with a copy
 of the card in the middle, annotations around it that say what each part is, and
 a few paragraphs under it. Hovercards and readouts are then only for drilling
-down. The
-events vital card's explainer is the model for the others.
+down. The events vital card's explainer is the model for the others.
 
 - The copy of the card shows what its numbers mean, with made-up data, not
   how sure they are: its numbers are never blurred, and its flag shows only
@@ -285,23 +287,8 @@ events vital card's explainer is the model for the others.
   _Why: the blur doesn't help a reader understand what a number means, and on a
   real card the warning icon explains the blur when it appears._
 
-Opening and closing:
-
-- A "?" at the bottom right of every vital card and digest opens its
-  explainer. It shows while the card is pointed at or has the keyboard's
-  focus, and always on a touch screen, which can't point. It is a filled
-  circle in the color of the card's chart, or of the ground of the sky that
-  is there in its place, or in the accent color on a card with neither, with
-  the "?" in the card's background color, a step
-  larger than a small icon, so that it is noticed when it appears.
-
-- The card zooms from its place on the page to the middle of the window, as
-  large as the window has room for, up to one and a half times, and never
-  smaller than on the page. The page behind is blurred and doesn't scroll;
-  the explainer scrolls if it is taller than the window.
-
-- Escape, the close icon at the top right, or a click outside the card
-  closes it. A click that ends a selection of text doesn't.
+How an explainer opens, zooms and closes, from the "?" on every vital card and
+digest, is in `Explainer.tsx`.
 
 The card:
 
@@ -310,17 +297,10 @@ The card:
   it, at the right, in the ordinary type and not the hand-lettered one, says
   "Example data only".
 
-- The figures are fixed for each layout, and chosen so that every state
-  worth explaining is shown, such as a "+N" and blur, and so that each
-  chart is high near its right end, where its arrow ends.
-
 - It shows only what this card can show, by the rules for adapting to the
   engine: a part that this card never has, such as the bar of an engine with
   one event stream, is not in its explainer, and nor is its annotation or
   its paragraph.
-
-- A card narrower than the text under it, such as a compact digest, keeps
-  its own width and is centred over the text.
 
 - Under the card and its caption, a title says what the card is about and
   where, as "The events and event streams of the statements application at
@@ -335,11 +315,11 @@ Annotations:
   minute", not the card's own "events per minute", which the figure is
   already labelled with.
 
-- Every figure gets an annotation, including each figure in the
-  particulars. The headline's annotation is of the figure and its label together.
-  An icon that only marks what the card is about, such as its kind of
-  handler, gets none; one that says something, such as that a handler asks
-  the engine to minimize concurrency, gets one. The moon, on a card whose sky has it, gets one that
+- Every figure gets an annotation, including each figure in the particulars. The
+  headline's annotation is of the figure and its label together. An icon that
+  only marks what the card is about, such as its kind of handler, gets none; one
+  that says something, such as that a handler asks the engine to minimize
+  concurrency, gets one. The moon, on a card whose sky has it, gets one that
   says only "the moon", and the explainer's copy shows it already risen.
 
 - An annotation of a figure says what the figure counts, such as "the
@@ -348,56 +328,9 @@ Annotations:
   as "events recorded over the last minute". A bar's says how what is spread
   across what, as "how the events are spread across the streams".
 
-- An arrow ends at the middle of what it is about, and points at a figure
-  itself, even when the figure's label is in focus with it. Where it can,
-  it comes in level with the figure, or straight down onto it from above
-  the card, rather than turning a corner. The headline's arrow
-  ends at the top left of its figure. A chart's ends in the shaded area
-  under the line, near its right end, curving down in the middle, and never
-  on the line.
-
-- An arrow comes in from above or below, rather than from the side, when that
-  keeps it off other words. It doesn't cross words, a bar or an icon.
-
-- An annotation is beside the card, on the side nearer its part. It is
-  above the card when its part is far from both sides and an arrow can
-  reach it from above without crossing words, so that its arrow is short,
-  as for a "+N" next to the headline or a figure in the middle of the
-  particulars. It starts just to the right of its part, or ends just to the
-  left of it when a part to its right needs that room, and its arrow leaves
-  the side of the words nearer the part.
-
-- An arrow leaves the side of its annotation nearer its part, halfway
-  between its lines, and its line starts by heading away from the words, at
-  no more than 10° from straight away, so that it is plainly drawn from
-  them. Where an arrow would leave more steeply, its words move up or down
-  a little, and its curve is flattened where it leaves them. A short arrow
-  bows less, so that one to a bar points along the bar rather than down
-  onto its end. Annotations keep a clear space between them, at their tilted
-  ends too, whether they are beside the card or above it, and the text
-  under the card starts below any that reach past the card's foot.
-
-- An arrow's line ends straight, so that it arrives between the two strokes
-  of its head, and never along or outside one of them.
-
-- A line drawn on from an arrow's head meets the part that it is about. An
-  arrow from the side ends level with the middle of its part and points at
-  the part's middle, so that one to a bar points into the bar and not along
-  its edge.
-
-- Pointing at an annotation, or at its part, focuses the part: the rest of
-  the card fades back, focused words are drawn in the most prominent color,
-  the annotation is marked as if with a highlighter pen, yellow on the
-  light ground and lime on the dark one, and the other annotations fade. A
-  figure is focused with its label, such as "2 streams", and a count of
-  messages with the "+N" of its failing ones, which keep their orange. Only
-  annotations and their parts focus anything; pointing at a paragraph under
-  the card, such as a bar's advice, doesn't.
-
-- In a window too narrow for the annotations beside the card at their full
-  size, each is a numbered marker on the card, and the annotations are
-  listed under the card by number. Pointing at or pressing either focuses
-  the part.
+- How the annotations are placed and their arrows drawn, how pointing at one
+  focuses its part, and the numbered markers of a narrow window are in
+  `Explainer.tsx`.
 
 Paragraphs under the card:
 
@@ -424,16 +357,16 @@ Paragraphs under the card:
   the streams is better", and is in the explainer, not in the readouts of the
   bar's segments.
 
-- What depends on the engine that runs this application, and isn't true
-  of every application, is in a box on a sunken ground, with the engine
-  icon. A card that is shown only for some engines, such as the cluster
-  card, already says what its box would, so it has no box. Its first sentence has the engine as its subject, named through
-  the application in bold: "The **statements** application's engine
-  spreads events across several event streams." The bar's advice, if any,
-  goes in the same box. The box is there whenever the card shows the part
-  that it is about. Its text is the same size and color as the paragraphs, and the
-  application's name is bold, in the color of ordinary text, a step
-  darker than the paragraphs; the ground and the icon set the box apart,
+- What depends on the engine that runs this application, and isn't true of every
+  application, is in a box on a sunken ground, with the engine icon. A card that
+  is shown only for some engines, such as the cluster card, already says what
+  its box would, so it has no box. Its first sentence has the engine as its
+  subject, named through the application in bold: "The **statements**
+  application's engine spreads events across several event streams." The bar's
+  advice, if any, goes in the same box. The box is there whenever the card shows
+  the part that it is about. Its text is the same size and color as the
+  paragraphs, and the application's name is bold, in the color of ordinary text,
+  a step darker than the paragraphs; the ground and the icon set the box apart,
   and only the title leads.
 
 ## Readouts
@@ -441,13 +374,6 @@ Paragraphs under the card:
 A card shows what is at the place on its chart or its bar that is pointed at in
 its readout, beside its icon: the charts' values, a node's heartbeat, and what a
 segment of a bar is of.
-
-- A readout is at most two lines, so that it never makes the card's top row
-  taller and moves nothing under the pointer.
-
-- The measurement is in the color of the chart or the bar that is pointed
-  at, and the rest is muted: the thing that it is of, its unit, its label and
-  how long ago it was.
 
 - Pointing at a segment of a bar names what the segment is of, over its
   amount and its share of the bar, as "queue 113cbdc3" over "12 messages,
@@ -466,23 +392,9 @@ segment of a bar is of.
   anything on the card; the trail in the title bar is where keys and IDs are
   copied._
 
-- A handler's digest has its readout beside its kind icon, over the end of
-  the handler's name, which keeps its size and fades out under the readout's
-  left edge. The kind icon stays where it is. Its chart has a readout too, as
-  a tile's does.
-
-  _Why: a name that shortened as the readout came and went would make the digest
-  jump._
-
-- On a screen that is touched, a tap on a segment does what pointing does, and a
-  tap on it again, or anywhere but the bar, ends it. A tap on a chart does what
-  pointing at that place does, and a tap anywhere but the chart ends it. A tap
-  on a bar or a chart of a card that is a link doesn't follow the link. A
-  segment is a finger's height to tap. This holds while a segment leads nowhere;
-  when segments drill down, it is to be decided again.
-
-- A bar is described to assistive technology by the titles of its segments,
-  and a readout is hidden from it, as the same figures are given as text.
+- How a readout looks, and what pointing and tapping do on a bar and a chart,
+  are in `ReadoutLines.tsx`, `StackedBar.tsx`, `Sparkline.tsx` and
+  `HandlerDigest.tsx`.
 
 ## Icons
 
@@ -512,10 +424,11 @@ shows, and on whether that is working now. There are three cases.
 
 - **When the engine supports what a part shows, but it isn't working now,** such
   as a rate whose samples have stopped arriving, a cluster with no node sending
-  a signal, or a node that doesn't report what the others do, the layout stays the same. The
-  numbers blur, and a number with no value at all is a blurred zero. While
-  nothing reports, the bars are empty and the charts stop moving. The card's
-  alert flag says what is wrong. This is the only case with an alert flag.
+  a signal, or a node that doesn't report what the others do, the layout stays
+  the same. The numbers blur, and a number with no value at all is a blurred
+  zero. While nothing reports, the bars are empty and the charts stop moving.
+  The card's alert flag says what is wrong. This is the only case with an alert
+  flag.
 
 - **When what a part shows is working, but there is little to show,** such as
   only one stream so far, a node that owns no workloads, or a chart that has
@@ -631,19 +544,9 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
     or deadlines does, and so does its application's compact digest, which
     gives the events that its processes and projections have yet to handle in
     the same way. The survey counts them among the handler's failing messages.
-  - A "+N" is smaller than its number: about three fifths of a tile's
-    headline, two thirds of a card's figure, and four fifths of a compact
-    digest's figure, whose figures are so small that two thirds is hard to
-    read. Its top is level with the top of the number's digits, and its gap
-    from the number is about a sixth of the number's height.
-
-    _Why: at two thirds, a compact digest's "+N" was about 9px, and its gap,
-    the same 4px as a card's, put it too far from so small a number._
-  - When a "+N" first appears, it grows from nothing beside the number and
-    glitches once. For a viewer who asks for less motion, it just appears.
-
-  _Why: the glitch marks the moment that something starts to need attention, and
-  the growing keeps the eye on the number for a reader who was looking at it._
+  - When a "+N" first appears, it glitches once, because that is the moment
+    that something starts to need attention. Its sizes, and how it grows and
+    shrinks, are in `SetApart` in `MetricTile.tsx`.
 
 - Every blurred number has a warning icon on its card whose tooltip says
   why, and each such status ends with "Numbers blur as they become less
@@ -668,62 +571,13 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   _Why: one look for each meaning, so that a reader learns it once: blur means
   "how sure", orange means failing, red means no signal._
 
-- On a card that leads to another page, only the thing's name is a link, and
-  the card as a whole doesn't react to the pointer. While the name is pointed
-  at or has the keyboard's focus, it is underlined and a chevron appears
-  after it. On a screen that is touched, the chevron is always there, and a
-  tap on the name or the kind follows the link.
+- On a card that leads to another page, only the thing's name is a link, with
+  a chevron after it while it is pointed at, as `NameLink.tsx` says.
 
-  _Why: a screen that is touched can't point, so there the chevron is what says
-  that a name leads elsewhere._
-
-- A node's section of the heartbeat chart falls, in a straight line, from
-  full when a heartbeat arrives to a third at the deadline of that
-  heartbeat, which is when the node stops sending a signal, as the engine
-  gives it. A node whose heartbeats give no way to tell when they expire
-  stays full while it is connected. An application's section follows the
-  latest deadline of its nodes.
-
-  _Why: the deadline that the engine gives is the only one that the page relies
-  on; the page adds no tolerance of its own._
-
-- When a node stops sending a signal, its section of the heartbeat chart
-  glitches once, for half a second: the glitch of a figure, turned on its
-  side. The left and the right half of the section slip up and down on their
-  own, once through the figure glitch's keyframes, with its red and cyan
-  shadows. The slip and the shadows taper to nothing at the section's ends,
-  so that the section stays joined to the line. The section then lingers
-  for five seconds, in the gray of the flat line and without its shade,
-  fading into the line's color just past its edges, as it falls from the
-  level that it had to empty. Then its share shrinks away. A gone section
-  can't be pointed at. When the last node has gone and lingered, the line
-  settles to the height of the flat line. For a viewer who asks for less
-  motion the section doesn't slip, and has only its shadows.
-
-  _Why: a glitch marks the moment that something happens, and the headline drops
-  at the same moment; the lingering section lets the reader see which node it
-  was, and the gray says that it has gone._
-
-- Pointing at a node's share of the heartbeat chart widens the line of the
-  share from 1.5 to 4 pixels, over about 220 milliseconds, and narrows it
-  again when the pointer leaves. The line is widest in the share and tapers
-  back to its usual width just past the share's edges, and the shade under
-  it is stronger by as much, so that the share has no border. The tile names
-  the node beside its icon, where the sparklines' readouts are shown: "node
-  3f8e2a10", in the muted color, over "heartbeat 4 s ago", or "heartbeat
-  just now" within one and a half seconds, with the time in the tile's
-  color. The engine tile's chart has one share, because the engine runs as
-  one process, so its readout doesn't name it, and is only "heartbeat 4 s
-  ago". On a screen
-  that is touched, a tap on a share does the same, and doesn't follow the
-  tile's link.
-
-  _Why: the chart is drawn from every node, and pointing at it is how to tell
-  which part is which node. The time is the measurement, so it has the tile's
-  color, as a sparkline's readout shows its value._
-
-- Pointing at a flag keeps the ordinary pointer, not the question mark of a
-  help cursor.
+- The heartbeat chart falls from full to a third at the deadline that the
+  engine gives each heartbeat, and the page adds no tolerance of its own,
+  because the engine's deadline is the only one that the page relies on. How
+  it falls, glitches and lingers is in `HeartbeatChart.tsx`.
 
 - A page that has stopped being updated, because the Observatory can't be
   reached, has a red alert flag in its title bar, before the color mode
@@ -739,18 +593,10 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 - Every view has its own address. No scope switcher, no remembered "current"
   cluster.
 
-- The title bar says where the page is as a trail that is the page's
-  address: the site and the application, and the cluster or engine only on
-  its own page. An application at no site has no site step. Its hovercard
-  gives every step, the cluster or engine too, as a card's heading, with each
-  key or ID to copy and each version as a tag. On a screen that is touched,
-  a tap on the trail opens the hovercard, whose names are the links.
-
-  _Why: a reader asks to see an application, not the cluster that a deploy can
-  replace, and the keys need a place to be copied from that doesn't put them
-  beside a name. A tap on the trail opens the hovercard, as an exception to the
-  rule that a tap on a name follows its link, because otherwise a tap could
-  never open it._
+- The title bar says where the page is as a trail that is the page's address:
+  the site and the application, and the cluster or engine only on its own
+  page. The keys and IDs are copied from the trail's hovercard, never from
+  beside a name. See `PageTrail.tsx`.
 
 - A quote in another language shows a published translation with its
   translator, never one that was written for the page.
@@ -791,20 +637,14 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   site: the survey notes each of them as a disturbance of its own, however many
   are silent.
 
-  _Why: no site is not a place, so nothing is at it.
+  _Why: no site is not a place, so nothing is at it._
 
-- The explorer works from the keyboard as a tree: Tab reaches it once, the
-  arrow keys move between rows and fold and unfold them, Home and End go to the
-  ends, and Enter follows a row. The page that a row leads to gives that row
-  the keyboard's focus, so that moving through the tree carries on from there.
+- Everything is to be usable from the keyboard alone, so each control is
+  designed for it from the start. The explorer is a tree for the keyboard, as
+  `Explorer.tsx` says.
 
-  _Why: the Observatory is to be usable from the keyboard alone, and every new
-  control is designed for it from the start._
-
-- The search is a button in the title bar, and the "/" key, anywhere that
-  isn't a field. It finds a site or an application by its name or its key,
-  narrowing as each word is typed, and the arrow keys and Enter go. Each
-  action has one shortcut.
+- The search is a button in the title bar, and the "/" key. Each action has one
+  shortcut.
 
   _Why: a second shortcut for the same thing is one more to learn and to
   remember, for nothing._
@@ -871,38 +711,26 @@ looking at, not for finding one's way, but everything in it is real.
   _Why: "the cause is not yet known" sounds right, but it says something
   about the reader's mind that the page can't know._
 
-- Each disturbance keeps its number, in Roman numerals, for as long as it
+- Each disturbance keeps its number, as "Disturbance No. 4", for as long as it
   lasts, however it grows, and a number is never given to another. The
-  disturbances at a site become one disturbance of the whole site once at
-  least half of its applications, and at least two, have no signal, and it
-  takes the lowest of their numbers. It stays a disturbance of the whole site
-  while at least two of them have no signal; when only one is left, it
-  becomes that application's disturbance again, with the same number. Once
-  the signal
+  disturbances at a site become one disturbance of the whole site once at least
+  half of its applications, and at least two, have no signal, and it takes the
+  lowest of their numbers. It stays a disturbance of the whole site while at
+  least two of them have no signal; when only one is left, it becomes that
+  application's disturbance again, with the same number. Once the signal
   returns, the disturbance is still annotated, as "The signal has returned.",
-  for a few minutes, and if the signal goes again in that time it is the
-  same disturbance.
+  for a few minutes, and if the signal goes again in that time it is the same
+  disturbance.
 
   _Why: the survey is for looking around, not the primary monitoring, so
   staying the same matters more than following every change._
 
 - In an annotation, the names of applications and sites are links to their
-  views. A link is marked only by its ink, a shade stronger than the words
-  around it, with no underline and no highlighter. It falls short of WCAG AA
-  contrast between a link and its words, which is accepted on this page.
-  While it is pointed at or has the keyboard's focus, its strokes thicken a
-  little, as if written with more pressure, which moves none of the words. A
-  long name, such as one with underscores, breaks after its underscores and
-  hyphens.
+  views, marked only by their ink, which falls short of WCAG AA contrast with
+  the words around them. That is accepted on this page only.
 
-  _Why: the survey is somewhat frivolous, and the annotations should still
-  look written by hand. A highlighter, and an underline on every name and
-  figure, were too much; and growing the link meant giving it a box of its
-  own, which a long name couldn't wrap inside._
-
-- The annotation about a star that is pointed at has no links, because it is
-  gone once the pointer leaves the star. Clicking the star goes to the view
-  of its application at its site instead.
+  _Why: the survey is somewhat frivolous, and its annotations should look
+  written by hand._
 
 - The annotations understate, by meiosis and litotes, as an earnest observer
   would, and use "a matter" sparingly. A disturbance's remark grows stronger
@@ -919,21 +747,19 @@ looking at, not for finding one's way, but everything in it is real.
     insignificant", "of no small significance".
 
   A disturbance whose signal has returned is one of "a most gratifying
-  observation", "a most welcome development", "a decidedly favourable
-  outcome", "a particularly pleasing result", "a source of considerable
-  encouragement", "a most promising indication", "a particularly handsome
-  result" or "a most fortunate convergence of circumstances", by its number,
-  so that two noted at once differ; and one whose signal returned and went
-  again is "a curious
-  thing indeed, which bears further examination". An application with
-  failing messages is "of passing interest", because failing messages are
-  data, not a judgement. A busy handler's share of all the messages handled
-  in the sky is "of no small significance" from a fifth, and "not, by any
-  measure, insignificant" from a third, of "the sky's activity", "all the
-  activity in the known sky" or "all that stirs in the known sky", never "the
-  sky's messages", which makes no sense of a sky. An annotation that has
-  already said "in the known sky", as the busiest's does, doesn't say it
-  again.
+  observation", "a most welcome development", "a decidedly favourable outcome",
+  "a particularly pleasing result", "a source of considerable encouragement", "a
+  most promising indication", "a particularly handsome result" or "a most
+  fortunate convergence of circumstances", by its number, so that two noted at
+  once differ; and one whose signal returned and went again is "a curious thing
+  indeed, which bears further examination". An application with failing messages
+  is "of passing interest", because failing messages are data, not a judgement.
+  A busy handler's share of all the messages handled in the sky is "of no small
+  significance" from a fifth, and "not, by any measure, insignificant" from a
+  third, of "the sky's activity", "all the activity in the known sky" or "all
+  that stirs in the known sky", never "the sky's messages", which makes no sense
+  of a sky. An annotation that has already said "in the known sky", as the
+  busiest's does, doesn't say it again.
 
   _Why: a remark rests on a figure, so phrases that claim what no figure
   shows are not used, such as "of indeterminate origin", "otherwise
@@ -945,92 +771,24 @@ looking at, not for finding one's way, but everything in it is real.
   isn't known, such as "there is much yet to learn".
 
 - In the bottom-right corner, beside the eyepiece, is something that an
-  astronomer said or wrote, picked at random for each visit, in the ordinary
-  type, with who said it and a link to the work where it can be read. Its
-  last line is level with the bottom of the eyepiece, and its lines start a
-  clear margin from the eyepiece, following its curve. Its last line is
-  never one word on its own, and the attribution is right-aligned and breaks
-  between its parts, before "translated by" where it can, and never inside a
-  name or a short part such as "1874". Each quote is
-  checked word for word against the page that it links to, and is at most
-  260 characters, so that the page fits the window without scrolling. One in
-  another language shows only its published translation, with its
-  translator, unlike the moon's quotes, which show the original too. The page
-  has no line of counts and no epigraph.
+  astronomer said or wrote, picked at random for each visit, with who said it
+  and a link to where it can be read. Each quote is checked word for word
+  against the page that it links to, and is at most 260 characters. One in
+  another language shows only its published translation, with its translator.
+  The page has no line of counts and no epigraph.
 
   _Why: the counts read as a log, and the epigraph as a preface; real words
   from astronomers suit the page better than lines written for it._
 
-- Besides the disturbances, the annotations are about observations of single
-  handlers:
-  the busiest, and those with failing messages, each with its arrow ending at
-  the handler's star. At most three of them are annotated at a time, and none
-  when the page opens. Each is annotated for a while, then fades, and another
-  that is in view fades in to take its place: one on the side of the
-  eyepiece with fewer annotations, of an application that no annotation shown is about,
-  and annotated longest ago, so that the annotations spread across both margins and
-  the sky. Only the five busiest handlers are ranked, as "the second
-  busiest"; the rest are annotated by their rate alone. Only one annotation
-  comes or goes at a time. Each fades in and out over several seconds, stays
-  for a minute or more, and leaves a long pause before the next comes, so
-  that there are times with no annotation of a handler at all. A new
-  annotation takes a gap in the margin and never moves an older one. A
-  disturbance's annotation is shown for as long as it is in view.
+- Besides the disturbances, the annotations are about single handlers: the
+  busiest, and those with failing messages. At most three are annotated at a
+  time, and only the five busiest are ranked, as "the second busiest". While
+  there is a disturbance, the telescope looks at it. How annotations are chosen,
+  placed and timed, and how the telescope wanders and turns, are in
+  `Eyepiece.tsx`.
 
-- An annotation stays where it was first written until it fades, as a note
-  in a margin would; only its arrow follows its star as the sky drifts. It is
-  placed again only when the window changes size.
-
-  _Why: words that move about read as a machine rearranging itself, not as a
-  hand-written note._
-
-- Annotations favour the left margin, because the right has the quote in its
-  corner: an annotation goes on the right only when its star is well over to
-  the right, and the right margin's annotations keep well clear of the quote.
-
-  _Why: a longer arrow is better than a crowded margin._
-
-- Where the window is too narrow for margins, nothing is annotated but the
-  star that is pointed at or tapped. Its annotation is written inside the
-  eyepiece, in the sky's ink, near its top or bottom edge or beside the star
-  against the edge, wherever it covers the fewest stars without a long
-  arrow, with a hand-drawn arrow to the star. There is no list of
-  observations under the eyepiece.
-
-- Where the corner has no room for the quote, the quote is under the
-  eyepiece, centred.
-
-- An annotation of a handler is written when it comes and isn't rewritten
-  while it is shown, so it may be a little stale. Once it has been shown
-  long enough to read, it fades early if what it says has become untrue,
-  such as a rate that has doubled or halved, or a rank that has moved by two
-  or more, and another takes its place in time.
-
-  _Why: rewriting the words as the figures changed shifted the annotations
-  about; and this is space, where the distances and times are astronomical._
-
-  _Why: an annotation about a whole application had nowhere to point but one of its
-  stars, which has an annotation of its own._
-
-- While there is a disturbance, the telescope is fitted to all of the
-  disturbances and stays there, for as long as any of them is annotated, which
-  is a while after its signal returns. Otherwise, it wanders the sky slowly,
-  without stopping, crossing it in about 25 minutes.
-
-  _Why: turning back and forth between the whole sky and what was wrong was
-  annoying._
-
-- The telescope turns to a new part of the sky slowly, in about fifteen
-  seconds. While it turns, nothing new is annotated, the arrows are lifted at
-  once, and the handlers' annotations fade. An arrow is also lifted as soon as
-  its star leaves the eyepiece's view.
-
-  _Why: an annotation stays where it was written, so while the sky moves under
-  it, its arrow would sweep across the eyepiece, cross others, or point outside
-  it._
-
-- Faint stars behind the sky stand for nothing, so they are smaller and
-  dimmer than any handler's star.
+  _Why: an annotation about a whole application had nowhere to point but one
+  of its stars, which has an annotation of its own._
 
 ## Making the components enforce these rules
 

@@ -10,6 +10,149 @@ schema directly and calls the application's own code. It lives only in the `insp
 [jmalloc/runkit](https://github.com/jmalloc/runkit), at commit `0f099ce`, and is not released from dogmatiq/runkit. The
 facts about the prototype that this plan relies on are in [prototype-reference.md](../prototype-reference.md).
 
+## Handing off
+
+This section is for an agent that picks up a task of this plan with none of the history that produced it. Read it, then
+the task's own brief under "Remaining work", then the parts of the plan and of `docs/ui-design.md` that the brief names.
+The rest of the plan is the record of what was decided and why; search it rather than read it all.
+
+### Where things are
+
+- `cmd/observatory`: the command that a release runs. It serves the engines' tunnels at `/-/tunnel`, the API under
+  `/-/api/`, and the page, built into it, at every other address. Its settings are environment variables, described in
+  `ENVIRONMENT.md`, which dogmatiq/ferrite generates.
+- `demo`: `go run ./demo` serves the API on `localhost:8080` with simulated engines, for development; it isn't in a
+  release. `-universe` adds several sites and applications, each with its own rhythm of failures; `-combinations` adds a
+  cluster for each combination of what the events and queues tiles are made from.
+- `internal/observe`: what the Observatory knows of the engines that connect: the `Observer`, which calls each node's
+  engine and metrics APIs; `Combine`, which makes a cluster's figures from its nodes'; the `Recorder`, which keeps the
+  charts' history; the overview, site and health logic. It relies only on what the spec promises.
+- `internal/server`: the HTTP API, and its server-sent event streams, which send a state document and then merge
+  patches of it. Every page's live figures come from one such stream; the package documentation describes each.
+- `internal/tunnel`: accepts an engine's tunnel, through dogmatiq/tenet, and gives it to the `Observer`.
+- `internal/page`: serves the page that Vite builds, which the makefile copies into `internal/page/dist`.
+- `web`: the React page. `App.tsx` routes an address to its page; `lib/route.ts` has the addresses; `lib/watch.ts` and
+  `lib/stream.ts` follow the streams; `components` has the views. `Page.tsx` is the frame that every page shares,
+  with the title bar, the explorer and the search.
+- `docs/ui-design.md`: the rules that cut across the pages, with their reasons. A rule that one component follows is in
+  that component's doc comment. `docs/reviewing.md`: how a design is reviewed with James, and how to bring back the
+  review page, which the first release removed.
+- The spec is dogmatiq/protobuf, at the version in `go.mod`; read its `.proto` files in the Go module cache.
+  runkit and protobuf are other repositories: change them only in a clone or worktree of your own, and only as James
+  asks. tenet is developed elsewhere: treat it as a dependency, and don't change its repository or its plan.
+
+### How to run and check it
+
+- Build and test only through `make`, as the `building` skill says: `make test`, and
+  `make test GO_TEST_ARGS='-run TestX ./internal/...'` for some Go tests. `make precommit` before each commit.
+- To see the page: `go run ./demo -universe`, and `pnpm exec vite --port 3000` beside it, then open
+  `http://localhost:3000/`. Check what you build in a browser, in light and dark, at a desktop width and at a phone's,
+  and from the keyboard alone.
+- Run the dev servers from a checkout with its own `node_modules`. A worktree whose `node_modules` is a link to another
+  checkout makes Vite refuse the fonts.
+
+### How James works with agents on this repository
+
+- James doesn't read this repository's code line by line. Review your own work hard: have an independent agent check it
+  against the code and the spec, not against your opinion of it, then run `make precommit`, then use it in a browser.
+- Commit work that you have checked yourself, with the commit's hash beside the task's tick in this plan. Ask before a
+  push, a force-push or a merge, and before work in another repository.
+- Bring James only what is his to decide, as recommendations: a word or term that the page shows (he chooses it by
+  seeing it in its sentence, with candidates); what the page shows, with rendered before and after; anything about
+  trust or security; anything that the Observatory would rely on that the spec doesn't promise, which is a question of
+  amending the spec. Choose code names, structure and style yourself.
+- One task at a time. Record each decision in this plan as it is made, and each settled UI rule in `docs/ui-design.md`
+  or in its component's doc comment.
+
+### Standing rules
+
+These apply to every task. Each is said once, here, and where it came from is in the plan or the design doc.
+
+- The first release comes first: no new features until it is out, only what the release needs. An idea goes in the
+  "Later" list at the end of this plan.
+- Rely only on the spec. The engine's values, such as a heartbeat's deadline, are authoritative: add no slack or
+  threshold of the Observatory's own over them.
+- Every page is built from what the engines report. No made-up figures, except an explainer's example card, which is
+  captioned "Example data only".
+- Every view has its own address. No switcher of what is in scope, no remembered "current" cluster.
+- The pages share one approach to live data: a server-sent event stream of a state document and merge patches, one
+  stream per page. Extend it; don't add another.
+- No page says "at no site". An application with no site is named alone, and the applications with no site are never
+  treated as a site or as a level.
+- Everything is to be usable from the keyboard. Design each control for it from the start.
+- Words: "load" is never used alone for how busy a node is; a state of a whole group is in the plural ("All nodes
+  have…"); with an action verb, negate the verb ("doesn't send any"); a quote in another language shows only a
+  published translation, with its translator.
+- Every font is a bundled `@fontsource` package.
+- Prefer a type or a structure that rules out a wrong state to a test that it doesn't happen.
+
+### Remaining work
+
+Each brief says what to do, what is already decided, what is James's to decide, and what done looks like.
+
+- **Branding.** Bring the page up to date with dogmatiq/branding, whose tokens and guides have changed since the page's
+  theme was taken from the prototype.
+  - Read the branding repository's main branch on GitHub, not a local clone that may be behind: `docs/interface.md`,
+    `docs/components.md`, `tokens/tokens.css`, `tokens/tailwind.css`, and above all `docs/migrations/observatory.md`,
+    which lists what to change in the Observatory, starting with `web/index.css`.
+  - The guide says that some token values differ from the page's. Render each page before and after, in light and dark,
+    and bring James the differences to approve before you commit them. The wordmark and its lockup in `TitleBar.tsx`
+    follow the brand guide already; check them again.
+  - Done: the page draws with the tokens, James has approved how it looks, the design doc's Look section names the
+    tokens where it names colors, and `make precommit` passes.
+- **A real engine.** Check the first release against runkit, through tenet, once runkit serves the metrics API, which
+  James is adding. Until then, this task waits.
+  - runkit must dial the Observatory's `/-/tunnel` through tenet and serve `EngineAPI` and `MetricsAPI` over it, at the
+    same dogmatiq/protobuf version as the Observatory.
+  - Run `cmd/observatory`, and an application on runkit with several nodes, and go through every page: the survey, All
+    applications, a site, an application at a site, a cluster, and the search and the explorer. Take nodes down and
+    bring them back, and fail some messages. Compare the figures with what runkit's own database says.
+  - Whether the release waits for mutual TLS inside the tunnel is James's to decide. Until it is decided, the README
+    warns that anything that can reach the Observatory can report made-up data.
+  - Done: every page shows runkit's figures correctly, what is wrong is fixed or recorded here, and James has seen it
+    running.
+- **Where the code falls short of its rules.** When the design doc was pruned, on 29 Nov, each rule that one component
+  follows moved into that component's doc comment, which now says what the code does. These places fall short of the
+  rule, and are to be fixed in the code, each with a test, unless James decides otherwise:
+  - A bar's segments are described to assistive technology by their amounts, without their shares, though the readout
+    that is hidden from it shows the share ("12 messages, 63%"). Give the share in the segment's title too.
+    (`web/lib/segments.ts`, `StackedBar.tsx`)
+  - On a touch screen, a tap on a bar inside a tile that links elsewhere follows the link unless it lands on a segment:
+    a tap between segments, or on an empty bar, does. A tap anywhere on the bar should do what pointing does.
+    (`StackedBar.tsx`)
+  - On a touch screen, a cluster or engine with no name can't be reached from the trail: a tap opens the trail's
+    hovercard, where its row is an ID with no link. Make the row a link. (`PageTrail.tsx`)
+  - A tile with an `href` is a link as a whole, against the rule that only a card's name is a link. No page gives a
+    tile an `href` now, so nothing shows it; if a tile ever leads somewhere, make its label the link through
+    `NameLink`, or drop `href`. (`MetricTile.tsx`)
+  - On a handler's digest the alert flag sits between the readout and the kind icon, so the readout isn't beside the
+    icon, as its rule says. Either is fine; settle one and make the other match. (`HandlerDigest.tsx`)
+  - The survey's annotations of handlers overlap in time, so there is never a moment without one while three or more
+    handlers are in view, which the survey's design meant to have, and an annotation that fades early, because what
+    it says has become untrue or its star has left the view, fades while another comes. Decide with James whether
+    the pauses matter; the doc no longer promises them. (`Eyepiece.tsx`)
+  - The faint stars behind the sky are always dimmer than a handler's star, but at a wide zoom a quiet handler's star
+    can be smaller than the largest of them. (`Eyepiece.tsx`, `backdropOf`)
+- **The release.** Once the tasks above are done:
+  - Write the changelog's entry for the first release, as the `maintaining-changelogs` skill says, from what a user
+    would notice: the pages, the command and its environment variables, what it needs in front of it (a proxy that
+    terminates TLS and speaks HTTP/2 to browsers), and the warning about the tunnel.
+  - Release as the `releasing` skill says. Ask James before tagging and before pushing.
+  - Done: the version is tagged and its release notes published, with James's yes.
+
+### Open decisions
+
+These are James's. Bring each with a recommendation when the work reaches it, not before.
+
+- Whether the first release waits for mutual TLS inside the tunnel.
+- Where orphaned commands and deadlines show. They are held back from the views until then.
+- What the search holds besides sites and applications. It must accept IDs and keys, and message types.
+- How to move about on a phone, where the explorer has no room and only the search is there.
+- How the statuses of a card's alert flag are ranked when several apply.
+- What, of the "Held back from the views" table, to show, and where. James decides this at the end.
+- Whether the metrics API becomes a stable package in dogmatiq/protobuf before the release ("Near release,
+  dogmatiq/protobuf" in the Delivery order).
+
 ## Terms
 
 These are the terms that this plan uses. A person who is new to Dogma does not need them to use the Observatory.
@@ -955,15 +1098,19 @@ needs:
   Still open, for later: what else the search holds (it must accept IDs and keys, and message types, said on 28 Nov);
   the explorer's rows for the pages to come, such as streams, queues and handlers; and how to move about on a phone,
   where the explorer has no room beside the page and only the search is there.
-- [ ] **The design doc**: keep in `docs/ui-design.md` the words and terms, the judgements and their cut-offs, and the
+- [x] **The design doc**: keep in `docs/ui-design.md` the words and terms, the judgements and their cut-offs, and the
   reasons; move each rule that belongs to one component into that component's doc comment, and into its types or tests
-  where it can be enforced, and take it out of the doc.
+  where it can be enforced, and take it out of the doc. Done on 29 Nov: the doc went from about 1,040 lines to about
+  800, and names the component that holds each rule it gave up. Where a component falls short of its rule is under
+  "Handing off", "Where the code falls short of its rules".
 - [ ] **A real engine**: the first release must work with a real engine, runkit, through tenet (decided on 28 Nov).
   runkit doesn't serve the metrics API yet, and James is adding it separately; the release waits for it, and is checked
   against runkit once runkit serves it. Whether the release waits for mutual TLS inside the tunnel is not decided.
+  Brief: "A real engine" under "Handing off", near the top.
 - [ ] **Branding**: check the colour tokens and the other values that the UI takes from dogmatiq/branding against that
   repository again, because they have changed since they were last taken (said on 28 Nov), and bring the UI up to date.
-- [ ] **Release**: the changelog, a version and the release.
+  Brief: "Branding" under "Handing off", near the top.
+- [ ] **Release**: the changelog, a version and the release. Brief: "The release" under "Handing off", near the top.
 - Decided and built: a person browses by the application at a site. Its page's address is the application's key and the
   site, and it is what the clusters page links to. Each cluster that runs it is a drill-down beneath it, by the
   cluster's ID, so two clusters of one application at one site, as in a blue/green deploy, are side by side and not

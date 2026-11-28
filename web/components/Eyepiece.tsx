@@ -43,7 +43,8 @@ const insideAt = 0.8;
  *
  * Where there is no room for the margins, nothing is annotated but the star
  * that is pointed at, or tapped, whose annotation is written inside the
- * eyepiece, beside it. The corner is left out wherever the window is small.
+ * eyepiece, near its edge, with an arrow to the star. The corner is left out
+ * wherever the window is small.
  *
  * For a viewer who asks for less motion, the telescope doesn't wander, and
  * rests on the whole sky.
@@ -88,7 +89,8 @@ export function Eyepiece({
 	const backdrop = useMemo(() => backdropOf(whole), [whole]);
 	const total = useMemo(() => totalOf(sites), [sites]);
 	// The telescope stays on a disturbance for as long as it is annotated, which
-	// is a while after its signal returns, so that it turns away once.
+	// is a while after its signal returns, so that it turns away once, not back
+	// and forth between the whole sky and what is wrong.
 	const disturbed = useMemo(() => {
 		const ids = observations.flatMap((e) =>
 			e.kind === "disturbance" ? e.stars : [],
@@ -326,7 +328,10 @@ export function Eyepiece({
 		// A disturbance's annotation is shown while it is in view. Of the other
 		// observations, the observations of single handlers, at most three are annotated
 		// at a time, and none at first: each is annotated for a while and then fades,
-		// and another that is in view takes its place.
+		// and another that is in view takes its place. Each fades in and out over
+		// several seconds and is shown for a minute or more, with a long pause
+		// before the next comes; `annotateFor` and the constants after it give
+		// the times.
 		const inView = (o: { x: number; y: number }) =>
 			Math.hypot(o.x - cx, o.y - cy) < r * 0.95;
 		// An annotation goes in the left margin unless what it is about is well
@@ -335,9 +340,11 @@ export function Eyepiece({
 		const sideOf = (x: number): Side => (x < cx + r * 0.3 ? "left" : "right");
 		let changed = false;
 		// An annotation's words are written when it comes, and aren't rewritten
-		// while it is shown, so that it reads calmly, a little stale. If what it
-		// says becomes untrue, it fades early instead, once it has been shown
-		// long enough to read, and another takes its place in time.
+		// while it is shown, so that the annotation keeps its place and reads
+		// calmly, a little stale, as suits space, where the distances and times
+		// are astronomical. If what it says becomes untrue, it fades early
+		// instead, once it has been shown long enough to read, and another
+		// takes its place in time.
 		for (const [id, w] of rota.current) {
 			const o = objects.find((b) => b.o.id === id);
 			if (!o || t > w.until + fade) {
@@ -353,8 +360,9 @@ export function Eyepiece({
 				w.until = t;
 			}
 		}
-		// Only one annotation comes or goes at a time. A new annotation waits until no annotation
-		// is fading out, for a pause after the last one has gone, and until no
+		// Only one annotation comes or goes at a time, except that an annotation
+		// that fades early, as above, starts to fade at once, even while another
+		// fades. A new annotation waits until no annotation is fading out, for a pause after the last one has gone, and until no
 		// annotation is due to fade out while it fades in. Each annotation's time ends at
 		// least one whole change, and another pause, after the last one's, so
 		// that they leave one by one, each replaced before the next goes.
@@ -373,7 +381,8 @@ export function Eyepiece({
 			// The next annotation is about a handler in view on the side of the
 			// eyepiece with fewer annotations, of an application that no annotation shown is
 			// about, and annotated longest ago, in that order of preference; and
-			// then the one earliest in the survey's order.
+			// then the one earliest in the survey's order. This spreads the
+			// annotations across both margins and the sky.
 			const appOf = (o: Observation) => `${o.siteKey}/${o.appKey}`;
 			const shownNow = objects.filter(
 				(b) =>
@@ -699,6 +708,7 @@ export function Eyepiece({
 		// annotations already there leave room for, or on the other side if
 		// there is no room, so that it finds a gap and never pushes another
 		// aside. The places are chosen again only when the canvas changes size.
+		// An annotation stays put, so that it reads as a note written by hand.
 		const gap = 14;
 		const quoteClearance = 48;
 		const floors = {
@@ -994,12 +1004,20 @@ function breakable(text: string): ReactNode {
 }
 
 /**
- * AnnotationText shows the parts of an annotation. Each link is marked only by its ink, a
- * shade darker than the words around it on a light ground and lighter on a
- * dark one, so that the annotation still looks written by hand. While it is pointed
- * at or has the keyboard's focus, its strokes thicken a little, as if written
- * with more pressure, which moves none of the words, and lets a long name
- * still break across lines.
+ * AnnotationText shows the parts of an annotation, in which each name is a link
+ * to its view. A link is marked only by its ink, a shade darker than the words
+ * around it on a light ground and lighter on a dark one, and it doesn't have an
+ * underline or a highlight. The contrast between a link and the words around it
+ * falls short of WCAG AA, which is accepted on the survey. While a link is
+ * pointed at or has the keyboard's focus, its strokes thicken a little, as if
+ * written with more pressure, which moves none of the words. A long name, such
+ * as one with underscores, breaks after its underscores and hyphens.
+ *
+ * The links are this quiet because the survey is somewhat frivolous, and its
+ * annotations should still look written by hand: a highlighter, or an
+ * underline on every name and figure, is too much. A link only thickens its
+ * strokes, so that it keeps the size of the words around it and a long name
+ * can still wrap.
  */
 export function AnnotationText({ parts }: { parts: Part[] }): ReactNode {
 	return parts.map((part, i) =>
@@ -1189,8 +1207,8 @@ export function describe(o: Observation, total: number): Part[] {
 					`. The only one in the known sky, ${roughly(o.perMinute, o.id)}.`,
 				];
 			}
-			// Only the few busiest are ranked; the rest are annotated by their rate
-			// alone.
+			// Only the five busiest, which `ordinals` has words for, are ranked;
+			// the rest are annotated by their rate alone.
 			const rank = ordinals[o.rank];
 			const busy =
 				o.rank === 0
@@ -1589,6 +1607,10 @@ function nebulaeOf(
  * backdropOf returns the faint stars behind the whole sky, and a way past it,
  * so that there are some wherever the telescope turns. There are more of them
  * the larger the sky is, up to a thousand.
+ *
+ * They stand for nothing, so they are dimmer than any handler's star that has
+ * faded in: each is at most 0.38 opaque, and a handler's star is at least
+ * 0.45. Each is a square 1 or 1.5 pixels across.
  */
 function backdropOf(whole: Box): Grain[] {
 	const w = whole.w * 1.6;

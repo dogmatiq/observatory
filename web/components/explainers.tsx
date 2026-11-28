@@ -40,6 +40,11 @@ import {
 // digests. Each explainer draws a copy of its card with made-up figures, so the
 // copies here are drawn from fixtures. See the Explainers section of
 // docs/ui-design.md.
+//
+// The figures of each layout of a card are fixed, and don't come from the live
+// card. They are chosen so that the copy shows every state worth explaining,
+// such as the "+N" of failing messages, and so that each chart is high near its
+// right end, where its arrow ends.
 
 /**
  * A reminder of what each kind of handler is for, as a sentence that follows the
@@ -353,7 +358,7 @@ export function cardExplainers(
 			notes: [
 				...handlerIdentityNotes,
 				{
-					at: "span.cursor-help",
+					at: "[data-minimizes-concurrency]",
 					text: "the handler prefers to handle messages one at a time",
 					side: "top",
 				},

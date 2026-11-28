@@ -237,18 +237,23 @@ export function NoSignal({
  * Its size is a share of the number's: about three fifths after a tile's
  * headline, two thirds after a card's figure, and four fifths after a compact
  * digest's, whose figures are so small that two thirds would be hard to read.
- * Its gap from the number is about a sixth of the number's height.
+ * Its top is level with the top of the number's digits. Its gap from the number
+ * is about a sixth of the number's height, so that it is smaller after a compact
+ * digest's figure than after a card's, because a card's gap would set it too far
+ * from so small a number.
  *
  * It is spoken in full, because "+1" says little to a screen reader.
  *
- * When there are none it is not shown. When there begin to be some it grows from
- * nothing, larger than it will stay for a moment, and glitches as it grows, so
- * that the moment is noticed, while the growing keeps the eye on the number. When there stop being any it
- * ramps down to "+0", stays at that for [holdTime], and then shrinks away, so
- * that it doesn't make the page jump. If there are some again while it stays, it
- * stays, so that a count that goes up and down doesn't come and go. It does
- * neither of the others when the page loads with it in place, nor for a viewer
- * who asks for less motion.
+ * When there are none, it isn't shown. When there begin to be some, it grows from
+ * nothing beside the number, larger for a moment than it then stays, and glitches
+ * once as it grows. The glitch marks the moment that something starts to need
+ * attention, and the growing keeps the eye on the number for a reader who was
+ * looking at it. When there stop being any, it ramps down to "+0", stays at that
+ * for [holdTime], and then shrinks away, so that it doesn't make the page jump.
+ * If there are some again while it stays, it stays, so that a count that goes up
+ * and down doesn't come and go. When the page loads with it in place, it doesn't
+ * grow or glitch. For a viewer who asks for less motion, it appears and goes
+ * without growing, glitching or shrinking.
  */
 function SetApart({
 	kind,

@@ -49,8 +49,9 @@ function chartInk(card: Element): string | undefined {
  * chart, or of the ground of the sky that is there in its place, or in the accent
  * color on a card with neither, with the "?" in the card's background color. It
  * shows while the card is pointed at or has the keyboard's focus, and always on a
- * screen that is touched, which can't point. The button lies over the card, and
- * is not inside it, because a card may be a link.
+ * screen that is touched, which can't point. The circle is a step larger than a
+ * small icon, so that it is noticed when it appears. The button lies over the
+ * card, and is not inside it, because a card may be a link.
  */
 export function Explainable({
 	label,
@@ -135,17 +136,27 @@ export function Explainable({
 	);
 }
 
-/** An annotation: words, and the part of the card that they point at. */
+/**
+ * An annotation: words, and the part of the card that they point at.
+ *
+ * The layout doesn't check where an arrow runs. Each annotation's `side`,
+ * `approach` and `dy` are chosen so that its arrow comes in level with its part,
+ * or straight down onto it from above the card, where it can, rather than
+ * turning a corner, and so that the arrow doesn't cross words, a bar or an icon.
+ */
 export interface Note {
 	/** A CSS selector for the part, within the card. */
 	at: string;
 	text: string;
 
 	/**
-	 * Where the words are: beside the card, or above it. Words go above the card
-	 * for a part that is far from both of its sides and that an arrow can reach
-	 * from above without crossing words, so that the arrow is short. They start just to the right of the part, and the arrow
-	 * leaves their left edge and comes down onto the part's top edge.
+	 * Where the words are: beside the card, on the side nearer the part, or above
+	 * it. Words beside the card are level with the middle of the part, unless
+	 * `dy` moves them, so that the arrow comes in level with it. Words go above the card for a part that is far
+	 * from both of the card's sides and that an arrow can reach from above without
+	 * crossing words, so that the arrow is short. Words above the card start just
+	 * to the right of the part, and the arrow leaves their left edge and comes
+	 * down onto the part's top edge.
 	 */
 	side: "left" | "right" | "top";
 
@@ -198,14 +209,17 @@ export interface Note {
 
 	/**
 	 * How far the words are moved down, in pixels: from the arrow's end, for
-	 * words beside the card, or from where they would be, for words above it,
-	 * such as to keep them clear of other words above the card.
+	 * words beside the card, or from where they would be, for words above it. The
+	 * words are moved to keep them clear of other words above the card, or so that
+	 * the arrow doesn't have to leave them more steeply than the steepest exit.
 	 */
 	dy?: number;
 
 	/**
 	 * Set to "chart" for a part that is a chart: the arrow ends in the shaded
-	 * area under the chart's line, near its right end, and never on the line.
+	 * area under the chart's line, near its right end, and never on the line, and
+	 * it dips in the middle, so that it comes from the shaded area's side of the
+	 * line.
 	 */
 	into?: "chart";
 }
@@ -361,10 +375,19 @@ const spotFade = 16;
  * it. Under the card it says that its figures are examples, then what the card is
  * about, and then the definitions and advice that don't fit an annotation.
  *
+ * The page behind the dialog is blurred and doesn't scroll, and the dialog
+ * scrolls if it is taller than the window. Escape, the close button at the top
+ * right, or a click outside the card and its words closes the dialog. A click
+ * that ends a selection of text doesn't close it, because the selection may have
+ * started on the dialog's words.
+ *
  * The copy is in its own colors, with a caption that says its data is only an
- * example. Pointing at an annotation, or at the part that it is about, fades the
- * rest of the card back, so that the part stands out. The copy can't be used:
- * nothing in it can be pressed.
+ * example. Pointing at an annotation, or at the part that it is about, focuses
+ * the part. The rest of the card fades back, so that the part stands out, and
+ * the part's words are drawn in the color of the most prominent text. The
+ * annotation's words are marked as if with a highlighter pen, and the other
+ * annotations fade. Pointing at anything else, such as a paragraph under the
+ * card, doesn't focus anything. The copy can't be used: nothing in it can be pressed.
  *
  * The annotations are laid out in the card's own pixels, and are scaled with the
  * card by one transform, so they stay on their parts at any size, and while the
@@ -401,7 +424,8 @@ export function Explainer({
 		? Math.min(explainer.width, win.w - 2 * edge)
 		: explainer.width;
 	const textWidth = narrow ? cardWidth : Math.max(explainer.width, 360);
-	// A card narrower than the text under it is centred over the text.
+	// A card narrower than the text under it, such as a compact digest, keeps its
+	// own width and is centered over the text.
 	const inset = (textWidth - cardWidth) / 2;
 	useEffect(() => {
 		const resized = () =>
@@ -1121,8 +1145,9 @@ interface Drawn {
 
 /**
  * Annotations draws the words of each annotation and its hand-drawn arrow, which
- * curves from the words to the part of the card that they are about. The
- * annotation that is `active` is darker, and the others lighter.
+ * curves from the words to the part of the card that they are about, or, in a
+ * narrow window, a numbered marker for each annotation. While one annotation is
+ * `active`, the others fade.
  */
 function Annotations({
 	drawn,
@@ -1325,11 +1350,12 @@ function highlighterStroke(rgb: string, alpha: number, top: number): string {
 
 /**
  * Highlighted marks the words of the annotation in focus as if with a
- * highlighter pen: a stroke of fluorescent yellow behind the lower part of each
- * line, which is drawn from left to right when the annotation comes into focus.
- * On the light ground the stroke multiplies with the words, as ink does on
- * paper. On the dark ground it is fainter, so that it still reads as ink that
- * the words show through.
+ * highlighter pen: a stroke behind the lower part of each line, which is drawn
+ * from left to right when the annotation comes into focus. The stroke is
+ * fluorescent yellow on the light ground and lime on the dark one. On the light
+ * ground the stroke multiplies with the words, as ink does on paper. On the dark
+ * ground it is fainter, so that it still reads as ink that the words show
+ * through.
  */
 function Highlighted({ on, children }: { on: boolean; children: ReactNode }) {
 	return (
@@ -1352,8 +1378,10 @@ function Highlighted({ on, children }: { on: boolean; children: ReactNode }) {
 }
 
 /**
- * Arrows draws the words of each annotation beside the card, with a hand-drawn
- * arrow to the part that they are about.
+ * Arrows draws the words of each annotation beside the card or above it, with a
+ * hand-drawn arrow to the part that they are about. While one annotation is
+ * `active`, its words and arrow are drawn in the color of the most prominent
+ * text, and the others fade.
  */
 function Arrows({
 	drawn,
@@ -1379,7 +1407,8 @@ function Arrows({
 	// and any words above the card that reach over it. The words are measured as
 	// drawn, tilted, so that the clearance holds at their ends too. Their sizes
 	// are only known once they are drawn, so they are drawn where they are asked
-	// to be first, and moved before the first paint.
+	// to be first, and moved before the first paint. Words above the card aren't
+	// moved, so only their own `dy` keeps them apart from each other.
 	const labels = useRef<(HTMLSpanElement | null)[]>([]);
 	const [ys, setYs] = useState<number[]>();
 	useLayoutEffect(() => {

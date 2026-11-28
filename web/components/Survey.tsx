@@ -10,13 +10,20 @@ import { Eyepiece } from "./Eyepiece.tsx";
  * Under its title is the view through its telescope, with annotations about
  * what is observed scribbled in the margins on either side.
  * In the bottom-right corner, beside it, is something that an astronomer said
- * or wrote, picked at random, with where it can be read. The page fills the
- * window without scrolling. Only the hand-lettered annotations speak as the
- * astronomer; the rest of the page is in its ordinary words.
+ * or wrote, with where it can be read. The quote is picked at random each time
+ * the page opens, and differs from the one that the page showed last. Where
+ * the corner has no room for it, the quote is under the eyepiece, centered. The
+ * page fills the window without scrolling. Only the hand-lettered annotations
+ * speak as the astronomer; the rest of the page is in its ordinary words.
+ *
+ * The page doesn't show any counts of what it sees, because a line of counts
+ * reads as a log, and it has no epigraph, because an epigraph reads as a
+ * preface. Real words from astronomers suit the page better than lines written
+ * for it.
  *
  * Where there is no room for the margins, nothing is annotated but the star
- * that is pointed at, or tapped, and the quote is left out, as it is wherever
- * the window is too small for it.
+ * that is pointed at, or tapped, and the page doesn't list the observations
+ * anywhere else.
  */
 export function Survey({
 	sites,
@@ -111,6 +118,7 @@ let lastQuote: SurveyQuote | undefined;
 /**
  * Quote shows something that an astronomer said or wrote: the
  * words, and who said them and where, with a link to where they can be read.
+ * It is in the page's ordinary type, not the annotations' hand.
  * Words in another language are shown only in their published translation,
  * with its translator, unlike the moon card's quotes, which show the original
  * too.
@@ -128,11 +136,11 @@ function Quote({
 		// The figure is laid out as blocks, not flex, so that in the survey's
 		// corner its lines can wrap around the eyepiece's curve.
 		<figure className="text-xs text-muted">
-			{/* The quote's lines are balanced so that the last isn't one word on its own. */}
+			{/* The quote's last line is never one word on its own: the space before each paragraph's last word doesn't break, and the browser evens out the lines before it. */}
 			<blockquote className="whitespace-pre-line text-fg-soft italic [text-wrap:pretty]">
 				{withoutWidows(quote.translation?.text ?? quote.text)}
 			</blockquote>
-			{/* The attribution is right-aligned, and breaks between its parts, not inside a name or a short part. */}
+			{/* The attribution is right-aligned in the corner, and centered under the eyepiece. It breaks only between its parts, such as before "translated by", and never inside a name or a short part such as "1874". */}
 			<figcaption
 				className={`mt-1.5 [text-wrap:balance] ${centred ? "text-center" : "text-right"}`}
 			>

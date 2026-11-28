@@ -7,6 +7,9 @@ import { keyOf } from "./sky.ts";
  * Observatory sees, such as a site, an application or a handler. For now, it
  * is a disturbance of an application or a site, a handler with failing
  * messages, or a handler with the rate at which it handles messages.
+ *
+ * Apart from a disturbance, an observation is of a single handler, whose star
+ * it points at. An application has no star of its own.
  */
 export type Observation = Disturbance | Failing | Busy;
 
@@ -100,7 +103,8 @@ export interface Busy {
 /**
  * Register keeps the survey's disturbances from one look at the sky to the next,
  * so that each keeps its number. It favors staying the same over following
- * every change, because the survey is for looking at, not for monitoring:
+ * every change, because the survey is for looking around, and isn't the
+ * primary means of monitoring:
  *
  * - The disturbances at a site become one disturbance of the whole site once
  *   at least half of its applications, and at least two, have no signal, and
@@ -139,12 +143,14 @@ export class Register {
 				(this.known.has(key) || silent.length * 2 >= site.applications.length);
 
 			// A disturbance of the whole site with only one application left
-			// without a signal becomes that application's, with the site's number.
+			// without a signal becomes that application's, with all that is known
+			// of the site's: its number, and whether its signal had returned, so
+			// that a signal that returned and has gone again is noted as such.
 			const whole = this.known.get(key);
 			const [last] = silent;
 			if (whole && silent.length === 1 && last) {
 				this.known.delete(key);
-				this.known.set(`${key}/${last.key}`, { number: whole.number });
+				this.known.set(`${key}/${last.key}`, { ...whole });
 			}
 
 			const facts = (id: string, apps: SkyApplication[]): DisturbanceFacts => ({

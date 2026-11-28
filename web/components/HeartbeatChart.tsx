@@ -122,21 +122,47 @@ function lingering(share: Share, now: number): Share {
  * joins, so that the line doesn't jump. The chart is drawn again when its levels
  * change, when its size changes, and when the page's colors do.
  *
+ * The pages give it the levels that [levelOf] works out. A node's level rises to
+ * full when a heartbeat arrives, and then falls in a straight line to a third at
+ * the deadline that the engine gives for that heartbeat, which is when the node
+ * stops sending a signal. A node whose heartbeats give no way to tell when they
+ * expire stays full while it is connected. An application's section follows the
+ * latest deadline of its nodes. The deadline that the engine gives is the only
+ * one that the chart relies on, and the chart adds no tolerance of its own.
+ *
  * A node goes when its section is no longer in `sections`. Its section then
- * glitches once, as a figure does, turned on its side: the left and the right
- * half of the section slip up and down on their own, with a red and a cyan
- * shadow, for {@link glitchTime}. It then lingers for {@link lingerTime}, in
- * the gray of the flat line,
- * draining from the level that it had to empty, and then its share shrinks
- * away. A node that comes back while its section lingers is live again.
+ * glitches once, for {@link glitchTime}, as a figure does, turned on its side:
+ * the left and the right half of the section slip up and down on their own, once
+ * through the keyframes of a figure's glitch, with a red and a cyan shadow. The
+ * slip and the shadows taper to nothing at the section's ends, so that the
+ * section stays joined to the line. The section then lingers for
+ * {@link lingerTime}, in the gray of the flat line and without the shade under
+ * it, fading into the line's color just past its edges, as it drains from the
+ * level that it had to empty. Then its share shrinks away. A section that has
+ * gone can't be pointed at. A node that comes back while its section lingers is
+ * live again. For a viewer who asks for less motion, the section doesn't slip,
+ * and has only its shadows.
  *
- * With no node live and none lingering, the line is flat, at the height of a
- * full heartbeat, in gray.
+ * The glitch marks the moment that the node stops sending a signal, which is when
+ * the tile's headline drops too. The lingering section lets the reader see which
+ * node it was, and its gray says that the node has gone.
  *
- * If the sections have readouts, pointing at a node's share widens its line and
- * strengthens its shade, and gives the tile the section's readout to show. On a
- * screen that is touched, a tap on a share does the same, and a tap on it again,
- * or anywhere else, ends it.
+ * When the last node has gone and its section has lingered, the line settles to
+ * the height of the flat line, or, for a viewer who asks for less motion, is
+ * replaced by it without settling. With no node live and none lingering, the
+ * line is flat, at the height of a full heartbeat, in gray.
+ *
+ * If the sections have readouts, pointing at a node's share widens its line from
+ * {@link lineWidth} to {@link widenedWidth} pixels, over {@link widenTime}, and
+ * narrows it again when the pointer leaves. The line is widest in the share and
+ * tapers back to its usual width just past the share's edges, and the shade under
+ * it is stronger by as much, so that the share has no border. The tile is given
+ * the section's readout to show, such as "node 3f8e2a10" over "heartbeat 4 s
+ * ago". The time is the measurement, so it has the tile's color, as a sparkline's
+ * value does. The chart is drawn from every node, and pointing at it is how to
+ * tell which part is which node. On a screen that is touched, a tap on a share
+ * does what pointing does, and a tap on it again, or anywhere else, ends it. A
+ * tap on the chart of a tile that is a link doesn't follow the link.
  *
  * It is positioned along the bottom edge of the nearest ancestor that is
  * positioned, and takes its colors from the `--subsystem` and `--subsystem-soft`

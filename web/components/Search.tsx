@@ -29,7 +29,9 @@ const shownAtMost = 12;
  * by its name or its key, and go to it. The "/" key opens it too, anywhere that
  * isn't a field. Typing narrows the places to those that all of its words appear
  * in, the arrow keys move between them, Enter goes to the one that is chosen,
- * and Escape closes the box.
+ * and Escape closes the box. It has no other shortcut, because each action has
+ * one: a second for the same thing is one more to learn and remember, for
+ * nothing.
  *
  * `places` is undefined while they are not known yet.
  */

@@ -12,7 +12,8 @@ import { CompactDigests } from "./SiteView.tsx";
  * at no site, with no heading, because no site is not a place, and so that they
  * can't be taken for part of a site above them; then each site, in the order of
  * their names, as a section headed by the site's name, which links to its site
- * view. It has no title, as the other pages have none.
+ * view. It has no title, as the other pages have none, and is made of the site
+ * view's parts, so that it looks like every other page.
  *
  * `sites` is each site's site view, by the site's key.
  */

@@ -534,7 +534,10 @@ export const noSignalText =
  *
  * Each figure stays on one line, and every figure is always shown while the
  * engine supports it, so that the digest doesn't change height as its numbers
- * change.
+ * change, and the digests in a row stay level.
+ * The events waiting have a figure of their own, and aren't counted among the
+ * messages, because the messages are those in the queues, and a total of both
+ * wouldn't be true of either.
  */
 function ApplicationFigures({ app }: { app: SiteApplication }) {
 	const { scaled, per } = useRate(app.events?.perMinute, app.events?.measuring);

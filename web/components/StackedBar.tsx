@@ -90,8 +90,9 @@ const tapTarget =
  *
  * A mouse points at a segment while it is over it. On a screen that is touched,
  * a tap on a segment points at it, a tap on it again ends that, and so does a tap
- * anywhere but the bar, whose element `bar` is. A tap on a bar inside a card that
- * is a link doesn't follow the link.
+ * anywhere but the bar, whose element `bar` is. A tap on a segment of a bar inside
+ * a card that is a link doesn't follow the link. A segment doesn't lead anywhere,
+ * so a tap on it is free to do what pointing does.
  */
 function usePointed(
 	segments: readonly (BarSegment | NodeSegment | undefined)[],
@@ -157,12 +158,30 @@ function usePointed(
  * StackedBar draws a bar like a disk usage bar, whose segments are proportional
  * to their values and are in the given order, with a gap between them.
  *
- * Pointing at a segment gives the card's readout what the segment is of, and its
- * amount, as [usePointed] says, and the segment rises out of the bar by a pixel
- * above and below, at full opacity. The bar as a whole is described to assistive
- * technology by the titles of all its segments. A bar with
- * no segments is an empty track, which keeps its place so that the page does not
- * move when it fills. A bar is empty in a cluster whose numbers are not current.
+ * Pointing at a segment gives the card's readout the segment's `readout`, as
+ * [usePointed] says, and the segment rises out of the bar by a pixel above and
+ * below, at full opacity. The amount and the share in the readout are in the
+ * bar's color. The readouts that lib/segments.ts makes name what the segment is
+ * of, over its amount and its share of the bar, as "queue 113cbdc3" over "12
+ * messages, 63%". A thing that has a name is named before its kind, as "payments
+ * application", and a thing that has only an ID by its kind and then the first
+ * part of its ID, as "queue 113cbdc3". A bar that has no shares, such as a
+ * handler's bar of the streams or the queues that its instances are bound to,
+ * and the segment that merges the things that the bar has no room for, give the
+ * amount only, as "3 other queues" over "4 messages".
+ *
+ * Pointing at a segment doesn't open anything, and a bar doesn't offer an ID to
+ * copy. The readout is the one place for what is pointed at on every card, and it
+ * doesn't cover anything on the card. Keys and IDs are copied from the trail in
+ * the title bar.
+ *
+ * The bar as a whole is described to assistive technology by the titles of all
+ * its segments, which give the amounts in words, but not the shares. The readout
+ * is hidden from assistive technology, as [ReadoutLines] says.
+ *
+ * A bar with no segments is an empty track, which keeps its place so that the
+ * page does not move when it fills. A bar is empty in a cluster whose numbers are
+ * not current.
  *
  * A rising segment reaches outside the bar, so whatever holds the bar must not
  * clip it.
@@ -251,8 +270,15 @@ export function StackedBar({
  *
  * Pointing at a segment gives the card's readout what the segment is of, as
  * [usePointed] says, and the segment rises out of the bar by a pixel above and
- * below, at full opacity, so whatever holds the bar must not clip it. Each
- * segment is described to assistive technology by its title.
+ * below, at full opacity, so whatever holds the bar must not clip it. It opens
+ * nothing, as a segment of a [StackedBar] doesn't. The readouts that
+ * lib/segments.ts makes name the node, over its amount and its share, as "node
+ * 113cbdc3" over "4 workloads, 25%". A node whose workloads are unknown, while
+ * other nodes report theirs, is "node 113cbdc3" over "workloads unknown".
+ *
+ * Each segment is described to assistive technology by its title, which gives
+ * the amount in words, but not the share. The readout is hidden from assistive
+ * technology, as [ReadoutLines] says.
  */
 export function NodeBar({ segments }: { segments: NodeSegment[] }) {
 	// A segment that has gone shrinks away before it is removed.

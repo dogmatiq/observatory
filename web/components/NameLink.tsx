@@ -4,10 +4,12 @@ import { Icon } from "./Icon.tsx";
 
 /**
  * NameLink is the name of a thing on a card, as the link to the thing's own page.
- * The name is the only part of the card that is a link. While it is pointed at or
- * has the keyboard's focus, it is underlined and a chevron appears after it, which
- * says that it leads to another page. On a screen that is touched, which can't
- * point, the chevron is always there.
+ * The name is the only part of the card that is a link, and a card that has one
+ * doesn't react to the pointer as a whole. While the name is pointed at or has
+ * the keyboard's focus, it is underlined and a chevron appears after it, which
+ * says that it leads to another page. On a screen that is touched, the chevron is
+ * always there, because such a screen can't point, so there the chevron is what
+ * says that the name leads elsewhere.
  *
  * On a screen that is touched, the area that a finger can tap is the whole of the
  * nearest element around the name that is positioned, such as one marked

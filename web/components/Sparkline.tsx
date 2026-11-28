@@ -33,7 +33,10 @@ import type { Chart } from "../model.ts";
  * If it is given `describe`, which writes a value as a figure and the unit that
  * it is in, pointing at a place on the chart shows a cursor there, and gives the
  * value at that place, and how long ago it was, to the part of the page that
- * shows readouts. The chart scrolls, so the place under the pointer moves.
+ * shows readouts. The chart scrolls, so the place under the pointer moves. On a
+ * screen that is touched, a tap on the chart does what pointing at that place
+ * does, and a tap anywhere but the chart ends it. A tap on the chart of a card
+ * that is a link doesn't follow the link.
  */
 export function Sparkline({
 	chart,

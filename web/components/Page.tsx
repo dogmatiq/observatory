@@ -21,7 +21,9 @@ import { type NavItem, TitleBar } from "./TitleBar.tsx";
  *
  * A page whose `titleBarHidden` is true, such as the survey, is a picture more
  * than a page to move about from: its title bar is hidden, and it has no
- * explorer.
+ * explorer, so that nothing shows and hides over the picture. On every other page the explorer is a card within the page's width,
+ * lined up with the brand, because a card reads as part of the product where a
+ * sidebar fixed to the window's edge doesn't.
  *
  * The explorer and the search list the sites and the applications that the
  * Observatory knows, which the page asks for every few seconds, as it asks which

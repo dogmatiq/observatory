@@ -31,6 +31,16 @@ export interface Runner {
  * key or ID, which can be copied, and its version as a tag. A cluster or an
  * engine is named by the name of its engine's software, while its nodes agree on
  * it, and otherwise has no name, and is shown by its shortened ID.
+ *
+ * The trail names the cluster or the engine only on its own page, because a
+ * reader asks to see an application, not the cluster that a deploy can replace.
+ * Keys and IDs are copied from the hovercard, which gives them a place that isn't
+ * beside a name in the trail.
+ *
+ * On a screen that is touched, a tap on the trail opens the hovercard, whose
+ * names are the links, and doesn't follow a step's link. This is an exception to
+ * the rule that a tap on a name follows its link, because otherwise a tap could
+ * never open the hovercard.
  */
 export function PageTrail({
 	site,
@@ -60,9 +70,8 @@ export function PageTrail({
 		? steps
 		: steps.filter((s) => s.kind !== "Cluster" && s.kind !== "Engine");
 
-	// On a screen that is touched, a tap on the trail opens its hovercard, as a
-	// tap on a bar's segment does, rather than following a step's link; the
-	// names in the hovercard are the links there.
+	// On a screen that is touched, a tap on the trail opens its hovercard, rather
+	// than following a step's link; the names in the hovercard are the links there.
 	const touched = useRef(false);
 
 	return (
