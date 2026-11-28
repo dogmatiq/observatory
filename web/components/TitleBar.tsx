@@ -31,9 +31,11 @@ export interface NavItem {
  * `foreground-subtle`, a touch duller than the wordmark, so that the wordmark
  * leads.
  *
- * The bar stays at the top as the page scrolls. Its background spans the window,
- * and its content has the page's width and is centered, so the brand lines up
- * with the left edge of the page and the controls with its right edge.
+ * The bar stays at the top as the page scrolls, and the page passes under it. It
+ * is stacked above everything that a card raises within itself, and below what
+ * covers the page, such as an explainer or the search box. Its background spans
+ * the window, and its content has the page's width and is centered, so the brand
+ * lines up with the left edge of the page and the controls with its right edge.
  *
  * A `hidden` bar shows only the brand, with no background or line under it.
  * The rest of it, and its background and line, appear while it is pointed at
@@ -69,7 +71,7 @@ export function TitleBar({
 			className={
 				hidden
 					? "group border-b border-transparent transition-colors duration-200 focus-within:border-line-subtlest focus-within:bg-[color-mix(in_srgb,var(--dq-color-surface-raised)_86%,transparent)] hover:border-line-subtlest hover:bg-[color-mix(in_srgb,var(--dq-color-surface-raised)_86%,transparent)] motion-reduce:transition-none"
-					: "sticky top-0 z-10 border-b border-line-subtlest bg-[color-mix(in_srgb,var(--dq-color-surface-raised)_86%,transparent)] [backdrop-filter:saturate(1.4)_blur(10px)]"
+					: "sticky top-0 z-30 border-b border-line-subtlest bg-[color-mix(in_srgb,var(--dq-color-surface-raised)_86%,transparent)] [backdrop-filter:saturate(1.4)_blur(10px)]"
 			}
 		>
 			<div className="mx-auto flex h-13 max-w-page items-center gap-6 px-6 max-narrow:h-auto max-narrow:flex-wrap max-narrow:gap-x-3 max-narrow:gap-y-1.5 max-narrow:px-4 max-narrow:py-2">
