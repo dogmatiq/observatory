@@ -727,7 +727,8 @@ func (c *cluster) readings(node int) []reading {
 	}
 
 	// Each command or deadline that waits is counted once: a command as ready
-	// or failing, and a deadline as scheduled ahead, ready or failing.
+	// or failing, and a deadline as scheduled ahead, ready or failing. None is
+	// orphaned, because every message type has its handler.
 	ready := c.deadlinesReady()
 	scheduled := c.state.deadlinesQueued - ready
 	add(metricsgrpc.QueueCommandsReady_builder{Subject: queue(c.commandsQ), CurrentCount: new(uint64(c.state.commandsQueued))}.Build(), c.commandsQ)

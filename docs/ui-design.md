@@ -621,7 +621,9 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   - Wherever a number counts messages that wait, it counts those that are ready
     to be delivered now, and the "+N" counts those that are failing. A command
     is ready as soon as it waits, so for commands the two add up to every
-    command that waits. A deadline isn't ready until it is due.
+    command that waits, but for the orphaned ones, which no handler can
+    receive and which no page shows yet. A deadline isn't ready until it is
+    due.
   - A process's or a projection's events that it has yet to handle are counted
     the same way: the number is those that aren't failing, and the "+N" those
     that are, which add up to every event that it has yet to handle. A handler

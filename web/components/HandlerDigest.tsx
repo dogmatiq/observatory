@@ -200,7 +200,9 @@ function Summary({
 	// delivered now, and then those that are failing, as in "2 +1", which add up
 	// to every message that waits for it, because the server's count of ready
 	// messages leaves out the failing ones. A process's deadlines that are
-	// scheduled for later don't wait yet, so they aren't counted. The number
+	// scheduled for later don't wait yet, so they aren't counted. Orphaned
+	// messages, which no handler can receive, are counted by queue and not by
+	// handler, so they aren't counted here either. The number
 	// recedes when it is zero. It is left out if the engine doesn't report it.
 	const queue = (icon: IconName, plural: string) => {
 		const { queuedMessages } = summary;

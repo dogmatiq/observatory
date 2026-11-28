@@ -393,7 +393,8 @@ export function QueuesTile({
 	// The headline is the messages that are ready to be delivered now, and then
 	// those that are failing, as in "24 +1", which add up to every message that is
 	// either, because the server's count of ready messages leaves out the failing
-	// ones. If no node supports the messages in queues that are ready, the
+	// ones. Orphaned messages, which no handler can receive, are in neither, and
+	// aren't shown. If no node supports the messages in queues that are ready, the
 	// headline is the messages that are removed per minute.
 	const failing = useCurrent(data.failing);
 

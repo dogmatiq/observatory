@@ -774,6 +774,7 @@ but isn't shown, and decide towards the end which of them to show and where.
 | Process instances ended per minute | `ProcessInstancesEnded` | As above. |
 | Events recorded or handled per minute as a figure | `HandlerEventsRecorded`, `HandlerEventsHandled` | The cards draw only their chart, as the prototype did. |
 | Deadlines that are scheduled for later, by queue and by handler | `QueueDeadlinesScheduled`, `HandlerDeadlinesScheduled` | The queues tiles and a process's digest count the messages that are ready, and then the failing ones. |
+| Orphaned commands and deadlines, which no handler can receive, by queue and message type | `QueueCommandsOrphaned`, `QueueDeadlinesOrphaned`, from dogmatiq/protobuf 0.14.0 | Where they show is still to decide (29 Nov). They are in no other count, so until then no page shows that they exist. |
 | A handler's counts for each message type | the message type in the subject of each handler metric | The card adds them up over the message types. |
 | The staleness of a handler's events | `HandlerEventStreamStaleness` | The Observatory doesn't read it yet. Its support is in the list of later work. |
 | Which queue or handler has the failing messages | `QueueCommandsFailing`, `QueueDeadlinesFailing`, and the handler counterparts | The tile and the card show only the total. |
@@ -918,6 +919,10 @@ needs:
   dev server's plugin that kept the review's decisions, and the explainers' review-only comparisons are gone. The
   explainers keep their example cards, which use the overview fixture: an explainer shows what a card means, with
   example numbers, and never as the cluster's own. `docs/reviewing.md` says how to bring the review page back.
+- [x] **dogmatiq/protobuf 0.14.0**: tagged on 29 Nov. Orphaned commands and deadlines, which no handler can receive,
+  have metrics of their own, `QueueCommandsOrphaned` and `QueueDeadlinesOrphaned`, and are no longer in the ready,
+  scheduled or failing counts. The Observatory reads the new metrics as it reads any count, and holds them back from
+  the views until it is decided where they show (see "Held back from the views").
 - [x] **A command that runs the Observatory** (1f64760): the repository had only `demo`, which serves the API with a
   simulated cluster for development, and nothing served the built page. Decided on 28 Nov: the first release is one Go
   binary, `cmd/observatory`, which serves the tunnel, the API and the page, which is built into it; a container image
