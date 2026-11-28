@@ -26,7 +26,9 @@ The `observatory` command serves the Observatory over plain HTTP, on the port
 that the `HTTP_LISTEN_PORT` environment variable gives, which is 8080 unless you
 give another. [ENVIRONMENT.md] describes its environment variables. Put a proxy
 or load balancer that terminates TLS in front of it, so that browsers and
-engines reach it over HTTPS.
+engines reach it over HTTPS, and that speaks HTTP/2 to browsers. Each open page
+of the Observatory holds a connection for its live updates, and over HTTP/1.1 a
+browser opens only six connections to one server, across all of its tabs.
 
 - A browser opens the Observatory at its root address, `/`.
 - An engine connects to it by opening a tunnel to `/-/tunnel`.
