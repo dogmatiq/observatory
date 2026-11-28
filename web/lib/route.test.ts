@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import {
 	applicationAtSitePath,
-	applicationPath,
 	clusterPath,
 	noSite,
 	routeOf,
@@ -23,7 +22,7 @@ test.each([
 		`/-/site/${noSite}/app/a1`,
 		{ page: "application-at-site", siteKey: noSite, applicationKey: "a1" },
 	],
-	["/-/app/a1", { page: "application", applicationKey: "a1" }],
+	["/-/app/a1", { page: "not-found" }],
 	["/-/cluster/abc-123", { page: "cluster", id: "abc-123" }],
 	["/-/cluster/abc-123/", { page: "cluster", id: "abc-123" }],
 	["/-/cluster/a%20b", { page: "cluster", id: "a b" }],
@@ -99,11 +98,4 @@ test("the address of an application at no site is at the site with the nil UUID"
 	expect(applicationAtSitePath(undefined, "a1")).toBe(
 		`/-/site/${noSite}/app/a1`,
 	);
-});
-
-test("the address of an application leads back to it", () => {
-	expect(routeOf(applicationPath("a/1"))).toEqual({
-		page: "application",
-		applicationKey: "a/1",
-	});
 });

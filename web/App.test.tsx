@@ -600,7 +600,7 @@ test("a site that the Observatory doesn't know says so", async () => {
 	expect(requests).toEqual(["/-/api/sites/s1"]);
 });
 
-test("an application that runs at several sites lists them, each linking to its application view", async () => {
+test("a name that an application has, which runs at more than one place, lists each, naming one with no site alone", async () => {
 	lookups({
 		installations: [
 			{ application: statements },
@@ -609,25 +609,26 @@ test("an application that runs at several sites lists them, each linking to its 
 		clusters: [],
 	});
 
-	render(<App path="/-/app/a1" />);
+	render(<App path="/statements" />);
 
 	expect(
-		(await screen.findByRole("link", { name: "No site" })).getAttribute("href"),
+		(await screen.findByRole("link", { name: "statements" })).getAttribute(
+			"href",
+		),
 	).toBe(`/-/site/${noSite}/app/a1`);
 	expect(
-		screen.getByRole("link", { name: "eu-west" }).getAttribute("href"),
+		screen
+			.getByRole("link", { name: "statements at eu-west" })
+			.getAttribute("href"),
 	).toBe("/-/site/s1/app/a1");
 });
 
-test("an application that runs at one site shows that site's application view", async () => {
-	lookups({
-		installations: [{ application: statements }],
-		clusters: [{ id: "c1", application: statements, reporting: true }],
-	});
-
+test("the address of an application across every site is no page, while that view isn't built", () => {
 	render(<App path="/-/app/a1" />);
 
-	await waitFor(() => expect(watching()).toEqual(["/-/api/clusters/c1/watch"]));
+	expect(
+		screen.getByRole("heading", { name: "This page isn't here" }),
+	).toBeDefined();
 });
 
 test("a name that only an application has shows that application", async () => {
@@ -672,10 +673,13 @@ test("a name that a site and an application share lists both, each linking to it
 		}),
 	).toBeDefined();
 	expect(
+		screen.getByRole("link", { name: "statements" }).getAttribute("href"),
+	).toBe("/-/site/s2");
+	expect(
 		screen
-			.getAllByRole("link", { name: "statements" })
-			.map((l) => l.getAttribute("href")),
-	).toEqual(["/-/site/s2", "/-/app/a1"]);
+			.getByRole("link", { name: "statements at eu-west" })
+			.getAttribute("href"),
+	).toBe("/-/site/s1/app/a1");
 });
 
 test("a name that nothing has says so, and shows what has it once there is something", async () => {

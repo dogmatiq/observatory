@@ -9,7 +9,6 @@ export type Route =
 	| { page: "applications" }
 	| { page: "site"; siteKey: string }
 	| { page: "application-at-site"; siteKey: string; applicationKey: string }
-	| { page: "application"; applicationKey: string }
 	| { page: "cluster"; id: string }
 	| { page: "named"; name: string }
 	| {
@@ -40,7 +39,6 @@ export const noSite = "00000000-0000-0000-0000-000000000000";
  * - `/-/site/{site key}/app/{application key}`, the application at that site,
  *   which is the application view. An application that runs at no site is at
  *   the site whose key is {@link noSite};
- * - `/-/app/{application key}`, the application at every site that it runs at;
  * - `/-/cluster/{id}`, one cluster;
  * - `/{name}`, the site or the application with that name;
  * - `/{site name}/{application name}`, the application with that name at the
@@ -107,8 +105,6 @@ function ownRouteOf(parts: string[]): Route {
 		switch (kind) {
 			case "site":
 				return { page: "site", siteKey: key };
-			case "app":
-				return { page: "application", applicationKey: key };
 			case "cluster":
 				return { page: "cluster", id: key };
 		}
@@ -179,12 +175,4 @@ export function applicationAtSitePath(
 	applicationKey: string,
 ): string {
 	return `${sitePath(siteKey)}/app/${encodeURIComponent(applicationKey)}`;
-}
-
-/**
- * applicationPath returns the address of the application with the given key, at
- * every site that it runs at.
- */
-export function applicationPath(applicationKey: string): string {
-	return `/-/app/${encodeURIComponent(applicationKey)}`;
 }

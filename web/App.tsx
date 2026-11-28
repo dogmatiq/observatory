@@ -13,7 +13,6 @@ import { LiveData } from "./lib/live.tsx";
 import { type Polled, usePolled } from "./lib/poll.ts";
 import {
 	applicationAtSitePath,
-	applicationPath,
 	clusterPath,
 	routeOf,
 	sitePath,
@@ -63,9 +62,6 @@ function PageAt({ route }: { route: ReturnType<typeof routeOf> }) {
 					applicationKey={route.applicationKey}
 				/>
 			);
-
-		case "application":
-			return <ApplicationByKey applicationKey={route.applicationKey} />;
 
 		case "cluster":
 			return <Cluster id={route.id} onClusterPage />;
@@ -257,62 +253,6 @@ function SurveyOfTheSky() {
 	}
 }
 
-/** ApplicationByKey is the page of the application with the given key. */
-function ApplicationByKey({ applicationKey }: { applicationKey: string }) {
-	const read = useCallback(
-		(signal: AbortSignal) => fetchInstallations({ applicationKey }, signal),
-		[applicationKey],
-	);
-
-	return (
-		<Found
-			polled={usePolled(read)}
-			missing={{
-				title: "This application isn't known",
-				text: "The Observatory knows no application with this key. This page shows the application as soon as a node of it connects.",
-			}}
-		>
-			{(installations, stopped) => (
-				<ApplicationSites installations={installations} stopped={stopped} />
-			)}
-		</Found>
-	);
-}
-
-/**
- * ApplicationSites is the page of an application at every site that it runs
- * at. The installations are those of the application. If there is only one, it
- * is the application view of that installation, and otherwise it lists them.
- */
-function ApplicationSites({
-	installations,
-	stopped,
-}: {
-	installations: Installation[];
-	stopped?: string;
-}) {
-	const [only, ...others] = installations;
-	if (only !== undefined && others.length === 0) {
-		return (
-			<ApplicationAtSite
-				siteKey={only.site?.key}
-				applicationKey={only.application.key}
-			/>
-		);
-	}
-
-	return (
-		<LinksPage
-			title={`Sites that run ${installations[0]?.application.name}`}
-			links={installations.map((i) => ({
-				href: applicationAtSitePath(i.site?.key, i.application.key),
-				label: i.site?.name ?? "No site",
-			}))}
-			stopped={stopped}
-		/>
-	);
-}
-
 /**
  * ApplicationAtSite is the application view of the application with the given
  * key at the site with the given key, or at no site if the site's key is
@@ -378,20 +318,16 @@ function atSite(application: string | undefined, site: Site | undefined) {
 }
 
 /**
- * Candidate is one of the things that a name leads to: a site, with the
- * installations at it, or an application, with its installations.
+ * Candidate is one of the things that a name leads to: a site, or an
+ * application at one of the places that it runs, a site or no site.
  */
 type Candidate =
-	| { kind: "site"; site: Site; installations: Installation[] }
-	| {
-			kind: "application";
-			application: Installation["application"];
-			installations: Installation[];
-	  };
+	| { kind: "site"; site: Site }
+	| { kind: "application"; installation: Installation };
 
 /**
- * candidatesNamed returns the sites and the applications that have the given
- * name, from the Observatory.
+ * candidatesNamed returns the sites that have the given name, and each place
+ * that an application with the given name runs, from the Observatory.
  */
 async function candidatesNamed(
 	name: string,
@@ -402,37 +338,25 @@ async function candidatesNamed(
 		fetchInstallations({ applicationName: name }, signal),
 	]);
 
-	const sites = new Map<string, Candidate & { kind: "site" }>();
+	const sites = new Map<string, Candidate>();
 	for (const i of atSites) {
-		if (i.site === undefined) {
-			continue;
+		if (i.site !== undefined) {
+			sites.set(i.site.key, { kind: "site", site: i.site });
 		}
-		const c = sites.get(i.site.key) ?? {
-			kind: "site",
-			site: i.site,
-			installations: [],
-		};
-		c.installations.push(i);
-		sites.set(i.site.key, c);
 	}
 
-	const applications = new Map<string, Candidate & { kind: "application" }>();
-	for (const i of ofApplications) {
-		const c = applications.get(i.application.key) ?? {
-			kind: "application",
-			application: i.application,
-			installations: [],
-		};
-		c.installations.push(i);
-		applications.set(i.application.key, c);
-	}
-
-	return [...sites.values(), ...applications.values()];
+	return [
+		...sites.values(),
+		...ofApplications.map(
+			(installation): Candidate => ({ kind: "application", installation }),
+		),
+	];
 }
 
 /**
  * Named is the page of the site or the application with the given name. If
- * several have the name, it lists them.
+ * several sites have the name, or an application with the name runs at more
+ * than one place, it lists each of them.
  */
 function Named({ name }: { name: string }) {
 	const read = useCallback(
@@ -454,9 +378,9 @@ function Named({ name }: { name: string }) {
 					return only.kind === "site" ? (
 						<SiteByKey siteKey={only.site.key} />
 					) : (
-						<ApplicationSites
-							installations={only.installations}
-							stopped={stopped}
+						<ApplicationAtSite
+							siteKey={only.installation.site?.key}
+							applicationKey={only.installation.application.key}
 						/>
 					);
 				}
@@ -472,9 +396,15 @@ function Named({ name }: { name: string }) {
 										detail: `site ${shortId(c.site.key)}`,
 									}
 								: {
-										href: applicationPath(c.application.key),
-										label: c.application.name,
-										detail: `application ${shortId(c.application.key)}`,
+										href: applicationAtSitePath(
+											c.installation.site?.key,
+											c.installation.application.key,
+										),
+										label: atSite(
+											c.installation.application.name,
+											c.installation.site,
+										),
+										detail: `application ${shortId(c.installation.application.key)}`,
 									},
 						)}
 						stopped={stopped}

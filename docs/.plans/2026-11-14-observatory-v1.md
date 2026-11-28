@@ -1285,6 +1285,10 @@ needs:
 - Later: a home page that shows everything the Observatory sees at once, in a very stylized way, themed as a star field
   or an observatory, as the skies and the moon are. Its design is settled as the survey (see the design doc), and
   `Survey` draws it from the API's stream of the sky at `/-/survey`; it is still to become the home page, at `/`, with the general navigation.
+- Later: the aggregate view of an application across every site that it runs at, `/-/app/{app key}`, which the
+  permalinks below describe. Removed for the first release on 29 Nov: the page had only a stopgap list of the
+  application's sites, with a "No site" entry, in place of the aggregate. A name address that leads to an
+  application at more than one place lists each place instead.
 - Later: the general navigation between the views, which needs sorting out (said on 27 Nov, when the universe view was
   started first).
 - Later: a faint texture on the page's background (said on 28 Nov).
