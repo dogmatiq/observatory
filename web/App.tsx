@@ -1,10 +1,10 @@
 import { type ReactNode, useCallback, useEffect } from "react";
+import { ApplicationsPage } from "./components/ApplicationsPage.tsx";
 import { ClusterPage } from "./components/ClusterPage.tsx";
 import { LinksPage } from "./components/LinksPage.tsx";
 import { Message } from "./components/Message.tsx";
 import { Page } from "./components/Page.tsx";
 import { SitePage } from "./components/SitePage.tsx";
-import { SitesPage } from "./components/SitesPage.tsx";
 import { Survey } from "./components/Survey.tsx";
 import { fetchClustersOf, fetchInstallations } from "./lib/api.ts";
 import { shortId } from "./lib/format.ts";
@@ -50,8 +50,8 @@ export function App({ path = window.location.pathname }: { path?: string }) {
 /** PageAt is the page that a route is the address of. */
 function PageAt({ route }: { route: ReturnType<typeof routeOf> }) {
 	switch (route.page) {
-		case "sites":
-			return <Sites />;
+		case "applications":
+			return <Applications />;
 
 		case "site":
 			return <SiteByKey siteKey={route.siteKey} />;
@@ -104,8 +104,8 @@ function Loading() {
 	);
 }
 
-/** Sites is the overview of every site. */
-function Sites() {
+/** Applications is the overview of every application. */
+function Applications() {
 	const watched = useWatchedSites();
 
 	switch (watched.status) {
@@ -115,7 +115,7 @@ function Sites() {
 
 		case "failed":
 			return (
-				<Message title="The sites can't be read">
+				<Message title="The applications can't be read">
 					The Observatory can't be reached.
 				</Message>
 			);
@@ -124,7 +124,7 @@ function Sites() {
 		case "stale":
 			return (
 				<LiveData receivedAt={watched.at}>
-					<SitesPage
+					<ApplicationsPage
 						sites={watched.data}
 						stopped={watched.status === "stale" ? updatesStopped : undefined}
 					/>

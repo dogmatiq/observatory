@@ -6,7 +6,7 @@
  */
 export type Route =
 	| { page: "survey" }
-	| { page: "sites" }
+	| { page: "applications" }
 	| { page: "site"; siteKey: string }
 	| { page: "application-at-site"; siteKey: string; applicationKey: string }
 	| { page: "application"; applicationKey: string }
@@ -34,8 +34,8 @@ export const noSite = "00000000-0000-0000-0000-000000000000";
  * and the other addresses are names. The addresses are:
  *
  * - `/`, the survey of everything that the Observatory sees;
- * - `/-/sites`, every site, with the applications at each, where the pages to
- *   move about in begin;
+ * - `/-/applications`, every application, under its site if it has one, where
+ *   the pages to move about in begin;
  * - `/-/site/{site key}`, a site, with the applications at it;
  * - `/-/site/{site key}/app/{application key}`, the application at that site,
  *   which is the application view. An application that runs at no site is at
@@ -135,8 +135,8 @@ function ownRouteOf(parts: string[]): Route {
  * address of.
  */
 function pageRouteOf(name: string | undefined): Route {
-	if (name === "sites") {
-		return { page: "sites" };
+	if (name === "applications") {
+		return { page: "applications" };
 	}
 
 	return { page: "not-found" };
@@ -156,9 +156,9 @@ export function clusterPath(id: string): string {
 	return `/-/cluster/${encodeURIComponent(id)}`;
 }
 
-/** sitesPath returns the address of every site. */
-export function sitesPath(): string {
-	return "/-/sites";
+/** applicationsPath returns the address of every site. */
+export function applicationsPath(): string {
+	return "/-/applications";
 }
 
 /**

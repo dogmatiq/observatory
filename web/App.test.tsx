@@ -155,7 +155,7 @@ test("the first page is the survey, whose title bar is hidden, and which leads t
 
 	expect(
 		(await screen.findByRole("link", { name: /Explore/ })).getAttribute("href"),
-	).toBe("/-/sites");
+	).toBe("/-/applications");
 	expect(screen.queryByRole("navigation", { name: "Explorer" })).toBeNull();
 });
 
@@ -172,13 +172,13 @@ test("every site's page has the explorer, whose sites and applications come from
 			: new Response("{}"),
 	);
 
-	render(<App path="/-/sites" />);
+	render(<App path="/-/applications" />);
 
 	const explorer = await screen.findByRole("navigation", { name: "Explorer" });
 	await within(explorer).findByRole("treeitem", { name: "reports" });
 	const rows = within(explorer).getAllByRole("treeitem");
 	expect(rows.map((r) => r.textContent)).toEqual([
-		"All sites",
+		"All applications",
 		"reports",
 		"eu-west",
 	]);

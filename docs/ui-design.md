@@ -764,8 +764,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 - The first page, at `/`, is the survey. Its title bar is hidden: only the
   brand shows, and the rest of the bar appears while it is pointed at or
   something in it has the keyboard's focus. An "Explore" button inside the
-  eyepiece, near its bottom, leads to the overview of the sites, where the
-  pages to move about in begin.
+  eyepiece, near its bottom, leads to "All applications", where the pages to
+  move about in begin.
 
   _Why: the survey is a picture more than a page to move about from, and a way
   in that is plainly a button is found without being explained._
@@ -778,8 +778,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   _Why: popping in and out over the survey was jarring, and a card reads as part
   of the product where a sidebar fixed to the window's edge doesn't._
 
-- The explorer is a tree: the overview of every site, then the applications at
-  no site, then each site with its applications. No site is not a level: its
+- The explorer is a tree: "All applications", then the applications at no
+  site, then each site with its applications. No site is not a level: its
   applications sit at the top, beside the sites, and before them, so that they
   can't be taken for part of a site. The way to the page that is open is
   unfolded, and its row is marked. It lists only pages that exist.
@@ -807,8 +807,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   _Why: a second shortcut for the same thing is one more to learn and to
   remember, for nothing._
 
-- The overview of the sites has no title, as no other page has. It has the
-  site view's compact digests: first those of the applications at no site,
+- "All applications" has no title, as no other page has. It has the site
+  view's compact digests: first those of the applications at no site,
   with no heading, then each site's, under its name, which links to the site
   view.
 

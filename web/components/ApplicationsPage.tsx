@@ -6,17 +6,17 @@ import { Page } from "./Page.tsx";
 import { CompactDigests } from "./SiteView.tsx";
 
 /**
- * SitesPage is the overview of every site, where the pages to move about in
- * begin, which the survey's "Explore" leads to. It has the site view's compact
- * digests: first those of the applications at no site, with no heading, because
- * no site is not a place, and so that they can't be taken for part of a site
- * above them; then each site, in the order of their names, as a section headed
- * by the site's name, which links to its site view. It has no title, as the
- * other pages have none.
+ * ApplicationsPage is the overview of every application, "All applications",
+ * where the pages to move about in begin, which the survey's "Explore" leads
+ * to. It has the site view's compact digests: first those of the applications
+ * at no site, with no heading, because no site is not a place, and so that they
+ * can't be taken for part of a site above them; then each site, in the order of
+ * their names, as a section headed by the site's name, which links to its site
+ * view. It has no title, as the other pages have none.
  *
  * `sites` is each site's site view, by the site's key.
  */
-export function SitesPage({
+export function ApplicationsPage({
 	sites,
 	stopped,
 }: {

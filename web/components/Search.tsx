@@ -3,7 +3,11 @@ import { createPortal } from "react-dom";
 import { cn } from "../lib/cn.ts";
 import { isTyping } from "../lib/keyboard.ts";
 import type { Places } from "../lib/places.ts";
-import { applicationAtSitePath, sitePath, sitesPath } from "../lib/route.ts";
+import {
+	applicationAtSitePath,
+	applicationsPath,
+	sitePath,
+} from "../lib/route.ts";
 import { Icon, type IconName } from "./Icon.tsx";
 
 /** A result that the search can go to. */
@@ -207,9 +211,9 @@ function placesToSearch(places: Places | undefined): SearchResult[] {
 	}
 	const out: SearchResult[] = [
 		{
-			label: "All sites",
+			label: "All applications",
 			detail: "",
-			href: sitesPath(),
+			href: applicationsPath(),
 			icon: "globe",
 			keys: [],
 		},

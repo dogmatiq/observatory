@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { euWest, siteApplications, siteOf } from "../fixtures/site.ts";
 import type { SiteData } from "../model.ts";
 import { stubBrowser } from "../test-support.ts";
-import { SitesPage } from "./SitesPage.tsx";
+import { ApplicationsPage } from "./ApplicationsPage.tsx";
 
 beforeEach(stubBrowser);
 afterEach(() => {
@@ -24,7 +24,7 @@ function sitesOf(...sites: SiteData[]): Map<string, SiteData> {
 
 test("the applications at no site come first, with no heading, and then each site by its name, headed by a link to it", () => {
 	render(
-		<SitesPage
+		<ApplicationsPage
 			sites={sitesOf(
 				siteOf([a], usEast),
 				siteOf([b], undefined),
@@ -55,7 +55,7 @@ test("the applications at no site come first, with no heading, and then each sit
 });
 
 test("it says so when no application has connected", () => {
-	render(<SitesPage sites={new Map()} />);
+	render(<ApplicationsPage sites={new Map()} />);
 
 	expect(screen.getByText("No application has connected yet.")).toBeDefined();
 });

@@ -10,7 +10,11 @@ import { cn } from "../lib/cn.ts";
 import { useHere } from "../lib/here.ts";
 import { isTyping } from "../lib/keyboard.ts";
 import type { PlacedApplication, Places } from "../lib/places.ts";
-import { applicationAtSitePath, sitePath, sitesPath } from "../lib/route.ts";
+import {
+	applicationAtSitePath,
+	applicationsPath,
+	sitePath,
+} from "../lib/route.ts";
 import { Icon, type IconName } from "./Icon.tsx";
 import { cardClasses, raisedClasses } from "./MetricTile.tsx";
 
@@ -54,7 +58,7 @@ export function Explorer({
 	// Whether a row of the tree is the page that is open, so that Tab reaches the
 	// tree there, and otherwise at its first row.
 	const marked =
-		here.page === "sites" ||
+		here.page === "applications" ||
 		(places !== undefined &&
 			(places.unsited.some(isCurrent) ||
 				places.sites.some(
@@ -121,11 +125,11 @@ export function Explorer({
 				}}
 			>
 				<Row
-					href={sitesPath()}
+					href={applicationsPath()}
 					icon="globe"
-					label="All sites"
-					current={here.page === "sites"}
-					tabbable={here.page === "sites" || !marked}
+					label="All applications"
+					current={here.page === "applications"}
+					tabbable={here.page === "applications" || !marked}
 					depth={0}
 				/>
 				{places === undefined ? (

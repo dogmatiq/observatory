@@ -939,8 +939,8 @@ needs:
 - [x] **Navigation** (5cbfc66) between the existing pages, with the survey at `/`. It started with discovery (said on 28 Nov),
   on the branch `navigation-discovery`, which isn't for merging: an explorer, a trail whose steps open menus, and a
   search were tried on a demo universe (`go run ./demo -universe`). Decided on 28 Nov, and built: the survey is at `/`,
-  with its title bar hidden but for the brand and "Explore" inside the eyepiece, which leads to the overview of the
-  sites at `/-/sites`; every other page has the explorer, a card beside the page that can be hidden, and the search,
+  with its title bar hidden but for the brand and "Explore" inside the eyepiece, which leads to "All applications"
+  at `/-/applications` (first called the overview of the sites, at `/-/sites`); every other page has the explorer, a card beside the page that can be hidden, and the search,
   opened by "/" only. The explorer lists only pages that exist, so far the sites and their applications, and the
   search finds them by name or key; both read them from the installations every 5 seconds, so that each page holds
   only its own stream. The overview is made of the site view's compact digests, from one stream of every site,

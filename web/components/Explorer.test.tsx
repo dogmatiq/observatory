@@ -52,16 +52,16 @@ const rows = () =>
 		.map((r) => r.textContent);
 
 test("it lists every site, then the applications at no site, then each site", () => {
-	explore({ page: "sites" });
+	explore({ page: "applications" });
 
-	expect(rows()).toEqual(["All sites", "reports", "eu-west", "us-east"]);
+	expect(rows()).toEqual(["All applications", "reports", "eu-west", "us-east"]);
 });
 
 test("the way to the page that is open is unfolded, and its row is marked as the page", () => {
 	explore({ page: "application-at-site", siteKey: "s1", applicationKey: "a2" });
 
 	expect(rows()).toEqual([
-		"All sites",
+		"All applications",
 		"reports",
 		"eu-west",
 		"billing",
@@ -89,7 +89,7 @@ test("Tab reaches the tree once, at the row of the page that is open, or at its 
 			.getAllByRole("treeitem")
 			.filter((r) => r.tabIndex === 0)
 			.map((r) => r.textContent),
-	).toEqual(["All sites"]);
+	).toEqual(["All applications"]);
 	cleanup();
 
 	// An application that the explorer doesn't list yet marks no row.
@@ -99,23 +99,23 @@ test("Tab reaches the tree once, at the row of the page that is open, or at its 
 			.getAllByRole("treeitem")
 			.filter((r) => r.tabIndex === 0)
 			.map((r) => r.textContent),
-	).toEqual(["All sites"]);
+	).toEqual(["All applications"]);
 });
 
 test("on the overview of the sites, Tab reaches the tree at its first row, which is that page", () => {
-	explore({ page: "sites" });
+	explore({ page: "applications" });
 
 	expect(
 		screen
 			.getAllByRole("treeitem")
 			.filter((r) => r.tabIndex === 0)
 			.map((r) => r.textContent),
-	).toEqual(["All sites"]);
+	).toEqual(["All applications"]);
 });
 
 test("after a row is followed, the next page's explorer gives the keyboard's focus to that page's row", () => {
 	window.sessionStorage.clear();
-	explore({ page: "sites" });
+	explore({ page: "applications" });
 	const row = screen.getByRole("treeitem", { name: "reports" });
 	row.addEventListener("click", (e) => e.preventDefault());
 	fireEvent.click(row);
@@ -133,7 +133,7 @@ test("after a row is followed, the next page's explorer gives the keyboard's foc
 test("a page opened long after a row was followed leaves the keyboard's focus alone", () => {
 	vi.useFakeTimers({ toFake: ["Date"] });
 	window.sessionStorage.clear();
-	explore({ page: "sites" });
+	explore({ page: "applications" });
 	const row = screen.getByRole("treeitem", { name: "reports" });
 	row.addEventListener("click", (e) => e.preventDefault());
 	fireEvent.click(row);
@@ -158,10 +158,10 @@ test("a page that wasn't opened from the tree a moment ago leaves the keyboard's
 });
 
 test("the arrow keys move between the rows, unfold a row, and move out to the row that holds it", () => {
-	explore({ page: "sites" });
+	explore({ page: "applications" });
 	const row = (name: string) => screen.getByRole("treeitem", { name });
 
-	row("All sites").focus();
+	row("All applications").focus();
 	fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
 	expect(document.activeElement?.textContent).toBe("reports");
 
@@ -184,7 +184,7 @@ test("the arrow keys move between the rows, unfold a row, and move out to the ro
 
 test("its button hides it", () => {
 	const onHide = vi.fn();
-	explore({ page: "sites" }, onHide);
+	explore({ page: "applications" }, onHide);
 
 	fireEvent.click(screen.getByRole("button", { name: "Hide the explorer" }));
 
