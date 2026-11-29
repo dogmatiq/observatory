@@ -541,11 +541,16 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   from the moment that the box opens, and its caret shows where it is. A border
   and a ring would tell a reader nothing more._
 
-- A button has the arrow cursor, as the browser and Tailwind leave it. The hand
-  is for what goes somewhere else, such as a link or a star of the survey.
+- Where neither the tokens nor the interface guide of dogmatiq/branding decides
+  how something looks or behaves, the page leaves it as Tailwind does by
+  default.
 
-  _Why: it is the browser's own convention, so no element has a cursor to
-  remember to set._
+  - A button has the arrow cursor. The hand is for what goes somewhere else,
+    such as a link or a star of the survey.
+  - A tap on a touch screen draws no highlight.
+
+  _Why: a default is nothing to decide again, or to remember to set, for each
+  new element._
 
 - A list says that it is one, with `role="list"` on its element.
 
