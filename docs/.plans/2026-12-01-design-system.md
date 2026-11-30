@@ -65,6 +65,9 @@ words and the data.
 Anything that is to be promoted to the design system, such as a component or a
 rule, gets a GitHub issue in the [design-system repository], and only there.
 
+Before a component is proposed as a shared one, James is shown it in a browser,
+with an explanation of exactly what it is and what it isn't.
+
 A component that comes under the last step is added to the list below of those
 that only the Observatory needs.
 
