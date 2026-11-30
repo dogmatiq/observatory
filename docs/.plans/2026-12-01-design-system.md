@@ -37,12 +37,10 @@ Each decision is written in one place.
 
 ## Where a new component belongs
 
-This rule is proposed, and is James's to decide.
-
 The design system's own review decides whether a component goes in, by whether
-it applies to any application. The rule here says only what the Observatory
-proposes to it, and when. Before building a control, a surface or an icon, take
-the first of these that applies:
+it applies to any application. The rule here, which James decided on 1 December,
+says only what the Observatory proposes to it, and when. Before building a
+control, a surface or an icon, take the first of these that applies:
 
 1. **The design system has it.** Use it. If it falls short, change it there.
 2. **It's about what the Observatory observes** — engines, their figures and how
@@ -50,22 +48,26 @@ the first of these that applies:
    here, built from the design system's components and tokens.
 3. **Another Dogmatiq interface has it or needs it too.** Propose it to the
    design system before building it here. If the design system can't take it
-   yet, build it here as the next step says. The website shows some of what is
+   yet, build it here as the last step says. The website shows some of what is
    shared, but not all of it. An interface that can't use React components, such
    as a static site, counts only for the component notes.
-4. **Only the Observatory needs it so far.** Build it here with nothing in it
-   about the Observatory, and propose it once another interface needs it.
+4. **It's worth promoting early.** Nothing else needs it yet, but it's very
+   likely that something will, and products benefit from it looking and behaving
+   the same. If James agrees that both are true, treat it as the third step
+   says.
+5. **Otherwise** build it here with nothing in it about the Observatory, and
+   propose it once another interface needs it.
 
 A component that is only partly about the Observatory is split. Its look and its
 keyboard behavior belong in the design system, and the Observatory passes in the
 words and the data.
 
-A component that comes under the third or fourth step is added to the tables
+A component that comes under any of the last three steps is added to the tables
 below.
 
 ## Today's components
 
-These follow from the proposed rule.
+These follow from the rule above.
 
 ### For the design system
 
@@ -80,13 +82,15 @@ These follow from the proposed rule.
 
 ### Needed only by the Observatory so far
 
-- `Popover.tsx`, the popover and the tooltip.
+- `Popover.tsx`, the popover and the tooltip. Early promotion is proposed, and
+  is James's to decide.
 - `Identifier.tsx`, an ID with a button that copies it.
 - `Sparkline.tsx` and `StackedBar.tsx`, the charts.
 - `Presence.tsx` and `Glitch.tsx`, the effects.
 - `NameLink.tsx`, a name that links, with a chevron.
-- The tree of `Explorer.tsx`, and the dialogs of `Search.tsx` and
-  `Explainer.tsx`.
+- The dialogs of `Search.tsx` and `Explainer.tsx`. Early promotion of a dialog
+  that handles the keyboard is proposed, and is James's to decide.
+- The tree of `Explorer.tsx`.
 
 ### About what the Observatory observes
 
@@ -96,9 +100,7 @@ explorer, the search and the explainers say.
 
 ## Tasks
 
-Each task ends in a review. It's proposed, and is James's to decide, that the
-first release waits for taking the theme from the package, and for no other task
-here.
+Each task ends in a review.
 
 - [ ] **Take the theme from the package.**
   - Add `@dogmatiq/design-system` at `^0.1.0`. Remove the two

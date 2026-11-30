@@ -93,8 +93,8 @@ These apply to every task. Each is said once, here, and where it came from is in
 Each brief says what to do, what is already decided, what is James's to decide, and what done looks like.
 
 - **The design system.** The theme, and later the shared components, come from the `@dogmatiq/design-system` npm
-  package, as the [design system plan] says. Its briefs are there, with what is James's to decide, including which of
-  them the release waits for.
+  package, as the [design system plan] says. Its briefs are there, with what is James's to decide. Which of its tasks
+  the release waits for is under "Open decisions".
 - **A real engine.** Check the first release against runkit, through tenet, once runkit serves the metrics API, which
   James is adding. Until then, this task waits.
   - runkit must dial the Observatory's `/-/tunnel` through tenet and serve `EngineAPI` and `MetricsAPI` over it, at the
@@ -135,6 +135,8 @@ Each brief says what to do, what is already decided, what is James's to decide, 
     which the search box isn't. (`Search.tsx`)
   - After the color mode changes, an explainer's "?" button keeps the color that its card's chart had in the other
     mode, until the card is resized or drawn again. (`Explainer.tsx`, `Explainable`)
+  - An explainer is a modal dialog, but the Tab key takes the keyboard's focus out of it, to the page behind. The
+    search box holds the focus in. (`Explainer.tsx`)
   - For a viewer who asks for less motion, the survey's canvas, with the arrows in its margins, is drawn again only
     when it is resized, so after the color mode changes the arrows keep the other mode's color. (`SkyCanvas.tsx`,
     `Eyepiece.tsx`)
@@ -150,6 +152,7 @@ Each brief says what to do, what is already decided, what is James's to decide, 
 These are James's. Bring each with a recommendation when the work reaches it, not before.
 
 - Whether the first release waits for mutual TLS inside the tunnel.
+- Which tasks of the [design system plan] the first release waits for.
 - Where orphaned commands and deadlines show. They are held back from the views until then.
 - What the search holds besides sites and applications. It must accept IDs and keys, and message types.
 - How to move about on a phone, where the explorer has no room and only the search is there.
