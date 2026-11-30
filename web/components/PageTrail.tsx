@@ -3,10 +3,10 @@ import { cn } from "../lib/cn.ts";
 import { shortId } from "../lib/format.ts";
 import { applicationAtSitePath, clusterPath, sitePath } from "../lib/route.ts";
 import type { Site, Software } from "../model.ts";
+import { Hovercard } from "./Hovercard.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
 import { Identifier } from "./Identifier.tsx";
 import { NameLink } from "./NameLink.tsx";
-import { Popover } from "./Popover.tsx";
 
 /**
  * The cluster that runs the application, or the engine if it doesn't run as a
@@ -75,9 +75,7 @@ export function PageTrail({
 	const touched = useRef(false);
 
 	return (
-		<Popover
-			card
-			interactive
+		<Hovercard
 			content={
 				<div className="flex min-w-64 flex-col divide-y divide-line-subtlest">
 					{steps.map((s) => (
@@ -125,7 +123,7 @@ export function PageTrail({
 					</Fragment>
 				))}
 			</nav>
-		</Popover>
+		</Hovercard>
 	);
 }
 

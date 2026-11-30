@@ -537,7 +537,7 @@ test("a rate of only the commands that handlers handle, or only their deadlines,
 	}
 });
 
-test("no icon or figure of a tile or a digest opens a popover, because each card has its explainer", async () => {
+test("no icon or figure of a tile or a digest opens a hovercard, because each card has its explainer", async () => {
 	vi.useFakeTimers();
 	render(<Overview application={application} data={overview} />);
 
@@ -547,6 +547,7 @@ test("no icon or figure of a tile or a digest opens a popover, because each card
 			act(() => {
 				vi.advanceTimersByTime(600);
 			});
+			expect(document.body.querySelector(":scope > [role=group]")).toBeNull();
 			// The tooltips that stay are the whole of a handler's name that is cut
 			// short, and the flag of a handler that minimizes concurrency.
 			const tip = screen.queryByRole("tooltip")?.textContent;

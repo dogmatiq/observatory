@@ -3,9 +3,9 @@ import { cn } from "../lib/cn.ts";
 import { useExampleData } from "../lib/distrust.tsx";
 import { prefersReducedMotion } from "../lib/ramped.ts";
 import { Icon } from "./Icon.tsx";
-import { Popover } from "./Popover.tsx";
 import { Presence } from "./Presence.tsx";
 import type { Status } from "./statuses.ts";
+import { Tooltip } from "./Tooltip.tsx";
 
 /** How long the flag glitches for when it appears, in milliseconds. */
 const appearGlitchTime = 500;
@@ -44,15 +44,7 @@ export function AlertFlag({
 	return (
 		<Presence shape="fade" className="flex-none">
 			{shown && (
-				<Popover
-					content={
-						<span className="flex flex-col gap-1.5">
-							{statuses.map((s) => (
-								<span key={s.text}>{s.text}</span>
-							))}
-						</span>
-					}
-				>
+				<Tooltip text={statuses.map((s) => s.text)}>
 					<span
 						className={cn(
 							"flex size-4 flex-none",
@@ -68,7 +60,7 @@ export function AlertFlag({
 							{statuses.map((s) => s.text).join(" ")}
 						</span>
 					</span>
-				</Popover>
+				</Tooltip>
 			)}
 		</Presence>
 	);

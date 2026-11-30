@@ -88,8 +88,9 @@ These follow from the rule above.
 
 ### Needed only by the Observatory so far
 
-- `Popover.tsx`, the popover and the tooltip. Early promotion is proposed, and
-  is James's to decide.
+- `Tooltip.tsx` and `Hovercard.tsx`, which share `Popover.tsx`. James decided on
+  1 December to split them like this, and to draw their panels above a modal
+  dialog. Early promotion is proposed, and is James's to decide.
 - `Identifier.tsx`, an ID with a button that copies it.
 - `Sparkline.tsx` and `StackedBar.tsx`, the charts.
 - `Presence.tsx` and `Glitch.tsx`, the effects.

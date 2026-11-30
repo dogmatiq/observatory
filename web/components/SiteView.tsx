@@ -381,7 +381,7 @@ export function ApplicationsTile({ data }: { data: SiteData }) {
 
 /**
  * DigestAlert is how a compact digest says that there is no signal from its application: by an
- * alert icon at the right of its name, whose popover says what is wrong, or by
+ * alert icon at the right of its name, whose tooltip says what is wrong, or by
  * words beside its name.
  */
 export type DigestAlert = "icon" | { words: string };

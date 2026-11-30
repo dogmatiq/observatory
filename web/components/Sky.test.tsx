@@ -66,7 +66,7 @@ const quoteIn = (tip: string) => moonQuotes.find((q) => tip.includes(q.text));
 const heading = (q: (typeof moonQuotes)[number]) =>
 	q.moon ? `${q.moon} the moon` : "Moon";
 
-test("the popover of the moon is a card with the moon's name by its quote's author, the phase, the quote with a link to its text, and a status that says only that there is nothing to chart", async () => {
+test("the hovercard of the moon is a card with the moon's name by its quote's author, the phase, the quote with a link to its text, and a status that says only that there is nothing to chart", async () => {
 	const { container } = render(<Cards names={["a"]} />);
 
 	const moon = container.querySelector("[data-moon]") as Element;
@@ -117,12 +117,12 @@ test("a quote that is translated shows its translator, and one that is in Englis
 	expect(translated && english).toBe(true);
 });
 
-test("the quote in the popover is another each time that it opens", async () => {
+test("the quote in the hovercard is another each time that it opens", async () => {
 	const { container } = render(<Cards names={["a"]} />);
 	const moon = container.querySelector("[data-moon]") as Element;
 
 	// The card is the same one while the pointer leaves and returns at once, so
-	// each time waits for the popover to have gone.
+	// each time waits for the hovercard to have gone.
 	const seen: (string | undefined)[] = [];
 	for (let i = 0; i < 4; i++) {
 		fireEvent.pointerEnter(moon);

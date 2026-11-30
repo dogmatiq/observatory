@@ -9,8 +9,8 @@ import {
 } from "react";
 import { cn } from "../lib/cn.ts";
 import { moonPhase } from "../lib/moon.ts";
+import { Hovercard } from "./Hovercard.tsx";
 import { PickedMoonCard } from "./MoonCard.tsx";
-import { Popover } from "./Popover.tsx";
 
 /**
  * seeded returns a function that gives the same numbers between 0 and 1, in the
@@ -92,8 +92,8 @@ function useHoldsMoon(kind: "night" | "day"): boolean {
  * one.
  *
  * In one sky of the page, which is the one that has been drawn longest, there is
- * the moon in its real phase, and its popover says what phase that is, with a
- * quote about the moon. The popover doesn't say anything about the card, because
+ * the moon in its real phase, and its hovercard says what phase that is, with a
+ * quote about the moon. The hovercard doesn't say anything about the card, because
  * only one sky of the page has the moon.
  *
  * It is decoration, so it is hidden from assistive technology, and it draws
@@ -307,7 +307,7 @@ function Moon({ tone }: { tone: keyof typeof moonColors }) {
 	);
 
 	return (
-		<Popover card interactive content={<PickedMoonCard phase={phase} />}>
+		<Hovercard content={<PickedMoonCard phase={phase} />}>
 			<svg
 				data-moon=""
 				aria-hidden="true"
@@ -352,7 +352,7 @@ function Moon({ tone }: { tone: keyof typeof moonColors }) {
 					{seas}
 				</g>
 			</svg>
-		</Popover>
+		</Hovercard>
 	);
 }
 

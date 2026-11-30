@@ -32,8 +32,8 @@ export function stubBrowser() {
 }
 
 /**
- * tipOf points at an element, waits for its popover to appear, and returns the
- * text of the popover, after moving the pointer away again.
+ * tipOf points at an element, waits for its tooltip to appear, and returns the
+ * text of the tooltip, after moving the pointer away again.
  */
 export async function tipOf(element: Element): Promise<string | null> {
 	fireEvent.pointerEnter(element);

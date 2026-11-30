@@ -277,7 +277,7 @@ test("the handler's kind and whether it is disabled are shown", () => {
 	expect(screen.getByText("projection, disabled")).toBeDefined();
 });
 
-test("a handler that minimizes concurrency says so in a popover", async () => {
+test("a handler that minimizes concurrency says so in a tooltip", async () => {
 	digest("integration", {}, { minimizesConcurrency: true });
 
 	const icon = screen.getByText("integration").querySelector("svg");

@@ -137,6 +137,9 @@ Each brief says what to do, what is already decided, what is James's to decide, 
     mode, until the card is resized or drawn again. (`Explainer.tsx`, `Explainable`)
   - An explainer is a modal dialog, but the Tab key takes the keyboard's focus out of it, to the page behind, and
     closing it leaves the focus on nothing. The search box holds the focus in, and gives it back. (`Explainer.tsx`)
+  - Everything is to be usable from the keyboard, but the keyboard never opens the tooltip of an alert flag, of the icon
+    of a handler that minimizes concurrency or of a name that is cut short, because none of them takes the focus. Nor can
+    the keyboard move into a hovercard. (`AlertFlag.tsx`, `HandlerDigest.tsx`, `Hovercard.tsx`)
   - For a viewer who asks for less motion, the survey's canvas, with the arrows in its margins, is drawn again only
     when it is resized, so after the color mode changes the arrows keep the other mode's color. (`SkyCanvas.tsx`,
     `Eyepiece.tsx`)

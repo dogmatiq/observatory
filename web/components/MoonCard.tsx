@@ -84,14 +84,14 @@ export function MoonCard({
 	);
 }
 
-/** The quote that the popover showed last, so that the next differs. */
+/** The quote that the hovercard showed last, so that the next differs. */
 let lastQuote: MoonQuote | undefined;
 
 /**
  * PickedMoonCard is a [MoonCard] with a quote that it picks at random, which is
  * another than the one that the last card showed. It picks when it is
- * drawn, and a popover draws its content each time that it opens, so each time that
- * the popover opens it shows another.
+ * drawn, and a hovercard draws its content each time that it opens, so each time
+ * that the hovercard opens it shows another.
  */
 export function PickedMoonCard({ phase }: { phase: number }) {
 	const [quote] = useState(() => {

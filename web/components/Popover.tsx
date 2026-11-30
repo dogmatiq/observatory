@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/cn.ts";
+import { homeOf, topLayerClasses, useTopLayer } from "../lib/topLayer.ts";
 
 /**
  * How long a pointer rests on an element before its popover appears, in
@@ -56,7 +57,7 @@ const gap = 8;
  * The props of an element that a popover can be attached to, which are the
  * ones that the popover adds its own handlers to.
  */
-interface Trigger {
+export interface Trigger {
 	onPointerEnter?: (event: PointerEvent<Element>) => void;
 	onPointerLeave?: (event: PointerEvent<Element>) => void;
 	onPointerDown?: (event: PointerEvent<Element>) => void;
@@ -70,17 +71,24 @@ interface Anchor {
 	x: number;
 	top: number;
 	bottom: number;
+
+	/** The element that the panel is put inside. See [homeOf]. */
+	home: Element;
 }
 
 /**
- * Popover gives its one child element a small panel of text that appears beside
- * it while it is pointed at or has the keyboard's focus. It appears above the
- * element, or below it if there is no room above, and stays inside the window.
- * Only one popover is open at a time.
+ * Popover gives its one child element a panel that appears beside it while it is
+ * pointed at or has the keyboard's focus. It is what [Tooltip] and [Hovercard]
+ * share, and a page uses one of those two.
  *
- * The panel is for what explains the element or says more than the element does.
- * It goes when the pointer leaves the element, when the element is pressed, when
- * the page scrolls and when Escape is pressed.
+ * The panel appears above the element, or below it if there is no room above,
+ * and stays inside the window. It is drawn above the rest of the page, and above
+ * a modal `<dialog>` if the element is in one. Only one popover is open at a
+ * time.
+ *
+ * It goes when the pointer or the focus leaves the element, when the element is
+ * pressed, when the page scrolls and when Escape is pressed. That press of Escape
+ * closes only the popover, and not a modal `<dialog>` that the element is in.
  *
  * A finger can't point, so on a screen that is touched a tap on the element shows
  * the panel at once, and a tap on the element again, or anywhere but the panel,
@@ -88,25 +96,25 @@ interface Anchor {
  *
  * The pointer can cross to the panel, which stays open while the pointer is on
  * it, and goes a moment after the pointer leaves the element or the panel. A
- * popover is `interactive` if its panel holds something to click. It can only be
- * reached by a pointer, because a keyboard can't focus the elements that open it.
+ * press or a tap inside the panel may take the focus there, and the panel stays
+ * until the focus leaves it. The keyboard alone doesn't take the focus there.
  *
- * The panel has room around its content, which is text. If the content is a
- * `card`, which lays itself out and sets its own width, the panel has none.
- *
- * The child may be an SVG element. A popover with no `content` is not there, and
- * leaves its child as it is.
+ * The child may be an SVG element.
  */
 export function Popover({
 	content,
-	interactive = false,
-	card = false,
+	role,
+	className,
 	shows,
 	children,
 }: {
-	content?: ReactNode;
-	interactive?: boolean;
-	card?: boolean;
+	content: ReactNode;
+
+	/** What the panel is to assistive technology. */
+	role: "tooltip" | "group";
+
+	/** The classes of the panel besides its look, such as the room in it. */
+	className: string;
 
 	/**
 	 * Says, at the moment that the element is pointed at or focused, whether the
@@ -119,10 +127,13 @@ export function Popover({
 	const id = useId();
 	const [anchor, setAnchor] = useState<Anchor>();
 	const timer = useRef<number | undefined>(undefined);
-	const shown = anchor !== undefined && content !== undefined;
+	const shown = anchor !== undefined;
 
 	// The element that a tap showed the panel for, if a tap showed it.
 	const tapped = useRef<Element | undefined>(undefined);
+
+	// Whether the panel has been pressed or tapped since it opened.
+	const pressed = useRef(false);
 
 	// What closes this popover. It is the same function for as long as the popover
 	// lives, so that it can be told from the one of another popover.
@@ -147,6 +158,8 @@ export function Popover({
 
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
+				// The press is used up here, so it doesn't also close a modal dialog.
+				event.preventDefault();
 				dismiss();
 			}
 		};
@@ -177,10 +190,6 @@ export function Popover({
 		};
 	}, [shown, dismiss, id]);
 
-	if (content === undefined) {
-		return children;
-	}
-
 	const props = children.props;
 
 	function open(next: Anchor) {
@@ -188,6 +197,7 @@ export function Popover({
 			closeOpen();
 		}
 		closeOpen = dismiss;
+		pressed.current = false;
 		setAnchor(next);
 	}
 
@@ -211,6 +221,7 @@ export function Popover({
 					: Math.min(Math.max(x, rect.left), rect.right),
 			top: rect.top,
 			bottom: rect.bottom,
+			home: homeOf(element),
 		};
 
 		// A popover appears at once if it is soon after another, or while another is
@@ -277,6 +288,14 @@ export function Popover({
 		},
 		onBlur: (event: FocusEvent<Element>) => {
 			props.onBlur?.(event);
+			// A press or a tap inside the panel can take the focus there, which
+			// mustn't close the panel before the press lands.
+			if (
+				pressed.current &&
+				document.getElementById(id)?.contains(event.relatedTarget)
+			) {
+				return;
+			}
 			leave(true);
 		},
 		"aria-describedby": shown ? id : props["aria-describedby"],
@@ -290,8 +309,16 @@ export function Popover({
 					<Panel
 						id={id}
 						anchor={anchor}
-						interactive={interactive}
-						card={card}
+						role={role}
+						className={className}
+						onPointerDown={() => {
+							pressed.current = true;
+						}}
+						onBlur={(event) => {
+							if (!event.currentTarget.contains(event.relatedTarget)) {
+								leave(true);
+							}
+						}}
 						onPointerEnter={() => window.clearTimeout(timer.current)}
 						onPointerLeave={(event) => {
 							if (event.pointerType !== "touch") {
@@ -301,35 +328,10 @@ export function Popover({
 					>
 						{content}
 					</Panel>,
-					document.body,
+					anchor.home,
 				)}
 		</>
 	);
-}
-
-/**
- * Tooltip gives text that is cut short to fit its place, such as a long name, a
- * tooltip of the whole text, which is a popover of one line that appears while the
- * text is pointed at, and only while the text is cut short. Its child is the
- * element that cuts the text short.
- */
-export function Tooltip({
-	text,
-	children,
-}: {
-	text: string;
-	children: ReactElement<Trigger>;
-}) {
-	return (
-		<Popover content={text} shows={isCutShort}>
-			{children}
-		</Popover>
-	);
-}
-
-/** isCutShort returns whether an element's text is wider than the element. */
-function isCutShort(element: Element): boolean {
-	return element.scrollWidth > element.clientWidth;
 }
 
 /**
@@ -351,21 +353,27 @@ function hasFocusRing(element: Element): boolean {
 function Panel({
 	id,
 	anchor,
-	interactive,
-	card,
+	role,
+	className,
+	onPointerDown,
+	onBlur,
 	onPointerEnter,
 	onPointerLeave,
 	children,
 }: {
 	id: string;
 	anchor: Anchor;
-	interactive: boolean;
-	card: boolean;
+	role: "tooltip" | "group";
+	className: string;
+	onPointerDown: () => void;
+	onBlur: (event: FocusEvent<Element>) => void;
 	onPointerEnter: () => void;
 	onPointerLeave: (event: PointerEvent<Element>) => void;
 	children: ReactNode;
 }) {
 	const ref = useRef<HTMLDivElement>(null);
+
+	useTopLayer(ref);
 
 	// The panel is placed after it has its size, and before it is first drawn.
 	useLayoutEffect(() => {
@@ -386,17 +394,23 @@ function Panel({
 	});
 
 	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions: the panel's role is passed in, and its handlers only watch what happens to it
 		<div
 			ref={ref}
 			id={id}
-			// A tooltip holds nothing to click.
-			role={interactive ? "group" : "tooltip"}
+			role={role}
+			// The panel can be given the focus by a press anywhere in it, which tells
+			// it from a press elsewhere. Tab passes it by.
+			tabIndex={-1}
+			onPointerDown={onPointerDown}
+			onBlur={onBlur}
 			onPointerEnter={onPointerEnter}
 			onPointerLeave={onPointerLeave}
 			className={cn(
 				panelClasses,
-				"fixed top-0 left-0 z-50 w-max max-w-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
-				!card && "px-2.5 py-1.5",
+				topLayerClasses,
+				"top-0 left-0 w-max max-w-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
+				className,
 			)}
 		>
 			{children}

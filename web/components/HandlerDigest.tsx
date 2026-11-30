@@ -16,16 +16,16 @@ import {
 	raisedClasses,
 } from "./MetricTile.tsx";
 import { NameLink } from "./NameLink.tsx";
-import { Popover, Tooltip } from "./Popover.tsx";
 import { Presence } from "./Presence.tsx";
 import { ReadoutLines, useReadoutPlace } from "./ReadoutLines.tsx";
 import { Sparkline } from "./Sparkline.tsx";
 import { NodeBar, StackedBar } from "./StackedBar.tsx";
 import { someNodesReport } from "./statuses.ts";
 import { handlerSubsystem, kindColors, subsystemColors } from "./subsystems.ts";
+import { OverflowTooltip, Tooltip } from "./Tooltip.tsx";
 
 /**
- * What the popover of the icon that marks a handler that minimizes concurrency
+ * What the tooltip of the icon that marks a handler that minimizes concurrency
  * says.
  */
 const minimizesConcurrencyText =
@@ -89,31 +89,31 @@ export function HandlerDigest({
 				tap, for the link of the name. */}
 				<span className="relative flex min-w-0 flex-col">
 					{href === undefined ? (
-						<Tooltip text={handler.name}>
+						<OverflowTooltip text={handler.name}>
 							<span
 								id={nameId}
 								className="min-w-0 truncate text-sm font-semibold tracking-[0.04em] uppercase"
 							>
 								<HandlerName name={handler.name} />
 							</span>
-						</Tooltip>
+						</OverflowTooltip>
 					) : (
 						<NameLink
 							href={href}
 							className="text-sm font-semibold tracking-[0.04em] uppercase"
 						>
-							<Tooltip text={handler.name}>
+							<OverflowTooltip text={handler.name}>
 								<span id={nameId} className="min-w-0 truncate">
 									<HandlerName name={handler.name} />
 								</span>
-							</Tooltip>
+							</OverflowTooltip>
 						</NameLink>
 					)}
 					<span className="flex min-w-0 items-center gap-3 text-2xs font-medium tracking-[0.08em] text-foreground-subtlest uppercase">
 						<span className="min-w-0 truncate">
 							{handler.disabled ? `${handler.kind}, disabled` : handler.kind}
 							{handler.minimizesConcurrency && (
-								<Popover content={minimizesConcurrencyText}>
+								<Tooltip text={minimizesConcurrencyText}>
 									<span
 										data-minimizes-concurrency
 										className="ml-2 inline-block text-foreground-subtle"
@@ -123,7 +123,7 @@ export function HandlerDigest({
 											className="inline size-3 align-[-2px]"
 										/>
 									</span>
-								</Popover>
+								</Tooltip>
 							)}
 						</span>
 					</span>

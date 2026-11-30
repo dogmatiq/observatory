@@ -6,7 +6,8 @@ import {
 	screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Popover } from "./Popover.tsx";
+import { Hovercard } from "./Hovercard.tsx";
+import { Tooltip } from "./Tooltip.tsx";
 
 beforeEach(() => {
 	vi.useFakeTimers();
@@ -30,9 +31,9 @@ function wait(ms: number) {
 
 function target() {
 	render(
-		<Popover content="the words">
+		<Tooltip text="the words">
 			<button type="button">the target</button>
-		</Popover>,
+		</Tooltip>,
 	);
 	return screen.getByRole("button");
 }
@@ -71,12 +72,12 @@ test("a popover goes when the pointer leaves, and doesn't appear if it left befo
 test("a popover appears at once when another has just gone", () => {
 	render(
 		<>
-			<Popover content="first">
+			<Tooltip text="first">
 				<span>one</span>
-			</Popover>
-			<Popover content="second">
+			</Tooltip>
+			<Tooltip text="second">
 				<span>two</span>
-			</Popover>
+			</Tooltip>
 		</>,
 	);
 
@@ -152,28 +153,14 @@ test("a tap anywhere but the popover hides a popover that a tap showed", () => {
 	expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
-test("an element with no content for its popover is left as it is", () => {
-	render(
-		<Popover>
-			<button type="button">alone</button>
-		</Popover>,
-	);
-
-	const button = screen.getByRole("button");
-	fireEvent.pointerEnter(button);
-	wait(1000);
-
-	expect(screen.queryByRole("tooltip")).toBeNull();
-});
-
 test("the child's own handlers still run", () => {
 	const entered = vi.fn();
 	render(
-		<Popover content="the words">
+		<Tooltip text="the words">
 			<button type="button" onPointerEnter={entered}>
 				the target
 			</button>
-		</Popover>,
+		</Tooltip>,
 	);
 
 	fireEvent.pointerEnter(screen.getByRole("button"));
@@ -249,33 +236,11 @@ test("a popover is below its element when there is no room above", () => {
 	vi.restoreAllMocks();
 });
 
-test("the pointer can cross to a popover that is interactive, which stays while it is on it", () => {
-	render(
-		<Popover content={<button type="button">copy</button>} interactive>
-			<span>the target</span>
-		</Popover>,
-	);
-
-	const target = screen.getByText("the target");
-	fireEvent.pointerEnter(target);
-	wait(400);
-
-	fireEvent.pointerLeave(target);
-	wait(100);
-	fireEvent.pointerEnter(screen.getByRole("group"));
-	wait(1000);
-	expect(screen.getByRole("group")).toBeDefined();
-
-	fireEvent.pointerLeave(screen.getByRole("group"));
-	wait(300);
-	expect(screen.queryByRole("group")).toBeNull();
-});
-
 test("a popover goes a moment after the pointer leaves its element, and not before", () => {
 	render(
-		<Popover content="words">
+		<Tooltip text="words">
 			<span>the target</span>
-		</Popover>,
+		</Tooltip>,
 	);
 
 	const target = screen.getByText("the target");
@@ -289,7 +254,7 @@ test("a popover goes a moment after the pointer leaves its element, and not befo
 	expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
-test("the pointer can cross to a popover of text, which stays while it is on it", () => {
+test("the pointer can cross to a popover, which stays while it is on it", () => {
 	const button = target();
 	fireEvent.pointerEnter(button);
 	wait(400);
@@ -308,12 +273,12 @@ test("the pointer can cross to a popover of text, which stays while it is on it"
 test("only one popover is open at a time", () => {
 	render(
 		<>
-			<Popover content="first" interactive>
+			<Hovercard content="first">
 				<span>one</span>
-			</Popover>
-			<Popover content="second">
+			</Hovercard>
+			<Tooltip text="second">
 				<span>two</span>
-			</Popover>
+			</Tooltip>
 		</>,
 	);
 
@@ -324,4 +289,42 @@ test("only one popover is open at a time", () => {
 
 	expect(screen.queryByRole("group")).toBeNull();
 	expect(screen.getByRole("tooltip").textContent).toBe("second");
+});
+
+test("a popover's panel is inside the modal dialog that holds its element, or else in the body of the page", () => {
+	render(
+		<>
+			<dialog open>
+				<Tooltip text="in the dialog">
+					<span>inside</span>
+				</Tooltip>
+			</dialog>
+			<Tooltip text="in the body">
+				<span>outside</span>
+			</Tooltip>
+		</>,
+	);
+
+	fireEvent.pointerEnter(screen.getByText("inside"));
+	wait(400);
+	expect(screen.getByRole("tooltip").parentElement).toBe(
+		screen.getByRole("dialog"),
+	);
+
+	fireEvent.pointerEnter(screen.getByText("outside"));
+	expect(screen.getByRole("tooltip").parentElement).toBe(document.body);
+});
+
+test("a press of Escape that closes a popover is used up, so that it closes nothing else", () => {
+	const button = target();
+
+	// fireEvent returns false when the event's default action was prevented.
+	expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(true);
+
+	fireEvent.pointerEnter(button);
+	wait(400);
+	expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(false);
+	expect(screen.queryByRole("tooltip")).toBeNull();
+
+	expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(true);
 });

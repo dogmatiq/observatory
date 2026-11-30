@@ -27,7 +27,7 @@ export interface Scope {
 
 /**
  * InfoCard is the frame of a small card of information, which is the content of
- * a popover that says more about something on the page. From the top it has:
+ * a hovercard that says more about something on the page. From the top it has:
  *
  * - a header, with an icon in the color of a subsystem, then the name of the
  *   thing that the card is about, if it has one, with its kind under it, as a
