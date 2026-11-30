@@ -92,19 +92,9 @@ These apply to every task. Each is said once, here, and where it came from is in
 
 Each brief says what to do, what is already decided, what is James's to decide, and what done looks like.
 
-- **The branding theme from its package.** Waits for the `@dogmatiq/design-system` npm package, which is to be
-  published first with just the Tailwind theme (said on 29 Nov). Until then, `web` keeps its copies of the files from
-  `a4fd5f5` of dogmatiq/branding, and they aren't copied again. The theme imports the tokens, so it needs both.
-  - Take the theme from the package, delete `web/tokens.css` and `web/tailwind.css`, and change what the design doc and
-    `web/index.css` say about the copies.
-  - Delete from `web/index.css` what the theme sets: the root's `accent-color`, the body's background and text color,
-    and the focus ring. As of `4f15808` of dogmatiq/branding the theme doesn't style links, so keep those rules.
-  - In `docs/ui-design.md`, cite the component notes in place of the interface guide, which `4f15808` deleted, give the
-    type rules that the page relies on, and say that a link in running text is always underlined.
-    `docs/migrations/observatory.md` of dogmatiq/branding asks for this at that commit, and says that the type scale
-    stays.
-  - Done: the pages take the theme from the package, the search box's placeholder has a contrast of at least 4.5:1 in
-    light, the pages look as they did apart from that, and `make precommit` passes.
+- **The design system.** The theme, and later the shared components, come from the `@dogmatiq/design-system` npm
+  package, as the [design system plan] says. Its briefs are there, with what is James's to decide, including which of
+  them the release waits for.
 - **A real engine.** Check the first release against runkit, through tenet, once runkit serves the metrics API, which
   James is adding. Until then, this task waits.
   - runkit must dial the Observatory's `/-/tunnel` through tenet and serve `EngineAPI` and `MetricsAPI` over it, at the
@@ -1130,8 +1120,8 @@ needs:
   against the component notes, which the design doc records. Left as they are, where the page differs from the guides
   and the migration guide doesn't ask for a change: the colors of names and icons that lead about, the look of
   hovercards, text of 10 pixels in the explainers, some line heights, and the literal colors of the pictures. The search
-  box's placeholder has too little contrast in light, which "The branding theme from its package", under "Remaining
-  work", fixes.
+  box's placeholder has too little contrast in light, which taking the theme from the package, in the
+  [design system plan], fixes.
 - [ ] **Release**: the changelog, a version and the release. Brief: "The release" under "Handing off", near the top.
 - Decided and built: a person browses by the application at a site. Its page's address is the application's key and the
   site, and it is what the clusters page links to. Each cluster that runs it is a drill-down beneath it, by the
@@ -1521,3 +1511,7 @@ needs:
   rest. It is added only when an engine defines metrics that the Observatory doesn't use, or when measuring every metric
   costs too much. A server that doesn't know the filter sends every metric, so adding it is safe.
 - Which commits on the prototype branch go upstream to dogmatiq/runkit, other than those about the inspector.
+
+<!-- references -->
+
+[design system plan]: 2026-12-01-design-system.md
