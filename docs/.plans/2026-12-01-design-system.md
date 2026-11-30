@@ -62,8 +62,11 @@ A component that is only partly about the Observatory is split. Its look and its
 keyboard behavior belong in the design system, and the Observatory passes in the
 words and the data.
 
-A component that comes under any of the last three steps is added to the tables
-below.
+Anything that is to be promoted to the design system, such as a component or a
+rule, gets a GitHub issue in the [design-system repository], and only there.
+
+A component that comes under the last step is added to the list below of those
+that only the Observatory needs.
 
 ## Today's components
 
