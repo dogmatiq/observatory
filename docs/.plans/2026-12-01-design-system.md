@@ -63,7 +63,10 @@ keyboard behavior belong in the design system, and the Observatory passes in the
 words and the data.
 
 Anything that is to be promoted to the design system, such as a component or a
-rule, gets a GitHub issue in the [design-system repository], and only there.
+rule, gets a GitHub issue in the [design-system repository], and only there. The
+floating components below are the exception: James decided on 1 December to
+settle every question about each on a prototype first, and then to propose them
+all in one pull request there.
 
 Before a component is proposed as a shared one, James is shown it in a browser,
 with an explanation of exactly what it is and what it isn't.
@@ -85,12 +88,14 @@ These follow from the rule above.
 | `MetricTile.tsx`, `HandlerDigest.tsx`, `SiteView.tsx`, `InfoCard.tsx` | The surface of a card | What's on it |
 | `ErrorBoundary.tsx` | How a notice of a failure looks | Catching the failure |
 | Buttons and links | Those of a kind that the design system has | The rest, such as small buttons |
+| `Popover.tsx`, `Tooltip.tsx`, `lib/topLayer.ts` | `FloatingSurface`, `FloatingContent`, `FloatingInterestTrigger`, `Tooltip` and `TruncatedText`, which James agreed on 1 December to propose together | Nothing |
 
 ### Needed only by the Observatory so far
 
-- `Tooltip.tsx` and `Hovercard.tsx`, which share `Popover.tsx`. James decided on
-  1 December to split them like this, and to draw their panels above a modal
-  dialog. Early promotion is proposed, and is James's to decide.
+- `Hovercard.tsx`, a card about one thing that opens as a tooltip does. James
+  decided on 1 December to keep it apart from `Tooltip`, and to draw both above a
+  modal dialog. Whether it's proposed with the floating components is James's to
+  decide.
 - `Identifier.tsx`, an ID with a button that copies it.
 - `Sparkline.tsx` and `StackedBar.tsx`, the charts.
 - `Presence.tsx` and `Glitch.tsx`, the effects.
@@ -149,6 +154,12 @@ Each task ends in a review.
     that shared components are shown there, which leaves the Observatory's own.
   - Done: no rule in `docs/ui-design.md` or `web/index.css` repeats one of the
     design system's.
+- [ ] **Propose the floating components.**
+  - Show each on a prototype page, saying what it is and what it isn't, and
+    settle its open questions one at a time.
+  - Open one pull request in the design system, with a commit for each component,
+    its component notes and its stories.
+  - Done: the pull request is open.
 - [ ] **Take each component from the package as it's released,** with a review
   for each release that adds any.
   - Replace the Observatory's own, delete it and its tests, and change in the
