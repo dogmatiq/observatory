@@ -68,7 +68,7 @@ export function TruncatedText({
 }) {
 	return (
 		<Popover role="tooltip" className={room} content={text} shows={isCutShort}>
-			<span id={id} className={cn("min-w-0 truncate", className)}>
+			<span id={id} className={cn("block min-w-0 truncate", className)}>
 				{children ?? text}
 			</span>
 		</Popover>
