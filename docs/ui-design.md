@@ -260,6 +260,13 @@ Checklist:
   _Why: a tap can do only one thing. On a screen that is touched, a tooltip on a
   link is either in the way of the link or never read._
 
+- Text that doesn't fit its place is cut short with `TruncatedText`, so that it
+  has a tooltip of the whole of it. The links in the explorer, in the trail and
+  on compact digests, and the names in hovercards, don't yet, because how they
+  show the whole text is still to be decided.
+
+  _Why: nobody has to remember to add the tooltip._
+
 - On a screen that is touched, a tap does what pointing does: it opens a
   hovercard or a tooltip, or shows a readout. A tap on the same thing again, or
   anywhere else, ends it.

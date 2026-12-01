@@ -1,4 +1,5 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { cn } from "../lib/cn.ts";
 import { Popover, type Trigger } from "./Popover.tsx";
 
 /** The room around the words of a tooltip. */
@@ -46,20 +47,30 @@ export function Tooltip({
 }
 
 /**
- * OverflowTooltip is the [Tooltip] of text that is cut short to fit its place,
- * such as a long name. It shows the whole text, and appears only while the text
- * is cut short. Its child is the element that cuts the text short.
+ * TruncatedText shows text on one line, cuts it short when it doesn't fit its
+ * place, and then has a [Tooltip] of the whole of it. Text is cut short with
+ * this, so that it has the tooltip without being given one. Links and the names
+ * in hovercards don't use it yet.
+ *
+ * `children` draws the text if it is more than plain, such as a name with its
+ * punctuation in a quieter color. The tooltip says `text`.
  */
-export function OverflowTooltip({
+export function TruncatedText({
 	text,
+	id,
+	className,
 	children,
 }: {
 	text: string;
-	children: ReactElement<Trigger>;
+	id?: string;
+	className?: string;
+	children?: ReactNode;
 }) {
 	return (
 		<Popover role="tooltip" className={room} content={text} shows={isCutShort}>
-			{children}
+			<span id={id} className={cn("min-w-0 truncate", className)}>
+				{children ?? text}
+			</span>
 		</Popover>
 	);
 }

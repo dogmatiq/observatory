@@ -22,7 +22,7 @@ import { Sparkline } from "./Sparkline.tsx";
 import { NodeBar, StackedBar } from "./StackedBar.tsx";
 import { someNodesReport } from "./statuses.ts";
 import { handlerSubsystem, kindColors, subsystemColors } from "./subsystems.ts";
-import { OverflowTooltip, Tooltip } from "./Tooltip.tsx";
+import { Tooltip, TruncatedText } from "./Tooltip.tsx";
 
 /**
  * What the tooltip of the icon that marks a handler that minimizes concurrency
@@ -89,38 +89,39 @@ export function HandlerDigest({
 				tap, for the link of the name. */}
 				<span className="relative flex min-w-0 flex-col">
 					{href === undefined ? (
-						<OverflowTooltip text={handler.name}>
-							<span
-								id={nameId}
-								className="min-w-0 truncate text-sm font-semibold tracking-[0.04em] uppercase"
-							>
-								<HandlerName name={handler.name} />
-							</span>
-						</OverflowTooltip>
+						<TruncatedText
+							id={nameId}
+							text={handler.name}
+							className="text-sm font-semibold tracking-[0.04em] uppercase"
+						>
+							<HandlerName name={handler.name} />
+						</TruncatedText>
 					) : (
 						<NameLink
 							href={href}
 							className="text-sm font-semibold tracking-[0.04em] uppercase"
 						>
-							<OverflowTooltip text={handler.name}>
-								<span id={nameId} className="min-w-0 truncate">
-									<HandlerName name={handler.name} />
-								</span>
-							</OverflowTooltip>
+							<TruncatedText id={nameId} text={handler.name}>
+								<HandlerName name={handler.name} />
+							</TruncatedText>
 						</NameLink>
 					)}
 					<span className="flex min-w-0 items-center gap-3 text-2xs font-medium tracking-[0.08em] text-foreground-subtlest uppercase">
-						<span className="min-w-0 truncate">
-							{handler.disabled ? `${handler.kind}, disabled` : handler.kind}
+						<span className="flex min-w-0 items-center">
+							<TruncatedText
+								text={
+									handler.disabled ? `${handler.kind}, disabled` : handler.kind
+								}
+							/>
 							{handler.minimizesConcurrency && (
 								<Tooltip text={minimizesConcurrencyText}>
 									<span
 										data-minimizes-concurrency
-										className="ml-2 inline-block text-foreground-subtle"
+										className="ml-2 flex-none text-foreground-subtle"
 									>
 										<Icon
 											name="minimize-concurrency"
-											className="inline size-3 align-[-2px]"
+											className="block size-3"
 										/>
 									</span>
 								</Tooltip>

@@ -141,8 +141,8 @@ Each brief says what to do, what is already decided, what is James's to decide, 
     of a handler that minimizes concurrency or of a name that is cut short, because none of them takes the focus. Nor can
     the keyboard move into a hovercard. (`AlertFlag.tsx`, `HandlerDigest.tsx`, `Hovercard.tsx`)
   - A handler's name that is a link would have a tooltip while it is cut short, against the rule that nothing that does
-    something else when pressed needs one, and on a touch screen the link would cover the tooltips of the name and of
-    minimizing concurrency. No page links a handler's name yet. (`HandlerDigest.tsx`, `NameLink.tsx`)
+    something else when pressed needs one, and on a touch screen the link would cover the tooltips of the name, of the
+    kind and of minimizing concurrency. No page links a handler's name yet. (`HandlerDigest.tsx`, `NameLink.tsx`)
   - For a viewer who asks for less motion, the survey's canvas, with the arrows in its margins, is drawn again only
     when it is resized, so after the color mode changes the arrows keep the other mode's color. (`SkyCanvas.tsx`,
     `Eyepiece.tsx`)
@@ -161,6 +161,8 @@ These are James's. Bring each with a recommendation when the work reaches it, no
 - Whether the trail keeps its hovercard on its links, as the one exception to the rule that nothing that does something
   else when pressed needs one.
 - Whether the flags and icons that have tooltips become buttons, which the keyboard could then focus.
+- Whether cut-short text on a link has a tooltip, for a mouse and the keyboard only.
+- Whether names in a hovercard wrap instead of being cut short.
 - Which tasks of the [design system plan] the first release waits for.
 - Where orphaned commands and deadlines show. They are held back from the views until then.
 - What the search holds besides sites and applications. It must accept IDs and keys, and message types.
@@ -1360,6 +1362,7 @@ needs:
   Decided on 1 December: a view is designed so that nothing that does something else when pressed needs a tooltip or a
   hovercard, and on anything else a finger's or a pen's tap opens it once lifted, so that a scroll opens nothing. Done
   for the tap.
+  Text is cut short with `TruncatedText`, which has the tooltip. Done for a handler's digest.
   Decided since, in place of the bars' drill-down hovercards, their copyable IDs (IC 1A) and the drill-down cards on a
   handler digest's bars (IC 1B, IC 1C): pointing at a segment of any bar shows what the segment is of in the card's
   readout, beside its icon, where the charts' readouts are. The thing is in the muted color, by its name before its

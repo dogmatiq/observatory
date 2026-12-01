@@ -280,10 +280,8 @@ test("the handler's kind and whether it is disabled are shown", () => {
 test("a handler that minimizes concurrency says so in a tooltip", async () => {
 	digest("integration", {}, { minimizesConcurrency: true });
 
-	const icon = screen.getByText("integration").querySelector("svg");
-	expect(await tipOf(icon?.parentElement as Element)).toMatch(
-		/^Minimize concurrency:/,
-	);
+	const icon = document.querySelector("[data-minimizes-concurrency]");
+	expect(await tipOf(icon as Element)).toMatch(/^Minimize concurrency:/);
 });
 
 test("a digest is not a link unless it is given one", () => {

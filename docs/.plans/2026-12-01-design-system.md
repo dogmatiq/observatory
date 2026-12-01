@@ -95,8 +95,9 @@ These follow from the rule above.
 - `Sparkline.tsx` and `StackedBar.tsx`, the charts.
 - `Presence.tsx` and `Glitch.tsx`, the effects.
 - `NameLink.tsx`, a name that links, with a chevron.
-- The dialogs of `Search.tsx` and `Explainer.tsx`. Early promotion of a dialog
-  that handles the keyboard is proposed, and is James's to decide.
+- The dialogs of `Search.tsx` and `Explainer.tsx`. Promoting a dialog that
+  handles the keyboard was set aside on 1 December, while the fundamentals are
+  sorted out.
 - The tree of `Explorer.tsx`.
 
 ### About what the Observatory observes

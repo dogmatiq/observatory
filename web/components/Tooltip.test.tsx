@@ -6,7 +6,7 @@ import {
 	screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { OverflowTooltip, Tooltip } from "./Tooltip.tsx";
+import { Tooltip, TruncatedText } from "./Tooltip.tsx";
 
 beforeEach(() => {
 	vi.useFakeTimers();
@@ -47,11 +47,7 @@ test("a tooltip has each of its lines, and describes its element", () => {
 
 /** Renders text in a place of the given width, and with the given width itself. */
 function cutShort(textWidth: number, placeWidth: number) {
-	render(
-		<OverflowTooltip text="a long name">
-			<span>a long na…</span>
-		</OverflowTooltip>,
-	);
+	render(<TruncatedText text="a long name">a long na…</TruncatedText>);
 
 	// jsdom lays nothing out, so the widths are given to it.
 	const place = screen.getByText("a long na…");
