@@ -131,8 +131,9 @@ Each brief says what to do, what is already decided, what is James's to decide, 
   - The clouds of the day sky are meant to be white, with a shade of the tile's color under them, and only the shade
     shows: `bg-white` produces nothing, because only the tokens' colors exist. (`Sky.tsx`, `Day`)
   - The search box is meant to dim the page behind it as well as blur it, and only blurs it: `bg-black/40` produces
-    nothing, for the same reason. The component notes' dialog overlay is for a dialog drawn straight onto the page,
-    which the search box isn't. (`Search.tsx`)
+    nothing, for the same reason. A background that obscures a blocked page and a surface that content is drawn on, such
+    as an explainer's, are two different things (James, 1 December). Their names and looks aren't decided, though James
+    prefers the search box's look to the explainer's behind the search box. (`Search.tsx`)
   - After the color mode changes, an explainer's "?" button keeps the color that its card's chart had in the other
     mode, until the card is resized or drawn again. (`Explainer.tsx`, `Explainable`)
   - An explainer is a modal dialog, but the Tab key takes the keyboard's focus out of it, to the page behind, and
