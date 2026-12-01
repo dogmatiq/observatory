@@ -1,6 +1,7 @@
 import {
 	cloneElement,
 	type FocusEvent,
+	type MouseEvent,
 	type PointerEvent,
 	type ReactElement,
 	type ReactNode,
@@ -61,6 +62,8 @@ export interface Trigger {
 	onPointerEnter?: (event: PointerEvent<Element>) => void;
 	onPointerLeave?: (event: PointerEvent<Element>) => void;
 	onPointerDown?: (event: PointerEvent<Element>) => void;
+	onPointerCancel?: (event: PointerEvent<Element>) => void;
+	onClick?: (event: MouseEvent<Element>) => void;
 	onFocus?: (event: FocusEvent<Element>) => void;
 	onBlur?: (event: FocusEvent<Element>) => void;
 	"aria-describedby"?: string;
@@ -71,6 +74,9 @@ interface Anchor {
 	x: number;
 	top: number;
 	bottom: number;
+
+	/** The element that the popover is attached to. */
+	element: Element;
 
 	/** The element that the panel is put inside. See [homeOf]. */
 	home: Element;
@@ -87,12 +93,15 @@ interface Anchor {
  * time.
  *
  * It goes when the pointer or the focus leaves the element, when the element is
- * pressed, when the page scrolls and when Escape is pressed. That press of Escape
- * closes only the popover, and not a modal `<dialog>` that the element is in.
+ * pressed with a mouse, when the page scrolls and when Escape is pressed. That
+ * press of Escape closes only the popover, and not a modal `<dialog>` that the
+ * element is in.
  *
- * A finger can't point, so on a screen that is touched a tap on the element shows
- * the panel at once, and a tap on the element again, or anywhere but the panel,
- * hides it.
+ * A finger can't point, and a pen can't always, so a tap of either on the element
+ * shows the panel, and a tap on the element again, or anywhere but the panel,
+ * hides it. Nothing is shown as the finger or the pen lands, so a scroll that
+ * starts on the element shows nothing. The element should be one that does
+ * nothing else when it is pressed, so that a tap means only this.
  *
  * The pointer can cross to the panel, which stays open while the pointer is on
  * it, and goes a moment after the pointer leaves the element or the panel. A
@@ -129,8 +138,13 @@ export function Popover({
 	const timer = useRef<number | undefined>(undefined);
 	const shown = anchor !== undefined;
 
-	// The element that a tap showed the panel for, if a tap showed it.
-	const tapped = useRef<Element | undefined>(undefined);
+	// Whether a tap showed the panel, which then stays when the pen that made the
+	// tap leaves the element.
+	const byTap = useRef(false);
+
+	// What the press on the element that is under way was made with, from when it
+	// begins until it ends in a click or is given up, as it is for a scroll.
+	const pressedWith = useRef<string | undefined>(undefined);
 
 	// Whether the panel has been pressed or tapped since it opened.
 	const pressed = useRef(false);
@@ -144,6 +158,7 @@ export function Popover({
 			if (closeOpen === closer.current) {
 				closeOpen = undefined;
 			}
+			byTap.current = false;
 			setAnchor(undefined);
 		};
 	}
@@ -164,13 +179,12 @@ export function Popover({
 			}
 		};
 
-		// A tap anywhere but the element and the panel hides a panel that a tap
-		// showed. The element's own handler sees a tap on the element.
+		// A press or a tap anywhere but the element and the panel hides the panel.
+		// The element's own handlers see one on the element.
 		const onPointerDown = (event: globalThis.PointerEvent) => {
 			const target = event.target as Node;
 			if (
-				event.pointerType !== "touch" ||
-				tapped.current?.contains(target) ||
+				anchor?.element.contains(target) ||
 				document.getElementById(id)?.contains(target)
 			) {
 				return;
@@ -188,7 +202,7 @@ export function Popover({
 			document.removeEventListener("pointerdown", onPointerDown);
 			window.removeEventListener("scroll", dismiss, true);
 		};
-	}, [shown, dismiss, id]);
+	}, [shown, anchor, dismiss, id]);
 
 	const props = children.props;
 
@@ -201,14 +215,22 @@ export function Popover({
 		setAnchor(next);
 	}
 
-	function show(element: Element, x: number | undefined, wait: boolean) {
+	/**
+	 * Opens the panel, at once or after a moment, if it isn't open already.
+	 * Returns false if the panel doesn't appear for this element.
+	 */
+	function show(
+		element: Element,
+		x: number | undefined,
+		wait: boolean,
+	): boolean {
 		window.clearTimeout(timer.current);
 		if (shown) {
 			// The pointer is back, from the panel, or while it was about to leave.
-			return;
+			return true;
 		}
 		if (shows !== undefined && !shows(element)) {
-			return;
+			return false;
 		}
 
 		const rect = element.getBoundingClientRect();
@@ -221,6 +243,7 @@ export function Popover({
 					: Math.min(Math.max(x, rect.left), rect.right),
 			top: rect.top,
 			bottom: rect.bottom,
+			element,
 			home: homeOf(element),
 		};
 
@@ -232,9 +255,10 @@ export function Popover({
 			Date.now() - lastHidden < followDelay
 		) {
 			open(next);
-			return;
+			return true;
 		}
 		timer.current = window.setTimeout(() => open(next), showDelay);
+		return true;
 	}
 
 	/** Closes the popover, at once or, if it can be pointed at, after a moment. */
@@ -254,31 +278,50 @@ export function Popover({
 	const trigger = cloneElement(children, {
 		onPointerEnter: (event: PointerEvent<Element>) => {
 			props.onPointerEnter?.(event);
-			if (event.pointerType !== "touch") {
+			// A finger can't point, and a pointer that is already pressed as it comes
+			// onto the element is landing on it or dragging across it, not pointing
+			// at it.
+			const pressedAlready = event.buttons > 0;
+			if (event.pointerType !== "touch" && !pressedAlready) {
 				show(event.currentTarget, event.clientX, true);
 			}
 		},
 		onPointerLeave: (event: PointerEvent<Element>) => {
 			props.onPointerLeave?.(event);
-			// A finger leaves the element as it lifts, which doesn't hide a panel
-			// that a tap showed.
-			if (event.pointerType !== "touch") {
+			// A finger or a pen leaves the element as it lifts, which doesn't hide a
+			// panel that a tap showed.
+			if (event.pointerType !== "touch" && !byTap.current) {
 				leave(false);
 			}
 		},
 		onPointerDown: (event: PointerEvent<Element>) => {
 			props.onPointerDown?.(event);
-			if (event.pointerType !== "touch") {
+			pressedWith.current = event.pointerType;
+			if (!canTap(event.pointerType)) {
 				leave(true);
 				return;
 			}
-			if (shown) {
-				tapped.current = undefined;
+			// This may be the start of a scroll, so nothing happens until it makes a
+			// tap, and a pen that was over the element doesn't open the panel while it
+			// is down.
+			window.clearTimeout(timer.current);
+		},
+		onPointerCancel: (event: PointerEvent<Element>) => {
+			props.onPointerCancel?.(event);
+			pressedWith.current = undefined;
+		},
+		onClick: (event: MouseEvent<Element>) => {
+			props.onClick?.(event);
+			const pointer = pressedWith.current;
+			pressedWith.current = undefined;
+			if (!canTap(pointer)) {
+				return;
+			}
+			if (shown && byTap.current) {
 				leave(true);
 				return;
 			}
-			tapped.current = event.currentTarget;
-			show(event.currentTarget, event.clientX, false);
+			byTap.current = show(event.currentTarget, event.clientX, false);
 		},
 		onFocus: (event: FocusEvent<Element>) => {
 			props.onFocus?.(event);
@@ -332,6 +375,14 @@ export function Popover({
 				)}
 		</>
 	);
+}
+
+/**
+ * canTap returns whether a press made with a kind of pointer is a tap, which is
+ * one made with a finger or a pen.
+ */
+export function canTap(pointerType: string | undefined): boolean {
+	return pointerType === "touch" || pointerType === "pen";
 }
 
 /**

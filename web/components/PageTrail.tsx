@@ -7,6 +7,7 @@ import { Hovercard } from "./Hovercard.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
 import { Identifier } from "./Identifier.tsx";
 import { NameLink } from "./NameLink.tsx";
+import { canTap } from "./Popover.tsx";
 
 /**
  * The cluster that runs the application, or the engine if it doesn't run as a
@@ -99,7 +100,7 @@ export function PageTrail({
 						<a
 							href={s.href}
 							onPointerDown={(e) => {
-								touched.current = e.pointerType === "touch";
+								touched.current = canTap(e.pointerType);
 							}}
 							onClick={(e) => {
 								if (touched.current) {

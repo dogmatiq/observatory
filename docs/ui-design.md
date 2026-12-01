@@ -252,6 +252,14 @@ Checklist:
 - An alert flag opens a tooltip of its status, not a hovercard, as the name of
   what it flags is beside it.
 
+- A view is designed so that nothing that does something else when it is
+  pressed, such as following a link, needs a tooltip or a hovercard. On anything
+  else that has one, a tap opens it. The trail's hovercard is an exception: it
+  is on links, and a tap there opens it, as `PageTrail.tsx` says.
+
+  _Why: a tap can do only one thing. On a screen that is touched, a tooltip on a
+  link is either in the way of the link or never read._
+
 - On a screen that is touched, a tap does what pointing does: it opens a
   hovercard or a tooltip, or shows a readout. A tap on the same thing again, or
   anywhere else, ends it.

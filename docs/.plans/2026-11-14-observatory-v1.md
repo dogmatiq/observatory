@@ -140,6 +140,9 @@ Each brief says what to do, what is already decided, what is James's to decide, 
   - Everything is to be usable from the keyboard, but the keyboard never opens the tooltip of an alert flag, of the icon
     of a handler that minimizes concurrency or of a name that is cut short, because none of them takes the focus. Nor can
     the keyboard move into a hovercard. (`AlertFlag.tsx`, `HandlerDigest.tsx`, `Hovercard.tsx`)
+  - A handler's name that is a link would have a tooltip while it is cut short, against the rule that nothing that does
+    something else when pressed needs one, and on a touch screen the link would cover the tooltips of the name and of
+    minimizing concurrency. No page links a handler's name yet. (`HandlerDigest.tsx`, `NameLink.tsx`)
   - For a viewer who asks for less motion, the survey's canvas, with the arrows in its margins, is drawn again only
     when it is resized, so after the color mode changes the arrows keep the other mode's color. (`SkyCanvas.tsx`,
     `Eyepiece.tsx`)
@@ -155,6 +158,9 @@ Each brief says what to do, what is already decided, what is James's to decide, 
 These are James's. Bring each with a recommendation when the work reaches it, not before.
 
 - Whether the first release waits for mutual TLS inside the tunnel.
+- Whether the trail keeps its hovercard on its links, as the one exception to the rule that nothing that does something
+  else when pressed needs one.
+- Whether the flags and icons that have tooltips become buttons, which the keyboard could then focus.
 - Which tasks of the [design system plan] the first release waits for.
 - Where orphaned commands and deadlines show. They are held back from the views until then.
 - What the search holds besides sites and applications. It must accept IDs and keys, and message types.
@@ -1351,6 +1357,9 @@ needs:
   Every hovercard that is about one thing starts with the thing's name, in bold capitals, then its kind, as a digest
   does (IC 1A). An alert flag opens a tooltip of its status, not a hovercard. On a screen that is touched, a tap on an
   element opens its hovercard or tooltip, and a tap on it again, or anywhere but the panel, closes it. Done.
+  Decided on 1 December: a view is designed so that nothing that does something else when pressed needs a tooltip or a
+  hovercard, and on anything else a finger's or a pen's tap opens it once lifted, so that a scroll opens nothing. Done
+  for the tap.
   Decided since, in place of the bars' drill-down hovercards, their copyable IDs (IC 1A) and the drill-down cards on a
   handler digest's bars (IC 1B, IC 1C): pointing at a segment of any bar shows what the segment is of in the card's
   readout, beside its icon, where the charts' readouts are. The thing is in the muted color, by its name before its

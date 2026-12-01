@@ -55,7 +55,10 @@ function cutShort(textWidth: number, placeWidth: number) {
 
 	// jsdom lays nothing out, so the widths are given to it.
 	const place = screen.getByText("a long na…");
-	Object.defineProperty(place, "scrollWidth", { value: textWidth });
+	Object.defineProperty(place, "scrollWidth", {
+		value: textWidth,
+		configurable: true,
+	});
 	Object.defineProperty(place, "clientWidth", { value: placeWidth });
 	return place;
 }
@@ -64,6 +67,22 @@ test("text that is cut short has a tooltip of the whole of it", () => {
 	pointAt(cutShort(200, 100));
 
 	expect(screen.getByRole("tooltip").textContent).toBe("a long name");
+});
+
+test("a tap on text that fits doesn't keep a later tooltip of it open", () => {
+	const place = cutShort(100, 100);
+	fireEvent.pointerDown(place, { pointerType: "touch" });
+	fireEvent.click(place);
+
+	// The place has since become narrower than the text.
+	Object.defineProperty(place, "scrollWidth", { value: 200 });
+	pointAt(place);
+	fireEvent.pointerLeave(place);
+	act(() => {
+		vi.advanceTimersByTime(300);
+	});
+
+	expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
 test("text that fits has no tooltip", () => {

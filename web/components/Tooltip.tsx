@@ -13,7 +13,9 @@ const room = "px-2.5 py-1.5";
  * A tooltip holds words alone, with nothing to press. A [Hovercard] is for a
  * card with links or buttons.
  *
- * The keyboard opens it only on an element that the keyboard can focus.
+ * The element should be one that does nothing else when it is pressed, such as an
+ * icon or a name that isn't a link. The keyboard opens the tooltip only on an
+ * element that the keyboard can focus.
  */
 export function Tooltip({
 	text,

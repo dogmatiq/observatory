@@ -180,20 +180,23 @@ test("a cluster whose nodes give different engines has no version in the hoverca
 	).toBeDefined();
 });
 
-test("on a screen that is touched, a tap on the trail opens its hovercard rather than following a link", async () => {
-	render(
-		<PageTrail
-			site={site}
-			application={application}
-			runner={cluster}
-			software={software}
-		/>,
-	);
+test.each(["touch", "pen"])(
+	"a tap on the trail with a %s pointer opens its hovercard rather than following a link",
+	async (pointerType) => {
+		render(
+			<PageTrail
+				site={site}
+				application={application}
+				runner={cluster}
+				software={software}
+			/>,
+		);
 
-	const link = screen.getByRole("link", { name: "statements" });
-	fireEvent.pointerDown(link, { pointerType: "touch" });
-	const followed = fireEvent.click(link);
+		const link = screen.getByRole("link", { name: "statements" });
+		fireEvent.pointerDown(link, { pointerType });
+		const followed = fireEvent.click(link);
 
-	expect(followed).toBe(false);
-	expect(await screen.findByRole("group")).toBeDefined();
-});
+		expect(followed).toBe(false);
+		expect(await screen.findByRole("group")).toBeDefined();
+	},
+);

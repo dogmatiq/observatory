@@ -118,34 +118,115 @@ test("a popover appears when its element has the keyboard's focus, and goes when
 	expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
-test("a finger shows a popover by a tap, and not by resting on its element", () => {
+/** Taps an element with a finger, or with another kind of pointer. */
+function tap(element: Element, pointerType = "touch") {
+	fireEvent.pointerEnter(element, { pointerType });
+	fireEvent.pointerDown(element, { pointerType });
+	// A finger or a pen leaves the element as it lifts.
+	fireEvent.pointerLeave(element, { pointerType });
+	fireEvent.click(element);
+}
+
+test("a finger shows a popover by a tap, and not as it lands or rests on the element", () => {
 	const button = target();
 
 	fireEvent.pointerEnter(button, { pointerType: "touch" });
+	fireEvent.pointerDown(button, { pointerType: "touch" });
 	wait(1000);
 	expect(screen.queryByRole("tooltip")).toBeNull();
 
-	fireEvent.pointerDown(button, { pointerType: "touch" });
-	expect(screen.getByRole("tooltip").textContent).toBe("the words");
-
-	// The finger leaves the element as it lifts.
 	fireEvent.pointerLeave(button, { pointerType: "touch" });
+	fireEvent.click(button);
 	wait(1000);
+	expect(screen.getByRole("tooltip").textContent).toBe("the words");
+});
+
+test("a finger or a pen that lands on the element and scrolls shows nothing", () => {
+	const button = target();
+
+	for (const pointerType of ["touch", "pen"]) {
+		fireEvent.pointerEnter(button, { pointerType });
+		fireEvent.pointerDown(button, { pointerType });
+		fireEvent.pointerCancel(button, { pointerType });
+		fireEvent.pointerLeave(button, { pointerType });
+		wait(1000);
+		expect(screen.queryByRole("tooltip")).toBeNull();
+	}
+});
+
+test("a pen that lands while another popover is open shows nothing until it taps", () => {
+	render(
+		<>
+			<Tooltip text="first">
+				<span>one</span>
+			</Tooltip>
+			<Tooltip text="second">
+				<span>two</span>
+			</Tooltip>
+		</>,
+	);
+
+	tap(screen.getByText("one"), "pen");
+	fireEvent.pointerEnter(screen.getByText("two"), {
+		pointerType: "pen",
+		buttons: 1,
+	});
+
+	expect(screen.queryByText("second")).toBeNull();
+});
+
+test("a pen shows a popover by a tap, which stays as the pen leaves", () => {
+	const button = target();
+
+	tap(button, "pen");
+	wait(1000);
+
 	expect(screen.getByRole("tooltip")).toBeDefined();
+});
+
+test("a pen's tap shows a popover while another is open", () => {
+	render(
+		<>
+			<Tooltip text="first">
+				<span>one</span>
+			</Tooltip>
+			<Tooltip text="second">
+				<span>two</span>
+			</Tooltip>
+		</>,
+	);
+
+	tap(screen.getByText("one"), "pen");
+	fireEvent.pointerDown(screen.getByText("two"), { pointerType: "pen" });
+	tap(screen.getByText("two"), "pen");
+	wait(1000);
+
+	expect(screen.getByRole("tooltip").textContent).toBe("second");
+});
+
+test("a click with a mouse shows nothing", () => {
+	const button = target();
+
+	fireEvent.pointerDown(button, { pointerType: "mouse" });
+	fireEvent.click(button);
+	wait(1000);
+
+	expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
 test("a tap on the element again hides a popover that a tap showed", () => {
 	const button = target();
 
-	fireEvent.pointerDown(button, { pointerType: "touch" });
-	fireEvent.pointerDown(button, { pointerType: "touch" });
+	tap(button);
+	tap(button);
+
 	expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
 test("a tap anywhere but the popover hides a popover that a tap showed", () => {
 	const button = target();
 
-	fireEvent.pointerDown(button, { pointerType: "touch" });
+	tap(button);
 	fireEvent.pointerDown(screen.getByRole("tooltip"), { pointerType: "touch" });
 	expect(screen.getByRole("tooltip")).toBeDefined();
 
