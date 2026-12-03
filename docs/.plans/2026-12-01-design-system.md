@@ -82,7 +82,7 @@ These follow from the rule above.
 
 | Here | What moves | What stays |
 | ---- | ---------- | ---------- |
-| `Logo.tsx`, `TitleBar.tsx` | The wordmark, the bar, and the lockup, which sets the wordmark and the product's name side by side | The trail, the search, the page's links and the flag for stopped updates, which a page passes in |
+| `TitleBar.tsx` | The bar. The wordmark and the lockup, which sets the wordmark and the product's name side by side, are taken from the package | The trail, the search, the page's links and the flag for stopped updates, which a page passes in |
 | `ThemeToggle.tsx`, `lib/theme.ts`, the script in `index.html` | The control, and applying the choice before the page is drawn | Nothing |
 | `Icon.tsx` | The icons of Dogma's concepts, and the application icon | Icons that only the Observatory uses, such as the globe, the moon and the chart |
 | `MetricTile.tsx`, `HandlerDigest.tsx`, `SiteView.tsx`, `InfoCard.tsx` | The surface of a card | What's on it |
@@ -235,6 +235,8 @@ Each task ends in a review.
     in place of the pin, and `Tooltip`. The Observatory's `Icon` now draws
     those from the package and the general icons from `lucide-react`, and the
     tooltip of the alert flag and of the concurrency icon is the package's. The
+    title bar's brand is the package's `DogmatiqLockup` at `text-sm`, with no
+    sizes or colors of the Observatory's own, and `Logo.tsx` is deleted. The
     Observatory keeps `TruncatedText`, which gives cut-short text a tooltip of
     its own, and `Popover` and `Hovercard`, which a hovercard still needs.
   - Done: everything under "For the design system" comes from the package.

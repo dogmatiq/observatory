@@ -116,9 +116,10 @@ test("the page has a banner and a main region", async () => {
 test("the brand links to the first page", async () => {
 	await clusterPage();
 
+	// A browser puts a space between the two words. jsdom doesn't.
 	expect(
 		screen
-			.getByRole("link", { name: "dogmatiq observatory" })
+			.getByRole("link", { name: /^Dogmatiq ?observatory$/ })
 			.getAttribute("href"),
 	).toBe("/");
 });

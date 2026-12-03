@@ -1,7 +1,7 @@
+import { DogmatiqLockup } from "@dogmatiq/design-system";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { Icon, type IconName } from "./Icon.tsx";
-import { Logo } from "./Logo.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
 /**
@@ -76,18 +76,10 @@ export function TitleBar({
 		>
 			<div className="mx-auto flex h-13 max-w-page items-center gap-6 px-6 max-narrow:h-auto max-narrow:flex-wrap max-narrow:gap-x-3 max-narrow:gap-y-1.5 max-narrow:px-4 max-narrow:py-2">
 				<a
-					className="flex items-center whitespace-nowrap text-foreground no-underline hover:no-underline"
+					className="flex items-center text-foreground no-underline hover:no-underline"
 					href="/"
-					aria-label="dogmatiq observatory"
 				>
-					<Logo className="h-auto w-20 flex-none fill-current" />
-					<span
-						className="mx-[4.6px] h-[19px] w-px flex-none bg-foreground-obscured"
-						aria-hidden="true"
-					/>
-					<span className="text-[13.28px] leading-[19.46px] font-light text-foreground-subtle">
-						observatory
-					</span>
+					<DogmatiqLockup name="observatory" className="text-sm" />
 				</a>
 				{trail}
 				{nav.length > 0 && (
