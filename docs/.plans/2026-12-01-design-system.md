@@ -84,7 +84,7 @@ These follow from the rule above.
 | ---- | ---------- | ---------- |
 | `Logo.tsx`, `TitleBar.tsx` | The wordmark, the bar, and the lockup, which sets the wordmark and the product's name side by side | The trail, the search, the page's links and the flag for stopped updates, which a page passes in |
 | `ThemeToggle.tsx`, `lib/theme.ts`, the script in `index.html` | The control, and applying the choice before the page is drawn | Nothing |
-| `Icon.tsx` | The icons of Dogma's concepts, the application icon, and general ones such as copy and check | Icons such as workload and pin |
+| `Icon.tsx` | The icons of Dogma's concepts, and the application icon | Icons that only the Observatory uses, such as the globe, the moon and the chart |
 | `MetricTile.tsx`, `HandlerDigest.tsx`, `SiteView.tsx`, `InfoCard.tsx` | The surface of a card | What's on it |
 | `ErrorBoundary.tsx` | How a notice of a failure looks | Catching the failure |
 | Buttons and links | Those of a kind that the design system has | The rest, such as small buttons |
@@ -121,16 +121,20 @@ names that head the Observatory's cards need another solution, which is still to
 be found (James, 1 December).
 
 The icons of Dogma's concepts were merged on 3 December in
-[dogmatiq/design-system#9](https://github.com/dogmatiq/design-system/pull/9),
+[dogmatiq/design-system#9](https://github.com/dogmatiq/design-system/pull/9)
+and [dogmatiq/design-system#10](https://github.com/dogmatiq/design-system/pull/10),
 and are not yet released. They are `DogmaApplicationIcon`, `DogmaEngineIcon`,
 `DogmaClusterIcon`, `DogmaClusterNodeIcon`, `DogmaQueueIcon`,
-`DogmaEventStreamIcon`, `DogmaMessageIcon` and `DogmaMessageEnvelopeIcon`, and
-`DogmaHandlerKindIcon` and `DogmaMessageKindIcon`, which take a `kind`. The node
-icon is the cluster icon with one box filled, so it moves to the design system
-and out of the Observatory's `Icon.tsx`. The general icons, such as copy and
-check, are not built yet. The icons take no color of their own and draw in the
-text color (James, 3 December). The documentation of each icon gives the
-reason for its picture.
+`DogmaEventStreamIcon`, `DogmaMessageIcon`, `DogmaMessageEnvelopeIcon`,
+`DogmaSiteIcon` and `DogmaWorkloadIcon`, and `DogmaHandlerKindIcon`,
+`DogmaMessageKindIcon` and `DogmaConcurrencyPreferenceIcon`, which each take a
+prop that chooses the icon. The node icon is the cluster icon with one box
+filled, so it moves to the design system and out of the Observatory's
+`Icon.tsx`. The general icons, such as copy and check, are not components of the
+design system. The Observatory imports them from `lucide-react` and deletes its
+hand-drawn copies in `Icon.tsx` (James, 3 December). The icons take no color of
+their own and draw in the text color (James, 3 December). The documentation of
+each icon gives the reason for its picture.
 
 ### Needed only by the Observatory so far
 
