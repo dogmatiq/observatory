@@ -3,21 +3,16 @@
 /*
  * The theme.
  *
- * The colors, fonts and shadow are Dogmatiq's design tokens, from the
- * dogmatiq/branding repository, as the Tailwind theme that comes with them
- * gives them: "bg-surface-raised" is the --dq-color-surface-raised token.
- * Only the tokens' colors exist. Each is a role, such as "surface-raised" or
- * "foreground-subtlest", rather than a shade, and has a light and a dark value,
- * so it follows the color mode on its own. The page follows the browser's
- * preference, unless the "data-theme" attribute of the root element says which
- * mode the viewer chose.
- *
- * tokens.css and tailwind.css are copies of the files in dogmatiq/branding,
- * and are changed only by copying them again, until there is a package to take
- * them from. The Observatory's own theme, below, holds what the tokens don't
- * define.
+ * The colors, fonts and shadow are Dogmatiq's design tokens, which come in the
+ * @dogmatiq/design-system package as a Tailwind theme: "bg-surface-raised" is
+ * the --dq-color-surface-raised token. Only the tokens' colors exist. Each is a
+ * role, such as "surface-raised" or "foreground-subtlest", rather than a shade,
+ * and has a light and a dark value, so it follows the color mode on its own.
+ * The page follows the browser's preference, unless the "data-theme" attribute
+ * of the root element says which mode the viewer chose. The Observatory's own
+ * theme, below, holds what the tokens don't define.
  */
-@import "./tailwind.css";
+@import "@dogmatiq/design-system/tailwind.css";
 
 @theme {
 	/* A hand-written face, for annotations that are drawn over the page. */
@@ -285,8 +280,6 @@
 
 @layer base {
 	:root {
-		accent-color: var(--dq-color-accent);
-
 		--chart-flat: var(--dq-color-foreground-obscured);
 		--chart-static: var(--dq-color-foreground-subtlest);
 
@@ -305,14 +298,7 @@
 		}
 	}
 
-	html {
-		-webkit-text-size-adjust: 100%;
-	}
-
 	body {
-		background: var(--dq-color-surface);
-		color: var(--dq-color-foreground);
-		font-family: var(--dq-font-sans);
 		font-size: 14px;
 		line-height: 1.5;
 		-webkit-font-smoothing: antialiased;
@@ -327,14 +313,7 @@
 		text-decoration-line: underline;
 	}
 
-	/* The focus ring, which shows only when the focus came from the keyboard. */
-	:focus-visible {
-		outline: 2px solid var(--dq-color-accent);
-		outline-offset: 2px;
-	}
-
 	code {
-		font-family: var(--dq-font-mono);
 		font-size: 12.5px;
 	}
 }

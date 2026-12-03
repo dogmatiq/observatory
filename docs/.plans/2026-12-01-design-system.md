@@ -161,7 +161,7 @@ explorer, the search and the explainers say.
 
 Each task ends in a review.
 
-- [ ] **Take the theme from the package.**
+- [x] **Take the theme from the package.**
   - Add `@dogmatiq/design-system` at `^0.1.0`. Remove the two
     `@fontsource-variable` packages and their imports, as the package brings
     those fonts. Gaegu stays.
@@ -182,6 +182,13 @@ Each task ends in a review.
     ways. The search box's placeholder has a contrast of 5.27:1 in light, up
     from 3.37:1, and italic text uses the italic font instead of slanted upright
     letters.
+  - Checked on 3 December with `@dogmatiq/design-system` 0.1.0 from npm: the
+    computed styles of eight states of the page, in light and dark, differed
+    only in the placeholder's color, in the text color of the `html` element,
+    which draws nothing itself, and in the italic font that the survey now
+    loads. `make precommit` passes. Not checked: Safari and Firefox. The
+    version stays at `^0.1.0` until 0.2.0 is a day old, because pnpm adds an
+    exception for a version that is less than a day old.
 - [ ] **Cite the design system's rules instead of repeating them.** Waits until
   the component notes are in the design-system repository.
   - In the "Look" section of [docs/ui-design.md], replace the rules for text

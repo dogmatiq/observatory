@@ -518,11 +518,11 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 
 - The colors, the fonts of text and code, and the card shadow are the design
   tokens of the dogmatiq/branding repository, and a color here is named by its
-  token, so that `critical` is `--dq-color-critical`. `web/tokens.css` and
-  `web/tailwind.css` are copies of that repository's files, and are changed only
-  by copying them again. The pictures have colors of their own: the survey's
-  sky, the moon, the red and cyan of the glitch, and the highlighter of the
-  explainers.
+  token, so that `critical` is `--dq-color-critical`. They come in the
+  `@dogmatiq/design-system` package, which `web/index.css` imports as a Tailwind
+  theme, and are changed there. The pictures have colors of their own: the
+  survey's sky, the moon, the red and cyan of the glitch, and the highlighter of
+  the explainers.
 
   _Why: one source for the colors, so that Dogmatiq's interfaces look alike and
   a change of color is made once._
@@ -671,7 +671,8 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   _Why: the page still shows the last data, and looks live, so the moment that
   it stops is marked where the eye goes, without moving the page._
 
-- Every font face is a bundled `@fontsource` package. No system or CDN fonts.
+- Every font face is a bundled `@fontsource` package, either the design system's
+  or the Observatory's own. No system or CDN fonts.
 
 - Every view has its own address. No scope switcher, no remembered "current"
   cluster.
