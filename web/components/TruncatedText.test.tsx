@@ -6,7 +6,7 @@ import {
 	screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Tooltip, TruncatedText } from "./Tooltip.tsx";
+import { TruncatedText } from "./TruncatedText.tsx";
 
 beforeEach(() => {
 	vi.useFakeTimers();
@@ -28,22 +28,6 @@ function pointAt(element: Element) {
 		vi.advanceTimersByTime(400);
 	});
 }
-
-test("a tooltip has each of its lines, and describes its element", () => {
-	render(
-		<Tooltip text={["the first line", "the second line"]}>
-			<span>the target</span>
-		</Tooltip>,
-	);
-
-	const target = screen.getByText("the target");
-	pointAt(target);
-
-	const tooltip = screen.getByRole("tooltip");
-	expect(screen.getByText("the first line")).toBeDefined();
-	expect(screen.getByText("the second line")).toBeDefined();
-	expect(target.getAttribute("aria-describedby")).toBe(tooltip.id);
-});
 
 /** Renders text in a place of the given width, and with the given width itself. */
 function cutShort(textWidth: number, placeWidth: number) {

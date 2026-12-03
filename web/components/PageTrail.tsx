@@ -168,7 +168,7 @@ function stepsOf(
 			: [
 					{
 						kind: "Site",
-						icon: "pin",
+						icon: "site",
 						href: sitePath(site.key),
 						name: site.name,
 						id: { id: site.key, what: "site key" },

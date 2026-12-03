@@ -5,9 +5,25 @@ import {
 	render,
 	screen,
 } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Hovercard } from "./Hovercard.tsx";
-import { Tooltip } from "./Tooltip.tsx";
+import { Popover, type Trigger } from "./Popover.tsx";
+
+/** Gives the one child a popover of the words that it explains it with. */
+function WithWords({
+	text,
+	children,
+}: {
+	text: string;
+	children: ReactElement<Trigger>;
+}) {
+	return (
+		<Popover role="tooltip" className="px-2.5 py-1.5" content={text}>
+			{children}
+		</Popover>
+	);
+}
 
 beforeEach(() => {
 	vi.useFakeTimers();
@@ -31,9 +47,9 @@ function wait(ms: number) {
 
 function target() {
 	render(
-		<Tooltip text="the words">
+		<WithWords text="the words">
 			<button type="button">the target</button>
-		</Tooltip>,
+		</WithWords>,
 	);
 	return screen.getByRole("button");
 }
@@ -72,12 +88,12 @@ test("a popover goes when the pointer leaves, and doesn't appear if it left befo
 test("a popover appears at once when another has just gone", () => {
 	render(
 		<>
-			<Tooltip text="first">
+			<WithWords text="first">
 				<span>one</span>
-			</Tooltip>
-			<Tooltip text="second">
+			</WithWords>
+			<WithWords text="second">
 				<span>two</span>
-			</Tooltip>
+			</WithWords>
 		</>,
 	);
 
@@ -157,12 +173,12 @@ test("a finger or a pen that lands on the element and scrolls shows nothing", ()
 test("a pen that lands while another popover is open shows nothing until it taps", () => {
 	render(
 		<>
-			<Tooltip text="first">
+			<WithWords text="first">
 				<span>one</span>
-			</Tooltip>
-			<Tooltip text="second">
+			</WithWords>
+			<WithWords text="second">
 				<span>two</span>
-			</Tooltip>
+			</WithWords>
 		</>,
 	);
 
@@ -187,12 +203,12 @@ test("a pen shows a popover by a tap, which stays as the pen leaves", () => {
 test("a pen's tap shows a popover while another is open", () => {
 	render(
 		<>
-			<Tooltip text="first">
+			<WithWords text="first">
 				<span>one</span>
-			</Tooltip>
-			<Tooltip text="second">
+			</WithWords>
+			<WithWords text="second">
 				<span>two</span>
-			</Tooltip>
+			</WithWords>
 		</>,
 	);
 
@@ -237,11 +253,11 @@ test("a tap anywhere but the popover hides a popover that a tap showed", () => {
 test("the child's own handlers still run", () => {
 	const entered = vi.fn();
 	render(
-		<Tooltip text="the words">
+		<WithWords text="the words">
 			<button type="button" onPointerEnter={entered}>
 				the target
 			</button>
-		</Tooltip>,
+		</WithWords>,
 	);
 
 	fireEvent.pointerEnter(screen.getByRole("button"));
@@ -319,9 +335,9 @@ test("a popover is below its element when there is no room above", () => {
 
 test("a popover goes a moment after the pointer leaves its element, and not before", () => {
 	render(
-		<Tooltip text="words">
+		<WithWords text="words">
 			<span>the target</span>
-		</Tooltip>,
+		</WithWords>,
 	);
 
 	const target = screen.getByText("the target");
@@ -357,9 +373,9 @@ test("only one popover is open at a time", () => {
 			<Hovercard content="first">
 				<span>one</span>
 			</Hovercard>
-			<Tooltip text="second">
+			<WithWords text="second">
 				<span>two</span>
-			</Tooltip>
+			</WithWords>
 		</>,
 	);
 
@@ -376,13 +392,13 @@ test("a popover's panel is inside the modal dialog that holds its element, or el
 	render(
 		<>
 			<dialog open>
-				<Tooltip text="in the dialog">
+				<WithWords text="in the dialog">
 					<span>inside</span>
-				</Tooltip>
+				</WithWords>
 			</dialog>
-			<Tooltip text="in the body">
+			<WithWords text="in the body">
 				<span>outside</span>
-			</Tooltip>
+			</WithWords>
 		</>,
 	);
 

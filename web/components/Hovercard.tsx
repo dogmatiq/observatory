@@ -9,7 +9,7 @@ import { Popover, type Trigger } from "./Popover.tsx";
  * should be one that does nothing else when it is pressed.
  *
  * `content` lays itself out and sets its own width, of at most 20rem. For words
- * alone, use a [Tooltip].
+ * alone, use the design system's `Tooltip`.
  */
 export function Hovercard({
 	content,

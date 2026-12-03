@@ -42,7 +42,7 @@ test("a flag of two statuses is red if either says that something is wrong, and 
 
 	const flag = flagOf(`${rateLost.text} ${noSignalFromNodes.text}`);
 	expect(flag.className).toContain("text-critical");
-	expect(await tipOf(flag)).toBe(`${rateLost.text}${noSignalFromNodes.text}`);
+	expect(await tipOf(flag)).toBe(`${rateLost.text} ${noSignalFromNodes.text}`);
 });
 
 test("the events tile has a flag only while only some nodes report it", () => {

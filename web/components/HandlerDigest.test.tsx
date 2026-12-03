@@ -6,12 +6,17 @@ import {
 	screen,
 	within,
 } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { HandlerData, HandlerSummary } from "../model.ts";
-import { tipOf } from "../test-support.ts";
+import { stubBrowser, tipOf } from "../test-support.ts";
 import { HandlerDigest } from "./HandlerDigest.tsx";
 
-afterEach(cleanup);
+beforeEach(stubBrowser);
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+});
 
 const quiet: HandlerSummary = {
 	failing: 0,

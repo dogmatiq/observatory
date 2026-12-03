@@ -3,13 +3,23 @@ import { vi } from "vitest";
 
 /**
  * stubBrowser replaces the parts of a browser that the page uses and that jsdom
- * does not have: observing an element's size, matching a media query, and
+ * does not have: observing an element's size, observing whether it is in view,
+ * matching a media query, and
  * drawing on a canvas. Call it in a `beforeEach`, and
  * `vi.unstubAllGlobals()` and `vi.restoreAllMocks()` in an `afterEach`.
  */
 export function stubBrowser() {
 	vi.stubGlobal(
 		"ResizeObserver",
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	);
+
+	vi.stubGlobal(
+		"IntersectionObserver",
 		class {
 			observe() {}
 			unobserve() {}
@@ -36,10 +46,11 @@ export function stubBrowser() {
  * text of the tooltip, after moving the pointer away again.
  */
 export async function tipOf(element: Element): Promise<string | null> {
-	fireEvent.pointerEnter(element);
-	const tip = await screen.findByRole("tooltip");
+	fireEvent.pointerEnter(element, { pointerType: "mouse" });
+	// jsdom doesn't open a popover, so it counts the tooltip as hidden.
+	const tip = await screen.findByRole("tooltip", { hidden: true });
 	const text = tip.textContent;
-	fireEvent.pointerLeave(element);
+	fireEvent.pointerLeave(element, { pointerType: "mouse" });
 	return text;
 }
 

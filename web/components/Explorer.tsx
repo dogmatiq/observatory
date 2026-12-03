@@ -146,7 +146,7 @@ export function Explorer({
 								row={(toggle) => (
 									<Row
 										href={sitePath(site.key)}
-										icon="pin"
+										icon="site"
 										label={site.name}
 										current={here.page === "site" && site.key === siteKey}
 										depth={0}

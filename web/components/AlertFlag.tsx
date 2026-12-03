@@ -1,3 +1,4 @@
+import { Tooltip } from "@dogmatiq/design-system";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn.ts";
 import { useExampleData } from "../lib/distrust.tsx";
@@ -5,7 +6,6 @@ import { prefersReducedMotion } from "../lib/ramped.ts";
 import { Icon } from "./Icon.tsx";
 import { Presence } from "./Presence.tsx";
 import type { Status } from "./statuses.ts";
-import { Tooltip } from "./Tooltip.tsx";
 
 /** How long the flag glitches for when it appears, in milliseconds. */
 const appearGlitchTime = 500;
@@ -24,8 +24,8 @@ const appearGlitchTime = 500;
  * Pointing at the flag keeps the ordinary pointer, not the question mark of a
  * help cursor.
  *
- * A screen reader reads the statuses where the flag is, because the tooltip only
- * appears to a pointer or a finger. In an explainer's copy of a card, the flag
+ * A screen reader reads the statuses where the flag is, whether or not the
+ * tooltip is open. In an explainer's copy of a card, the flag
  * shows only the statuses that say that something is wrong.
  */
 export function AlertFlag({
@@ -44,7 +44,7 @@ export function AlertFlag({
 	return (
 		<Presence shape="fade" className="flex-none">
 			{shown && (
-				<Tooltip text={statuses.map((s) => s.text)}>
+				<Tooltip text={statuses.map((s) => s.text).join(" ")}>
 					<span
 						className={cn(
 							"flex size-4 flex-none",

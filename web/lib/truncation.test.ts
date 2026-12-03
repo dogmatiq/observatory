@@ -29,7 +29,7 @@ test("no component cuts text short by hand, but those where it isn't decided how
 		.filter(
 			([path, source]) =>
 				!path.endsWith(".test.tsx") &&
-				!path.endsWith("/Tooltip.tsx") &&
+				!path.endsWith("/TruncatedText.tsx") &&
 				cutting.test(source),
 		)
 		.map(([path]) => path)

@@ -84,8 +84,8 @@ interface Anchor {
 
 /**
  * Popover gives its one child element a panel that appears beside it while it is
- * pointed at or has the keyboard's focus. It is what [Tooltip] and [Hovercard]
- * share, and a page uses one of those two.
+ * pointed at or has the keyboard's focus. It is what [TruncatedText] and
+ * [Hovercard] share, and a page uses one of those two.
  *
  * The panel appears above the element, or below it if there is no room above,
  * and stays inside the window. It is drawn above the rest of the page, and above

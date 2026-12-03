@@ -238,7 +238,7 @@ function placesToSearch(places: Places | undefined): SearchResult[] {
 			label: site.name,
 			detail: "site",
 			href: sitePath(site.key),
-			icon: "pin",
+			icon: "site",
 			keys: [site.key],
 		});
 		for (const app of applications) {

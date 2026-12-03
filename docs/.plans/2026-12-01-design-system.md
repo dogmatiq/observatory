@@ -5,9 +5,9 @@
 [`@dogmatiq/design-system`] is the npm package of Dogmatiq's design system — the
 rules, tokens and components that its web interfaces share. It's built in the
 [design-system repository]. Version 0.1.0 holds the tokens, a theme for Tailwind
-CSS and the fonts. It has no components yet. The design system also has
-component notes, a document that says how each shared component looks, which
-isn't in that repository yet.
+CSS and the fonts, and version 0.2.0 adds the icons of Dogma's concepts and the
+first components. The design system also has component notes, a document that
+says how each shared component looks, which isn't in that repository yet.
 
 The Observatory draws from hand-made copies of the tokens and the theme, and has
 its own versions of things that a design system can provide. This plan moves the
@@ -107,8 +107,9 @@ are to be added with the hovercard: focus moving into the card without closing
 it, SVG elements as the child, and pointing the card at the pointer's position.
 
 `Tooltip` is to take one statement (James, 1 December). An alert flag's tooltip
-lists each status that applies, so how the flag shows them is to be settled when
-the Observatory takes the component.
+lists each status that applies. When the Observatory took the component on 3
+December, the flag joined the statuses into one statement, with a space between
+them, and has no list.
 
 A cut-short name that's a link is to have a tooltip for a mouse and the keyboard,
 which a tap doesn't open (James, 1 December). What [docs/ui-design.md] says about
@@ -123,7 +124,7 @@ be found (James, 1 December).
 The icons of Dogma's concepts were merged on 3 December in
 [dogmatiq/design-system#9](https://github.com/dogmatiq/design-system/pull/9)
 and [dogmatiq/design-system#10](https://github.com/dogmatiq/design-system/pull/10),
-and are not yet released. They are `DogmaApplicationIcon`, `DogmaEngineIcon`,
+and released in 0.2.0. They are `DogmaApplicationIcon`, `DogmaEngineIcon`,
 `DogmaClusterIcon`, `DogmaClusterNodeIcon`, `DogmaQueueIcon`,
 `DogmaEventStreamIcon`, `DogmaMessageIcon`, `DogmaMessageEnvelopeIcon`,
 `DogmaSiteIcon` and `DogmaWorkloadIcon`, and `DogmaHandlerKindIcon`,
@@ -131,8 +132,8 @@ and are not yet released. They are `DogmaApplicationIcon`, `DogmaEngineIcon`,
 prop that chooses the icon. The node icon is the cluster icon with one box
 filled, so it moves to the design system and out of the Observatory's
 `Icon.tsx`. The general icons, such as copy and check, are not components of the
-design system. The Observatory imports them from `lucide-react` and deletes its
-hand-drawn copies in `Icon.tsx` (James, 3 December). The icons take no color of
+design system. The Observatory imports them from `lucide-react` and has deleted
+its hand-drawn copies in `Icon.tsx` (James, 3 December). The icons take no color of
 their own and draw in the text color (James, 3 December). The documentation of
 each icon gives the reason for its picture.
 
@@ -230,6 +231,12 @@ Each task ends in a review.
   - A component brings its own look, such as 8 pixel corners on a button, where
     the Observatory's controls have 7. Show the pages before and after. Whether
     the Observatory's other controls follow is James's to decide.
+  - Taken from 0.2.0 so far (3 December): the Dogma concept icons, the site icon
+    in place of the pin, and `Tooltip`. The Observatory's `Icon` now draws
+    those from the package and the general icons from `lucide-react`, and the
+    tooltip of the alert flag and of the concurrency icon is the package's. The
+    Observatory keeps `TruncatedText`, which gives cut-short text a tooltip of
+    its own, and `Popover` and `Hovercard`, which a hovercard still needs.
   - Done: everything under "For the design system" comes from the package.
 
 ## Checked on 1 December 2026

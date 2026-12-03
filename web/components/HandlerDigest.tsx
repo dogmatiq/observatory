@@ -1,3 +1,4 @@
+import { Tooltip } from "@dogmatiq/design-system";
 import { type ReactNode, useId } from "react";
 import { cn } from "../lib/cn.ts";
 import { Trusted, useCurrent } from "../lib/distrust.tsx";
@@ -22,7 +23,7 @@ import { Sparkline } from "./Sparkline.tsx";
 import { NodeBar, StackedBar } from "./StackedBar.tsx";
 import { someNodesReport } from "./statuses.ts";
 import { handlerSubsystem, kindColors, subsystemColors } from "./subsystems.ts";
-import { Tooltip, TruncatedText } from "./Tooltip.tsx";
+import { TruncatedText } from "./TruncatedText.tsx";
 
 /**
  * What the tooltip of the icon that marks a handler that minimizes concurrency

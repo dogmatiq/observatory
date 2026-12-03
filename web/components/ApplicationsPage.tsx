@@ -56,7 +56,7 @@ export function ApplicationsPage({
 									href={sitePath(data.site?.key)}
 									className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-foreground-subtlest uppercase no-underline hover:text-foreground hover:no-underline"
 								>
-									<Icon name="pin" className="size-3.5" />
+									<Icon name="site" className="size-3.5" />
 									{data.site?.name}
 								</a>
 							</h2>
