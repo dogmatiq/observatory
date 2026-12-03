@@ -84,18 +84,60 @@ These follow from the rule above.
 | ---- | ---------- | ---------- |
 | `Logo.tsx`, `TitleBar.tsx` | The wordmark, the bar, and the lockup, which sets the wordmark and the product's name side by side | The trail, the search, the page's links and the flag for stopped updates, which a page passes in |
 | `ThemeToggle.tsx`, `lib/theme.ts`, the script in `index.html` | The control, and applying the choice before the page is drawn | Nothing |
-| `Icon.tsx` | The icons of Dogma's concepts, the application icon, and general ones such as copy and check | Icons such as workload, node and pin |
+| `Icon.tsx` | The icons of Dogma's concepts, the application icon, and general ones such as copy and check | Icons such as workload and pin |
 | `MetricTile.tsx`, `HandlerDigest.tsx`, `SiteView.tsx`, `InfoCard.tsx` | The surface of a card | What's on it |
 | `ErrorBoundary.tsx` | How a notice of a failure looks | Catching the failure |
 | Buttons and links | Those of a kind that the design system has | The rest, such as small buttons |
-| `Popover.tsx`, `Tooltip.tsx`, `lib/topLayer.ts` | `FloatingSurface`, `FloatingContent`, `FloatingInterestTrigger`, `Tooltip` and `TruncatedText`, which James agreed on 1 December to propose together | Nothing |
+| `Popover.tsx`, `Tooltip.tsx`, `lib/topLayer.ts` | `FloatingSurface`, `FloatingLayer` and `Tooltip`. James agreed on 1 December to propose them together and on 2 December to pare the pull request to `FloatingSurface`, so the other two follow in pull requests of their own. How cut-short text gets a tooltip isn't decided: James decided on 2 December that it isn't a `whenTruncated` flag of `Tooltip`, because that changes too much, including how the Tab key reaches the text | The popover, which cards open with |
+
+`FloatingSurface` and `FloatingLayer` are primitives, so they aren't in the
+package's root: they're imported from `@dogmatiq/design-system/primitive`.
+`primitive/` is there so that rules can be written about all primitives (James,
+2 December). It has no `appearance` and `behavior` subdirectories, because a
+primitive is chosen by its role, not by whether it is made from looks or
+behavior (James, 2 December).
+
+`FloatingTrigger`, a primitive that `Tooltip` is built on, decides when content
+is open beside an element and holds the timers, the closing and the
+one-open-at-a-time rule (James, 3 December). It is for a hovercard to share too,
+but it has no hovercard to design against yet. It does nothing that is only for
+a tooltip, so `Tooltip` sets the Tab stop and `aria-describedby` itself. Three
+things in the Observatory's `Popover` that a hovercard needs aren't in it, and
+are to be added with the hovercard: focus moving into the card without closing
+it, SVG elements as the child, and pointing the card at the pointer's position.
+
+`Tooltip` is to take one statement (James, 1 December). An alert flag's tooltip
+lists each status that applies, so how the flag shows them is to be settled when
+the Observatory takes the component.
+
+A cut-short name that's a link is to have a tooltip for a mouse and the keyboard,
+which a tap doesn't open (James, 1 December). What [docs/ui-design.md] says about
+names that are links changes when the Observatory takes the design system's
+answer for cut-short text. The Observatory keeps its own `TruncatedText` until
+then.
+
+Cut-short text isn't for headings, titles or labels, which should wrap, so the
+names that head the Observatory's cards need another solution, which is still to
+be found (James, 1 December).
+
+The icons of Dogma's concepts were merged on 3 December in
+[dogmatiq/design-system#9](https://github.com/dogmatiq/design-system/pull/9),
+and are not yet released. They are `DogmaApplicationIcon`, `DogmaEngineIcon`,
+`DogmaClusterIcon`, `DogmaClusterNodeIcon`, `DogmaQueueIcon`,
+`DogmaEventStreamIcon`, `DogmaMessageIcon` and `DogmaMessageEnvelopeIcon`, and
+`DogmaHandlerKindIcon` and `DogmaMessageKindIcon`, which take a `kind`. The node
+icon is the cluster icon with one box filled, so it moves to the design system
+and out of the Observatory's `Icon.tsx`. The general icons, such as copy and
+check, are not built yet. The icons take no color of their own and draw in the
+text color (James, 3 December). The documentation of each icon gives the
+reason for its picture.
 
 ### Needed only by the Observatory so far
 
-- `Hovercard.tsx`, a card about one thing that opens as a tooltip does. James
-  decided on 1 December to keep it apart from `Tooltip`, and to draw both above a
-  modal dialog. Whether it's proposed with the floating components is James's to
-  decide.
+- `Popover.tsx` and `Hovercard.tsx`, a card about one thing that opens as a
+  tooltip does. James decided on 1 December to keep the card apart from
+  `Tooltip`, to draw both above a modal dialog, and to leave cards out of what is
+  proposed.
 - `Identifier.tsx`, an ID with a button that copies it.
 - `Sparkline.tsx` and `StackedBar.tsx`, the charts.
 - `Presence.tsx` and `Glitch.tsx`, the effects.
@@ -154,12 +196,24 @@ Each task ends in a review.
     that shared components are shown there, which leaves the Observatory's own.
   - Done: no rule in `docs/ui-design.md` or `web/index.css` repeats one of the
     design system's.
-- [ ] **Propose the floating components.**
+- [x] **Propose the floating components.** [dogmatiq/design-system#6](https://github.com/dogmatiq/design-system/pull/6)
   - Show each on a prototype page, saying what it is and what it isn't, and
     settle its open questions one at a time.
-  - Open one pull request in the design system, with a commit for each component,
-    its component notes and its stories.
-  - Done: the pull request is open.
+  - Open one pull request in the design system, with a commit for each component
+    and its stories. The design system's `docs/components.md` is a to-do list of
+    notes for components that aren't built yet, so a component adds no note to
+    it, and removes the note it was built from (James, 2 December).
+  - James pared the pull request to `FloatingSurface` on 2 December. The work on
+    `FloatingLayer` and `Tooltip` is kept in the branch
+    `floating-components-full` of the clone, to be proposed after it.
+  - The pull request was merged on 2 December. `FloatingLayer` was merged in
+    [dogmatiq/design-system#7](https://github.com/dogmatiq/design-system/pull/7)
+    on the same day.
+    `Tooltip` was merged without `whenTruncated`, with the primitive
+    `FloatingTrigger` that it is built on, in
+    [dogmatiq/design-system#8](https://github.com/dogmatiq/design-system/pull/8)
+    on 2 December.
+  - Done: all three pull requests are merged.
 - [ ] **Take each component from the package as it's released,** with a review
   for each release that adds any.
   - Replace the Observatory's own, delete it and its tests, and change in the
