@@ -161,7 +161,7 @@ explorer, the search and the explainers say.
 
 Each task ends in a review.
 
-- [x] **Take the theme from the package.**
+- [x] **Take the theme from the package.** [0d185bc](https://github.com/dogmatiq/observatory/commit/0d185bc)
   - Add `@dogmatiq/design-system` at `^0.1.0`. Remove the two
     `@fontsource-variable` packages and their imports, as the package brings
     those fonts. Gaegu stays.
@@ -173,9 +173,9 @@ Each task ends in a review.
     because the theme doesn't style links.
   - Change what [docs/ui-design.md] and `web/index.css` say about the copies and
     the fonts.
-  - pnpm adds an exception to a new `pnpm-workspace.yaml` for a version that is
-    less than a day old. From 08:13 AEST on 2 December 2026, 0.1.0 needs none.
-    Don't commit one.
+  - pnpm waits until a version is a day old before it installs it. A new
+    `pnpm-workspace.yaml` excludes `@dogmatiq/*` from the wait, because the
+    Observatory shouldn't wait for its own packages (James, 3 December).
   - Show the pages before and after.
   - Ask to close [observatory#4] and [observatory#7].
   - Done: `make precommit` passes, and the pages look different in only two
@@ -186,9 +186,7 @@ Each task ends in a review.
     computed styles of eight states of the page, in light and dark, differed
     only in the placeholder's color, in the text color of the `html` element,
     which draws nothing itself, and in the italic font that the survey now
-    loads. `make precommit` passes. Not checked: Safari and Firefox. The
-    version stays at `^0.1.0` until 0.2.0 is a day old, because pnpm adds an
-    exception for a version that is less than a day old.
+    loads. `make precommit` passes. Not checked: Safari and Firefox.
 - [ ] **Cite the design system's rules instead of repeating them.** Waits until
   the component notes are in the design-system repository.
   - In the "Look" section of [docs/ui-design.md], replace the rules for text

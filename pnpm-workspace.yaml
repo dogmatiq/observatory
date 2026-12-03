@@ -1,0 +1,4 @@
+# Dogmatiq's own packages are trusted, so pnpm installs a new release of one at
+# once, without waiting for it to be a day old.
+minimumReleaseAgeExclude:
+  - '@dogmatiq/*'

@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@dogmatiq/design-system':
-        specifier: ^0.1.0
-        version: 0.1.0(tailwindcss@4.3.5)
+        specifier: ^0.2.0
+        version: 0.2.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       '@fontsource/gaegu':
         specifier: ^5.3.0
         version: 5.3.0
@@ -316,9 +316,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@dogmatiq/design-system@0.1.0':
-    resolution: {integrity: sha512-tbh7LRC7eWG3F2EPlY8/aAaJiLOPB9JvJjbEqufEa1M6f4oDfq+GXXpLBJlpw6JJhKdEWTGQwOdgHY6NIFyNVQ==}
+  '@dogmatiq/design-system@0.2.0':
+    resolution: {integrity: sha512-9lUdvx9Nq0OSSHxY2h8bc+bZoQzMMoT4zIqBnOrRJKvNYQ08lCuhM2dQleL9zvsv1h1GcObs+UPLtjpv+iki7w==}
     peerDependencies:
+      react: ^19.0.0
+      react-dom: ^19.0.0
       tailwindcss: ^4.0.0
     peerDependenciesMeta:
       tailwindcss:
@@ -980,6 +982,15 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
+  lucide-react@1.85.0:
+    resolution: {integrity: sha512-LKMsNNmDCJnnx/sPm5A4HrOXN/x/+nxfxwaud7s2Z7RX7mukpJyyySCH10bO0PIDQvQofMOIoBzd6q7CxMxGiQ==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
@@ -1285,12 +1296,17 @@ snapshots:
   '@biomejs/cli-win32-x64@2.6.8':
     optional: true
 
-  '@dogmatiq/design-system@0.1.0(tailwindcss@4.3.5)':
+  '@dogmatiq/design-system@0.2.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       '@fontsource-variable/ibm-plex-sans': 5.3.0
       '@fontsource-variable/jetbrains-mono': 5.3.0
+      lucide-react: 1.85.0(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
       tailwindcss: 4.3.5
+    transitivePeerDependencies:
+      - '@types/react'
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -1768,6 +1784,12 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   lru-cache@11.5.3: {}
+
+  lucide-react@1.85.0(@types/react@19.3.0)(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.0
 
   lz-string@1.5.0: {}
 
