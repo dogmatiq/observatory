@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/dogmatiq/ferrite v1.7.1
-	github.com/dogmatiq/protobuf v0.14.0
+	github.com/dogmatiq/protobuf v0.17.0
 	github.com/dogmatiq/tenet v0.1.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
