@@ -1,8 +1,10 @@
-import { DogmatiqLockup } from "@dogmatiq/design-system";
+import {
+	DarkModeSwitch,
+	DogmatiqLockup,
+} from "@dogmatiq/design-system/components";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { Icon, type IconName } from "./Icon.tsx";
-import { ThemeToggle } from "./ThemeToggle.tsx";
 
 /**
  * NavItem is a link in the title bar.
@@ -105,7 +107,7 @@ export function TitleBar({
 					)}
 				>
 					{aside}
-					<ThemeToggle />
+					<DarkModeSwitch />
 				</div>
 			</div>
 		</header>

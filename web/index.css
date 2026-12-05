@@ -12,7 +12,7 @@
  * of the root element says which mode the viewer chose. The Observatory's own
  * theme, below, holds what the tokens don't define.
  */
-@import "@dogmatiq/design-system/tailwind.css";
+@import "@dogmatiq/design-system/theme/tailwind.css";
 
 @theme {
 	/* A hand-written face, for annotations that are drawn over the page. */

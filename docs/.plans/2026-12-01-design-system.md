@@ -83,9 +83,9 @@ These follow from the rule above.
 | Here | What moves | What stays |
 | ---- | ---------- | ---------- |
 | `TitleBar.tsx` | The bar. The wordmark and the lockup, which sets the wordmark and the product's name side by side, are taken from the package | The trail, the search, the page's links and the flag for stopped updates, which a page passes in |
-| `ThemeToggle.tsx`, `lib/theme.ts`, the script in `index.html` | The control, and applying the choice before the page is drawn | Nothing |
+| `ThemeToggle.tsx`, `lib/theme.ts`, the script in `index.html` | The control, as `DarkModeSwitch`, and applying the stored theme before the page is drawn | Nothing |
 | `Icon.tsx` | The icons of Dogma's concepts, and the application icon | Icons that only the Observatory uses, such as the globe, the moon and the chart |
-| `MetricTile.tsx`, `HandlerDigest.tsx`, `SiteView.tsx`, `InfoCard.tsx` | The surface of a card | What's on it |
+| `MetricTile.tsx`, `HandlerDigest.tsx`, `SiteView.tsx` | The surface of a card, as `Card` | What's on it |
 | `ErrorBoundary.tsx` | How a notice of a failure looks | Catching the failure |
 | Buttons and links | Those of a kind that the design system has | The rest, such as small buttons |
 | `Popover.tsx`, `Tooltip.tsx`, `lib/topLayer.ts` | `FloatingSurface`, `FloatingLayer` and `Tooltip`. James agreed on 1 December to propose them together and on 2 December to pare the pull request to `FloatingSurface`, so the other two follow in pull requests of their own. How cut-short text gets a tooltip isn't decided: James decided on 2 December that it isn't a `whenTruncated` flag of `Tooltip`, because that changes too much, including how the Tab key reaches the text | The popover, which cards open with |
@@ -120,6 +120,40 @@ then.
 Cut-short text isn't for headings, titles or labels, which should wrap, so the
 names that head the Observatory's cards need another solution, which is still to
 be found (James, 1 December).
+
+`Card` is the surface that the Observatory draws its tiles and digests on
+(James, 4 December), proposed in
+[dogmatiq/design-system#14](https://github.com/dogmatiq/design-system/pull/14).
+It is an `article` element, because it holds one group of content that makes
+sense on its own (James, 4 December). It has no padding, clips its content and
+is positioned, so that content along a card's edge follows its corners. A `tone`
+of `accent`, `warning` or `critical` draws a line of that color along the
+card's top edge, built into its shadow, because a class from outside can't add
+it. A card that has the `id` that the URL's fragment names is outlined. The
+`Explorer` is a `nav` and the `SkyCanvas` is a `section` that is an image, so
+neither is a card, and they keep drawing their own raised surface. A card that
+is a link, `LinkCard`, waits until a running application has one, and none does:
+no tile is a link today. `InfoCard.tsx` is not a card. Its content sits on a
+popover's box. The Observatory calls the surface a card and the box of a popover
+a popover, and no longer says "panel".
+
+`DarkModeSwitch` is proposed in
+[dogmatiq/design-system#15](https://github.com/dogmatiq/design-system/pull/15)
+to replace the Observatory's `ThemeToggle`. It is one switch, named "Dark mode",
+that chooses the theme, light or dark, and not the Observatory's
+button that cycles through automatic, light and dark, because one of those three
+steps changes nothing that the viewer can see (James, 4 December). It is called
+`DarkModeSwitch`, not `ThemeToggle`, because the name then says what on means
+(James, 4 December). A click stores the theme it changes the page to, except
+when that is the browser's own theme, and then it removes the stored theme, so the
+page follows the browser again. Its look is a conventional switch with a sun or
+a moon in the thumb (James, 4 December). A general `Switch` waits until a second
+control needs one. The stored value is named `dogmatiq-theme`, not
+`observatory-theme`. The package gives the script that applies the stored theme
+before the page is drawn as `themeInitScript`, and as the Vite plugin
+`dogmatiqTheme`, so the Observatory's script in `index.html` and its
+`lib/theme.ts` go when it adopts the switch, once a release has it (James,
+4 December).
 
 The icons of Dogma's concepts were merged on 3 December in
 [dogmatiq/design-system#9](https://github.com/dogmatiq/design-system/pull/9)
@@ -239,6 +273,35 @@ Each task ends in a review.
     sizes or colors of the Observatory's own, and `Logo.tsx` is deleted. The
     Observatory keeps `TruncatedText`, which gives cut-short text a tooltip of
     its own, and `Popover` and `Hovercard`, which a hovercard still needs.
+  - Taken from 0.3.0 and 0.3.1 so far (5 December): the new import paths,
+    which match the package's directories. The components come from
+    `@dogmatiq/design-system/components`, and the theme from
+    `@dogmatiq/design-system/theme/tailwind.css`. The title bar's switch is
+    `DarkModeSwitch`, which replaces `ThemeToggle` and `lib/theme.ts`. The
+    plugin `dogmatiqTheme` in `vite.config.ts` puts the script that applies the
+    stored theme in the page, in place of the one in `index.html`. The stored
+    value is now `dogmatiq-theme`, so a viewer who chose a theme in the
+    Observatory chooses it once more. Version 0.3.1 changes two looks that the
+    Observatory takes without any change of its own: the switch no longer fills
+    its track with the accent color, and `DogmaMessageIcon` is an envelope with
+    two lines trailing behind it, in place of a speech bubble. Not taken yet:
+    `Card`, `Link` and `InlineLink`. `Button` has nothing to replace.
+  - Buttons (3 December): `Button`, in the kinds `primary`, `secondary` and
+    `danger`, was merged in
+    [dogmatiq/design-system#11](https://github.com/dogmatiq/design-system/pull/11)
+    and isn't released yet. The Observatory has nothing to replace with it. Its
+    only primary-looking control, "Explore" on the survey, is a link, and
+    `Button` draws only a `<button>`. Its other buttons are small, which the
+    notes leave to each product.
+  - Links (James, 3 December): two components follow the button in a pull
+    request of its own, not a theme rule for `a`. `InlineLink` is for a link in
+    a sentence. It is always underlined, thin until pointed at, because the
+    accent has under 3:1 contrast against the body text in both color modes, so
+    WCAG 1.4.1 needs more than color. `Link` is for a list item or a heading,
+    and is underlined on hover. Many of the Observatory's links aren't content
+    links. The Observatory's link rules in `web/index.css` move to `Link` when
+    it is taken, and `docs/ui-design.md` stops saying that a link in a line of
+    text is underlined only while pointed at.
   - Done: everything under "For the design system" comes from the package.
 
 ## Checked on 1 December 2026

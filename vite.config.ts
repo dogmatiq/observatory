@@ -1,3 +1,4 @@
+import { dogmatiqTheme } from "@dogmatiq/design-system/theme/vite";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -84,7 +85,7 @@ export default defineConfig({
 	// none of them is mistaken for a name.
 	base: ownPrefix,
 
-	plugins: [react(), tailwindcss(), pageAtEveryName()],
+	plugins: [react(), tailwindcss(), dogmatiqTheme(), pageAtEveryName()],
 	server: {
 		// The Observatory's Go server answers the page's requests for data. In
 		// development the page is served by Vite instead, so it forwards them.

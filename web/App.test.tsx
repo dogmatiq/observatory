@@ -132,14 +132,12 @@ test("the title bar says which application the page is about, by its name and no
 	expect(bar.textContent).not.toContain("d0137119");
 });
 
-test("the title bar's color mode control changes the page's colors", async () => {
+test("the title bar's dark mode switch changes the page to the dark theme", async () => {
 	await clusterPage();
 
-	fireEvent.click(
-		screen.getByRole("button", { name: "Color mode: automatic" }),
-	);
+	fireEvent.click(screen.getByRole("switch", { name: "Dark mode" }));
 
-	expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+	expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
 });
 
 test("the first page is the survey, whose title bar is hidden, and which leads to every site", async () => {

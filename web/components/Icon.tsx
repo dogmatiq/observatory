@@ -11,7 +11,7 @@ import {
 	DogmaQueueIcon,
 	DogmaSiteIcon,
 	DogmaWorkloadIcon,
-} from "@dogmatiq/design-system";
+} from "@dogmatiq/design-system/components";
 import {
 	ChartLine,
 	Check,

@@ -1,4 +1,4 @@
-import { Tooltip } from "@dogmatiq/design-system";
+import { Tooltip } from "@dogmatiq/design-system/components";
 import { type ReactNode, useId } from "react";
 import { cn } from "../lib/cn.ts";
 import { Trusted, useCurrent } from "../lib/distrust.tsx";
