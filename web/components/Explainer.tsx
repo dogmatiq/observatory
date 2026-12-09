@@ -51,7 +51,7 @@ function chartInk(card: Element): string | undefined {
  * shows while the card is pointed at or has the keyboard's focus, and always on a
  * screen that is touched, which can't point. The circle is a step larger than a
  * small icon, so that it is noticed when it appears. The button lies over the
- * card, and is not inside it, because a card may be a link.
+ * card, and is not inside it.
  */
 export function Explainable({
 	label,

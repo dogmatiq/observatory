@@ -100,10 +100,11 @@ These are the Observatory's buttons:
 Observatory repeats it as `popoverClasses`, without its shadow. The box of
 `Popover` and the note that `CopyButton` shows both become a `FloatingSurface`.
 
-`FloatingLayer` places content beside an element. It replaces the placing that
-the note of `CopyButton` does itself. `Popover` keeps its own, because it
-centers on the pointer and can attach to an SVG element, which `FloatingLayer`
-can't.
+`FloatingLayer` places content beside an element, and neither of them can use
+it. `Popover` centers on the pointer and can attach to an SVG element, which
+`FloatingLayer` can't. The note of `CopyButton` lets a press through to the
+hovercard beneath it, and `FloatingLayer` takes the press, which closes the
+hovercard.
 
 ### Corners
 
@@ -172,12 +173,10 @@ applications page, the links page and the page for an unknown place.
   - Delete the `a` rules from [web/index.css], and the `no-underline
     hover:no-underline` that only cancelled them.
   - Done: no `<a>` is left to the browser's or the page's default.
-- [x] **Take `FloatingSurface`, `FloatingLayer` and the design system's
-      corners.**
+- [x] **Take `FloatingSurface` and the design system's corners.**
       Commit: `c190326`.
   - Draw the box of `Popover` and the note of `CopyButton` with
-    `FloatingSurface`, place the note with `FloatingLayer`, and delete
-    `popoverClasses`.
+    `FloatingSurface`, and delete `popoverClasses`.
   - Delete `--radius-control` and `--radius-card`, and use `rounded-lg` and
     `rounded-xl`.
   - Done: the Observatory defines no floating box and no corner size of its own.

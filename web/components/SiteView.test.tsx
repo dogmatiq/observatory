@@ -8,7 +8,7 @@ import {
 } from "../fixtures/site.ts";
 import { formatCompact } from "../lib/format.ts";
 import { applicationAtSitePath } from "../lib/route.ts";
-import { stubBrowser, tipOf } from "../test-support.ts";
+import { stubBrowser, tipOf, toneOf } from "../test-support.ts";
 import { noSignalText, SiteBreakdown, SiteOverview } from "./SiteView.tsx";
 import {
 	noSignalFromApplications,
@@ -194,12 +194,12 @@ test("a compact digest has the failing accent while its application's handlers a
 	const { rerender } = render(<SiteBreakdown data={siteOf([quiet], euWest)} />);
 	const digest = () =>
 		screen.getByRole("article", { name: app.application.name });
-	expect(digest().getAttribute("data-tone")).toBeNull();
+	expect(toneOf(digest())).toBeUndefined();
 
 	rerender(
 		<SiteBreakdown data={siteOf([{ ...quiet, failingEvents: 1 }], euWest)} />,
 	);
-	expect(digest().getAttribute("data-tone")).toBe("warning");
+	expect(toneOf(digest())).toBe("warning");
 });
 
 test("a compact digest whose figures only some of its application's nodes report says so by its flag", async () => {

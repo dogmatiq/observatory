@@ -286,9 +286,9 @@ Each task ends in a review.
     its track with the accent color, and `DogmaMessageIcon` is an envelope with
     two lines trailing behind it, in place of a speech bubble.
   - Taken from 0.4.0 (10 December), as [the cutover plan] says: `Card` for the
-    tiles and digests, `Link`, `StartLink` for "Explore", `FloatingSurface`,
-    `FloatingLayer` and the corner sizes. No sentence has a link that
-    `InlineLink` would draw, and `Button` has nothing to replace.
+    tiles and digests, `Link`, `StartLink` for "Explore", `FloatingSurface`
+    and the corner sizes. No sentence has a link that `InlineLink` would draw,
+    and `Button` has nothing to replace.
   - Buttons (3 December): the Observatory has nothing to replace with `Button`.
     Its only primary-looking control, "Explore" on the survey, is a link, which
     `StartLink` now draws. Its other buttons are small, which the notes leave to

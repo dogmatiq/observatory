@@ -472,12 +472,7 @@ function CompactDigest({
 			];
 
 	return (
-		<Card
-			tone={tone}
-			data-tone={tone}
-			aria-labelledby={nameId}
-			className="group/digest"
-		>
+		<Card tone={tone} aria-labelledby={nameId} className="group/digest">
 			<div className="flex flex-col gap-1.5 px-3.5 pt-3 pb-2.5">
 				<span className="relative flex items-center gap-2">
 					<NameLink

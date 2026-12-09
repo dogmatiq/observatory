@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { application, overview } from "../fixtures/overview.ts";
 import type { OverviewData } from "../model.ts";
-import { stubBrowser } from "../test-support.ts";
+import { stubBrowser, toneOf } from "../test-support.ts";
 import { blurFootnote } from "./Explainer.tsx";
 import { ClusterTile, EngineTile, Overview } from "./Overview.tsx";
 import {
@@ -167,7 +167,7 @@ test("a cluster sets apart the members that there is no signal from in red after
 	const tile = screen.getByRole("article", { name: "Cluster" });
 	expect(tile.textContent).toMatch(/^3\+1 and 1 node with no signal/);
 	expect(tile.textContent).toMatch(/cluster nodes, 4 workloads$/);
-	expect(tile.getAttribute("data-tone")).toBeNull();
+	expect(toneOf(tile)).toBeUndefined();
 });
 
 test("a member with no signal counts as a node that doesn't report its workloads, so the number of workloads is blurred", () => {
@@ -461,7 +461,7 @@ test("an engine that doesn't cluster has an engine tile in place of the cluster 
 
 	// An engine that doesn't cluster has no nodes, so the tile never names one.
 	expect(engine.textContent).not.toMatch(/node|cluster/i);
-	expect(engine.getAttribute("data-tone")).toBeNull();
+	expect(toneOf(engine)).toBeUndefined();
 });
 
 test("the engine tile of an engine whose process isn't live says that it is offline, in red", () => {
@@ -476,7 +476,7 @@ test("the engine tile of an engine whose process isn't live says that it is offl
 		screen.getByRole("region", { name: "Totals" }),
 	).getByRole("article", { name: "Engine" });
 	expect(engine.textContent).toBe(`Offline${noSignalFromEngine.text}`);
-	expect(engine.getAttribute("data-tone")).toBe("critical");
+	expect(toneOf(engine)).toBe("critical");
 	expect(within(engine).getByText("Offline").className).toContain(
 		"text-critical",
 	);
@@ -600,16 +600,19 @@ test("a rate of less than one event per minute is a whole number per hour", () =
 
 test("a tile in an error state has an accent along its top, orange for failing messages and red for no live nodes, and others have none", () => {
 	const accentOf = (name: string) =>
-		within(screen.getByRole("region", { name: "Totals" }))
-			.getByRole("article", { name })
-			.getAttribute("data-tone");
+		toneOf(
+			within(screen.getByRole("region", { name: "Totals" })).getByRole(
+				"article",
+				{ name },
+			),
+		);
 
 	const { rerender } = render(
 		<Overview application={application} data={overview} />,
 	);
-	expect(accentOf("Events")).toBeNull();
-	expect(accentOf("Queues")).toBeNull();
-	expect(accentOf("Cluster")).toBeNull();
+	expect(accentOf("Events")).toBeUndefined();
+	expect(accentOf("Queues")).toBeUndefined();
+	expect(accentOf("Cluster")).toBeUndefined();
 
 	rerender(
 		<Overview
@@ -621,7 +624,7 @@ test("a tile in an error state has an accent along its top, orange for failing m
 			}}
 		/>,
 	);
-	expect(accentOf("Events")).toBeNull();
+	expect(accentOf("Events")).toBeUndefined();
 	expect(accentOf("Queues")).toBe("warning");
 	expect(accentOf("Cluster")).toBe("critical");
 });

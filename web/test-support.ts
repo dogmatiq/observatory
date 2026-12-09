@@ -1,5 +1,29 @@
+import { Card, type CardTone } from "@dogmatiq/design-system/components";
 import { fireEvent, screen } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { vi } from "vitest";
+
+/**
+ * toneOf returns the tone that a card is drawn with, if it has one. It compares
+ * the card with the design system's own `Card` of each tone, so that no test
+ * names the classes that draw a tone.
+ */
+export function toneOf(card: Element): CardTone | undefined {
+	const plain = classesOfCard();
+	return (["accent", "warning", "critical"] as const).find((tone) =>
+		classesOfCard(tone)
+			.filter((c) => !plain.includes(c))
+			.every((c) => card.classList.contains(c)),
+	);
+}
+
+/** The classes that the design system gives a card of the given tone. */
+function classesOfCard(tone?: CardTone): string[] {
+	const template = document.createElement("template");
+	template.innerHTML = renderToStaticMarkup(createElement(Card, { tone }));
+	return [...(template.content.firstElementChild?.classList ?? [])];
+}
 
 /**
  * stubBrowser replaces the parts of a browser that the page uses and that jsdom
