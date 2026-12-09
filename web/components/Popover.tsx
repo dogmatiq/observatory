@@ -42,10 +42,10 @@ let lastHidden = Number.NEGATIVE_INFINITY;
 let closeOpen: (() => void) | undefined;
 
 /**
- * What a panel of a popover looks like, without its place, for a page that shows
- * a panel where it stands.
+ * What a popover looks like, without its place, for a page that shows one where
+ * it stands.
  */
-export const panelClasses =
+export const popoverClasses =
 	"rounded-control border border-line-subtle bg-surface-raised text-xs text-foreground";
 
 /** The room that a popover leaves between itself and the edges of the window. */
@@ -78,16 +78,16 @@ interface Anchor {
 	/** The element that the popover is attached to. */
 	element: Element;
 
-	/** The element that the panel is put inside. See [homeOf]. */
+	/** The element that the popover is put inside. See [homeOf]. */
 	home: Element;
 }
 
 /**
- * Popover gives its one child element a panel that appears beside it while it is
+ * Popover shows `content` beside its one child element while the element is
  * pointed at or has the keyboard's focus. It is what [TruncatedText] and
  * [Hovercard] share, and a page uses one of those two.
  *
- * The panel appears above the element, or below it if there is no room above,
+ * The popover appears above the element, or below it if there is no room above,
  * and stays inside the window. It is drawn above the rest of the page, and above
  * a modal `<dialog>` if the element is in one. Only one popover is open at a
  * time.
@@ -98,15 +98,16 @@ interface Anchor {
  * element is in.
  *
  * A finger can't point, and a pen can't always, so a tap of either on the element
- * shows the panel, and a tap on the element again, or anywhere but the panel,
+ * shows the popover, and a tap on the element again, or anywhere but the popover,
  * hides it. Nothing is shown as the finger or the pen lands, so a scroll that
  * starts on the element shows nothing. The element should be one that does
  * nothing else when it is pressed, so that a tap means only this.
  *
- * The pointer can cross to the panel, which stays open while the pointer is on
- * it, and goes a moment after the pointer leaves the element or the panel. A
- * press or a tap inside the panel may take the focus there, and the panel stays
- * until the focus leaves it. The keyboard alone doesn't take the focus there.
+ * The pointer can cross to the popover, which stays open while the pointer is
+ * on it, and goes a moment after the pointer leaves the element or the popover.
+ * A press or a tap inside the popover may take the focus there, and the popover
+ * stays until the focus leaves it. The keyboard alone doesn't take the focus
+ * there.
  *
  * The child may be an SVG element.
  */
@@ -119,10 +120,10 @@ export function Popover({
 }: {
 	content: ReactNode;
 
-	/** What the panel is to assistive technology. */
+	/** What the popover is to assistive technology. */
 	role: "tooltip" | "group";
 
-	/** The classes of the panel besides its look, such as the room in it. */
+	/** The classes of the popover besides its look, such as the room in it. */
 	className: string;
 
 	/**
@@ -138,7 +139,7 @@ export function Popover({
 	const timer = useRef<number | undefined>(undefined);
 	const shown = anchor !== undefined;
 
-	// Whether a tap showed the panel, which then stays when the pen that made the
+	// Whether a tap showed the popover, which then stays when the pen that made the
 	// tap leaves the element.
 	const byTap = useRef(false);
 
@@ -146,7 +147,7 @@ export function Popover({
 	// begins until it ends in a click or is given up, as it is for a scroll.
 	const pressedWith = useRef<string | undefined>(undefined);
 
-	// Whether the panel has been pressed or tapped since it opened.
+	// Whether the popover has been pressed or tapped since it opened.
 	const pressed = useRef(false);
 
 	// What closes this popover. It is the same function for as long as the popover
@@ -179,7 +180,7 @@ export function Popover({
 			}
 		};
 
-		// A press or a tap anywhere but the element and the panel hides the panel.
+		// A press or a tap anywhere but the element and the popover hides the popover.
 		// The element's own handlers see one on the element.
 		const onPointerDown = (event: globalThis.PointerEvent) => {
 			const target = event.target as Node;
@@ -216,8 +217,8 @@ export function Popover({
 	}
 
 	/**
-	 * Opens the panel, at once or after a moment, if it isn't open already.
-	 * Returns false if the panel doesn't appear for this element.
+	 * Opens the popover, at once or after a moment, if it isn't open already.
+	 * Returns false if the popover doesn't appear for this element.
 	 */
 	function show(
 		element: Element,
@@ -226,7 +227,7 @@ export function Popover({
 	): boolean {
 		window.clearTimeout(timer.current);
 		if (shown) {
-			// The pointer is back, from the panel, or while it was about to leave.
+			// The pointer is back, from the popover, or while it was about to leave.
 			return true;
 		}
 		if (shows !== undefined && !shows(element)) {
@@ -235,7 +236,7 @@ export function Popover({
 
 		const rect = element.getBoundingClientRect();
 		const next: Anchor = {
-			// The panel points at where the pointer is, within the element, which is
+			// The popover points at where the pointer is, within the element, which is
 			// the middle of it for the keyboard.
 			x:
 				x === undefined
@@ -289,7 +290,7 @@ export function Popover({
 		onPointerLeave: (event: PointerEvent<Element>) => {
 			props.onPointerLeave?.(event);
 			// A finger or a pen leaves the element as it lifts, which doesn't hide a
-			// panel that a tap showed.
+			// popover that a tap showed.
 			if (event.pointerType !== "touch" && !byTap.current) {
 				leave(false);
 			}
@@ -302,7 +303,7 @@ export function Popover({
 				return;
 			}
 			// This may be the start of a scroll, so nothing happens until it makes a
-			// tap, and a pen that was over the element doesn't open the panel while it
+			// tap, and a pen that was over the element doesn't open the popover while it
 			// is down.
 			window.clearTimeout(timer.current);
 		},
@@ -331,8 +332,8 @@ export function Popover({
 		},
 		onBlur: (event: FocusEvent<Element>) => {
 			props.onBlur?.(event);
-			// A press or a tap inside the panel can take the focus there, which
-			// mustn't close the panel before the press lands.
+			// A press or a tap inside the popover can take the focus there, which
+			// mustn't close the popover before the press lands.
 			if (
 				pressed.current &&
 				document.getElementById(id)?.contains(event.relatedTarget)
@@ -349,7 +350,7 @@ export function Popover({
 			{trigger}
 			{shown &&
 				createPortal(
-					<Panel
+					<PopoverBox
 						id={id}
 						anchor={anchor}
 						role={role}
@@ -370,7 +371,7 @@ export function Popover({
 						}}
 					>
 						{content}
-					</Panel>,
+					</PopoverBox>,
 					anchor.home,
 				)}
 		</>
@@ -398,10 +399,10 @@ function hasFocusRing(element: Element): boolean {
 }
 
 /**
- * Panel is the box of a popover. It is placed by the window, so that no card
- * that clips what is inside it can cut it off.
+ * PopoverBox is the box of a popover. It is placed by the window, so that no
+ * card that clips what is inside it can cut it off.
  */
-function Panel({
+function PopoverBox({
 	id,
 	anchor,
 	role,
@@ -426,31 +427,31 @@ function Panel({
 
 	useTopLayer(ref);
 
-	// The panel is placed after it has its size, and before it is first drawn.
+	// The popover is placed after it has its size, and before it is first drawn.
 	useLayoutEffect(() => {
-		const panel = ref.current;
-		if (!panel) {
+		const box = ref.current;
+		if (!box) {
 			return;
 		}
 
-		const { width, height } = panel.getBoundingClientRect();
+		const { width, height } = box.getBoundingClientRect();
 		const left = Math.max(
 			margin,
 			Math.min(anchor.x - width / 2, window.innerWidth - width - margin),
 		);
 		const above = anchor.top - gap - height >= margin;
 
-		panel.style.left = `${left}px`;
-		panel.style.top = `${above ? anchor.top - gap - height : anchor.bottom + gap}px`;
+		box.style.left = `${left}px`;
+		box.style.top = `${above ? anchor.top - gap - height : anchor.bottom + gap}px`;
 	});
 
 	return (
-		// biome-ignore lint/a11y/noStaticElementInteractions: the panel's role is passed in, and its handlers only watch what happens to it
+		// biome-ignore lint/a11y/noStaticElementInteractions: the popover's role is passed in, and its handlers only watch what happens to it
 		<div
 			ref={ref}
 			id={id}
 			role={role}
-			// The panel can be given the focus by a press anywhere in it, which tells
+			// The popover can be given the focus by a press anywhere in it, which tells
 			// it from a press elsewhere. Tab passes it by.
 			tabIndex={-1}
 			onPointerDown={onPointerDown}
@@ -458,7 +459,7 @@ function Panel({
 			onPointerEnter={onPointerEnter}
 			onPointerLeave={onPointerLeave}
 			className={cn(
-				panelClasses,
+				popoverClasses,
 				topLayerClasses,
 				"top-0 left-0 w-max max-w-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
 				className,

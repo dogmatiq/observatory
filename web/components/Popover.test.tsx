@@ -286,7 +286,7 @@ test("a popover is above its element, centered on the pointer, and inside the wi
 	const button = target();
 	vi.stubGlobal("innerWidth", 1000);
 
-	// The panel is 100 wide and 30 high, wherever it is.
+	// The popover is 100 wide and 30 high, wherever it is.
 	vi.spyOn(HTMLDivElement.prototype, "getBoundingClientRect").mockReturnValue({
 		width: 100,
 		height: 30,
@@ -295,22 +295,22 @@ test("a popover is above its element, centered on the pointer, and inside the wi
 	placeAt(button, { left: 400, top: 200, width: 200, height: 20 });
 	fireEvent.pointerEnter(button, { clientX: 450 });
 	wait(400);
-	let panel = screen.getByRole("tooltip");
-	expect([panel.style.left, panel.style.top]).toEqual(["400px", "162px"]);
+	let popover = screen.getByRole("tooltip");
+	expect([popover.style.left, popover.style.top]).toEqual(["400px", "162px"]);
 
 	fireEvent.pointerLeave(button);
 	wait(300);
 	placeAt(button, { left: 0, top: 200, width: 200, height: 20 });
 	fireEvent.pointerEnter(button, { clientX: 10 });
-	panel = screen.getByRole("tooltip");
-	expect(panel.style.left).toBe("8px");
+	popover = screen.getByRole("tooltip");
+	expect(popover.style.left).toBe("8px");
 
 	fireEvent.pointerLeave(button);
 	wait(300);
 	placeAt(button, { left: 950, top: 200, width: 50, height: 20 });
 	fireEvent.pointerEnter(button, { clientX: 990 });
-	panel = screen.getByRole("tooltip");
-	expect(panel.style.left).toBe("892px");
+	popover = screen.getByRole("tooltip");
+	expect(popover.style.left).toBe("892px");
 
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
@@ -388,7 +388,7 @@ test("only one popover is open at a time", () => {
 	expect(screen.getByRole("tooltip").textContent).toBe("second");
 });
 
-test("a popover's panel is inside the modal dialog that holds its element, or else in the body of the page", () => {
+test("a popover is inside the modal dialog that holds its element, or else in the body of the page", () => {
 	render(
 		<>
 			<dialog open>

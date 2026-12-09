@@ -4,7 +4,7 @@ import { cn } from "../lib/cn.ts";
 import { shortId } from "../lib/format.ts";
 import { homeOf, topLayerClasses, useTopLayer } from "../lib/topLayer.ts";
 import { Icon } from "./Icon.tsx";
-import { panelClasses } from "./Popover.tsx";
+import { popoverClasses } from "./Popover.tsx";
 
 /** How long the copy button shows that it has copied, in milliseconds. */
 const copiedTime = 1500;
@@ -97,7 +97,7 @@ function CopiedNote({ at, children }: { at: DOMRect; children: ReactNode }) {
 			ref={ref}
 			role="status"
 			className={cn(
-				panelClasses,
+				popoverClasses,
 				topLayerClasses,
 				"pointer-events-none -translate-x-1/2 -translate-y-full px-2.5 py-1.5 whitespace-nowrap transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
 			)}

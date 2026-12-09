@@ -14,7 +14,7 @@ import type { Status } from "./statuses.ts";
 import { type Subsystem, subsystemColors } from "./subsystems.ts";
 
 /**
- * What a card looks like, whatever it holds: a panel that is raised off the
+ * What a card looks like, whatever it holds: a surface that is raised off the
  * page by a shadow.
  */
 export const cardClasses =
