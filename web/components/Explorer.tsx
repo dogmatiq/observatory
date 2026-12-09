@@ -408,7 +408,7 @@ function Row({
 					aria-label={toggle.open ? `Fold ${label}` : `Unfold ${label}`}
 					aria-expanded={toggle.open}
 					onClick={toggle.flip}
-					className="grid size-5 flex-none place-items-center rounded text-foreground-subtlest hover:text-foreground"
+					className="grid size-5 flex-none place-items-center rounded-lg text-foreground-subtlest hover:text-foreground"
 				>
 					<Icon
 						name="chevron"

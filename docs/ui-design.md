@@ -512,11 +512,11 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 - The look that Dogmatiq's interfaces share is decided in the [design system],
   and this document doesn't repeat it. The colors, the fonts, the shadow and the
   focus ring come from its theme, which `web/index.css` imports. Cards, links,
-  tooltips, the surface of what floats and the icons of Dogma's concepts are its
-  components. Type and corners follow its [component notes]. A color here is
-  named by its token, so that `critical` is `--dq-color-critical`. The pictures
-  have colors of their own: the survey's sky, the moon, the red and cyan of the
-  glitch, and the highlighter of the explainers.
+  tooltips, the surface of floating content and the icons of Dogma's concepts
+  are its components. Type and corners follow its [component notes]. A color
+  here is named by its token, so that `critical` is `--dq-color-critical`. The
+  pictures have colors of their own: the survey's sky, the moon, the red and
+  cyan of the glitch, and the highlighter of the explainers.
 
   _Why: one source for the look, so that Dogmatiq's interfaces look alike and a
   change is made once._
@@ -529,9 +529,13 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
     node to measure, with the lens that searches it.
   - A handler kind's `concept-` color is used only on its icon.
   - A card's small label is at weight 500.
-  - A link that leads about the page, such as one in the explorer, the trail or
-    the survey's annotations, looks as its component says, not as the design
-    system's links do.
+  - The design system's `Link` is for a link in the content of a page, such as
+    one in a list. A link that leads about the page, such as one in the
+    explorer, the trail or the survey's annotations, looks as its component
+    says.
+  - The link to a quote's source, on the survey and on the moon's card, is in
+    `foreground-subtle` with a faint underline, so that it doesn't draw the eye
+    from the quote.
 
 - The search box's field departs from the design system: it has no border or
   fill of its own, and no focus ring.

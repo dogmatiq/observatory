@@ -194,12 +194,12 @@ test("a compact digest has the failing accent while its application's handlers a
 	const { rerender } = render(<SiteBreakdown data={siteOf([quiet], euWest)} />);
 	const digest = () =>
 		screen.getByRole("article", { name: app.application.name });
-	expect(digest().className).not.toContain("--dq-color-warning");
+	expect(digest().getAttribute("data-tone")).toBeNull();
 
 	rerender(
 		<SiteBreakdown data={siteOf([{ ...quiet, failingEvents: 1 }], euWest)} />,
 	);
-	expect(digest().className).toContain("--dq-color-warning");
+	expect(digest().getAttribute("data-tone")).toBe("warning");
 });
 
 test("a compact digest whose figures only some of its application's nodes report says so by its flag", async () => {

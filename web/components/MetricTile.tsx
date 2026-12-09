@@ -78,6 +78,7 @@ export function MetricTile({
 	return (
 		<Card
 			tone={tone}
+			data-tone={tone}
 			aria-label={label}
 			className={cn("flex min-h-44 flex-col", subsystemColors[subsystem])}
 		>

@@ -68,8 +68,8 @@ has `underline-offset-[0.1em]` where the rule has `0.2em`, and
 No sentence has an accent link, so `InlineLink` has no use today. The links in a
 sentence that the Observatory has are the attributions of the quotes, in the
 survey and in the moon's card. Those are deliberately quiet, in the subtle text
-color with a faint underline, and are the departure that [docs/ui-design.md]
-already records. They stay as they are.
+color with a faint underline, which [docs/ui-design.md] records. They stay as
+they are.
 
 The other links keep their own look, and each sets its own color and underline
 already: the links of the title bar and its brand, the trail, `NameLink`, the
@@ -112,7 +112,7 @@ Observatory has its own `--radius-control`, which is 7 pixels where
 `rounded-lg` is 8, and `--radius-card`, which is the same as `rounded-xl`. Both
 go, and the classes of the design system take their place.
 
-### What stays
+### Parts that stay
 
 The title bar, the notice of a failure and the tooltip of cut-short text have
 nothing in the package to replace them.
@@ -151,11 +151,13 @@ pages are the cluster view, a site's view with a failing handler, the
 applications page, the links page and the page for an unknown place.
 
 - [x] **Remove the link form of the tiles.**
+      Commit: `63c2e59`.
   - Remove the `href` of `MetricTile`, `linkedCardClasses`, and the tiles' links
     in `OverviewLinks`. A handler's digest keeps its `href`, which makes its name
     a link, and not the whole digest.
   - Done: no tile can be a link, and the pages look as they did.
 - [x] **Take `Card` for the tiles and digests.**
+      Commit: `63c2e59`.
   - Replace the surface of `MetricTile`, `HandlerDigest` and the application's
     digest in `SiteView` with `Card`, with `tone` in place of `accent`. Keep the
     contents of the surfaces, and their `aria-label` and `aria-labelledby`. Pad
@@ -164,6 +166,7 @@ applications page, the links page and the page for an unknown place.
     the `Explorer` and the `SkyCanvas` draw to a module of their own.
   - Done: the three surfaces are `Card`s, and the pages look as they did.
 - [x] **Take `Link`, and remove the global link rule.**
+      Commit: `1e56705`.
   - Draw the list of `LinksPage` and "Go to the clusters" of `Message` with
     `Link`.
   - Delete the `a` rules from [web/index.css], and the `no-underline
@@ -171,6 +174,7 @@ applications page, the links page and the page for an unknown place.
   - Done: no `<a>` is left to the browser's or the page's default.
 - [x] **Take `FloatingSurface`, `FloatingLayer` and the design system's
       corners.**
+      Commit: `c190326`.
   - Draw the box of `Popover` and the note of `CopyButton` with
     `FloatingSurface`, place the note with `FloatingLayer`, and delete
     `popoverClasses`.
@@ -178,9 +182,10 @@ applications page, the links page and the page for an unknown place.
     `rounded-xl`.
   - Done: the Observatory defines no floating box and no corner size of its own.
 - [x] **Cite the design system in [docs/ui-design.md].**
+      Commit: `9bde827`.
   - Replace the rules for focus, links, corners and the card's shadow with the
-    name of the token or component that has them. Keep what only the
-    Observatory decides, and where it departs.
+    name of the token or component that has them. Keep the rules that only the
+    Observatory has, and its departures.
   - Done: no rule in the document repeats one of the design system's.
 - [x] **Add the `tertiary` variant to `Button`.** Pull request: [design-system#21],
       merged.
@@ -211,12 +216,14 @@ applications page, the links page and the page for an unknown place.
   - Show James the Storybook before pushing it to the pull request.
   - Done: the pull request is merged and released.
 - [x] **Take `StartLink` for "Explore".** Do this after the release.
+      Commit: `beadeaa`.
   - Replace the hand-made `a` in `Survey.tsx`, with its classes, with
     `StartLink`. Update the package.
   - Show the survey before and after, in light and dark, and say how it differs
     from the look that "Explore" has now.
   - Done: "Explore" is a `StartLink`.
 - [x] **Record the cutover in [Adopting the design system].**
+      Commit: `9bde827`.
   - In its last task, replace the sentence that says `Card`, `Link` and
     `InlineLink` aren't taken yet with what the Observatory now takes. Tick the
     task when nothing under "For the design system" is left.

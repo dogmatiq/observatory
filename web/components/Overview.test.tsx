@@ -167,7 +167,7 @@ test("a cluster sets apart the members that there is no signal from in red after
 	const tile = screen.getByRole("article", { name: "Cluster" });
 	expect(tile.textContent).toMatch(/^3\+1 and 1 node with no signal/);
 	expect(tile.textContent).toMatch(/cluster nodes, 4 workloads$/);
-	expect(tile.className).not.toContain("--dq-color-critical");
+	expect(tile.getAttribute("data-tone")).toBeNull();
 });
 
 test("a member with no signal counts as a node that doesn't report its workloads, so the number of workloads is blurred", () => {
@@ -461,7 +461,7 @@ test("an engine that doesn't cluster has an engine tile in place of the cluster 
 
 	// An engine that doesn't cluster has no nodes, so the tile never names one.
 	expect(engine.textContent).not.toMatch(/node|cluster/i);
-	expect(engine.className).not.toContain("--dq-color-critical");
+	expect(engine.getAttribute("data-tone")).toBeNull();
 });
 
 test("the engine tile of an engine whose process isn't live says that it is offline, in red", () => {
@@ -476,7 +476,7 @@ test("the engine tile of an engine whose process isn't live says that it is offl
 		screen.getByRole("region", { name: "Totals" }),
 	).getByRole("article", { name: "Engine" });
 	expect(engine.textContent).toBe(`Offline${noSignalFromEngine.text}`);
-	expect(engine.className).toContain("--dq-color-critical");
+	expect(engine.getAttribute("data-tone")).toBe("critical");
 	expect(within(engine).getByText("Offline").className).toContain(
 		"text-critical",
 	);
@@ -602,14 +602,14 @@ test("a tile in an error state has an accent along its top, orange for failing m
 	const accentOf = (name: string) =>
 		within(screen.getByRole("region", { name: "Totals" }))
 			.getByRole("article", { name })
-			.className.match(/inset-shadow-\S*var\(--dq-color-(\w+)\)/)?.[1];
+			.getAttribute("data-tone");
 
 	const { rerender } = render(
 		<Overview application={application} data={overview} />,
 	);
-	expect(accentOf("Events")).toBeUndefined();
-	expect(accentOf("Queues")).toBeUndefined();
-	expect(accentOf("Cluster")).toBeUndefined();
+	expect(accentOf("Events")).toBeNull();
+	expect(accentOf("Queues")).toBeNull();
+	expect(accentOf("Cluster")).toBeNull();
 
 	rerender(
 		<Overview
@@ -621,7 +621,7 @@ test("a tile in an error state has an accent along its top, orange for failing m
 			}}
 		/>,
 	);
-	expect(accentOf("Events")).toBeUndefined();
+	expect(accentOf("Events")).toBeNull();
 	expect(accentOf("Queues")).toBe("warning");
 	expect(accentOf("Cluster")).toBe("critical");
 });

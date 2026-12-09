@@ -289,22 +289,16 @@ Each task ends in a review.
     tiles and digests, `Link`, `StartLink` for "Explore", `FloatingSurface`,
     `FloatingLayer` and the corner sizes. No sentence has a link that
     `InlineLink` would draw, and `Button` has nothing to replace.
-  - Buttons (3 December): `Button`, in the kinds `primary`, `secondary` and
-    `danger`, was merged in
-    [dogmatiq/design-system#11](https://github.com/dogmatiq/design-system/pull/11)
-    and isn't released yet. The Observatory has nothing to replace with it. Its
-    only primary-looking control, "Explore" on the survey, is a link, and
-    `Button` draws only a `<button>`. Its other buttons are small, which the
-    notes leave to each product.
-  - Links (James, 3 December): two components follow the button in a pull
-    request of its own, not a theme rule for `a`. `InlineLink` is for a link in
-    a sentence. It is always underlined, thin until pointed at, because the
-    accent has under 3:1 contrast against the body text in both color modes, so
-    WCAG 1.4.1 needs more than color. `Link` is for a list item or a heading,
-    and is underlined on hover. Many of the Observatory's links aren't content
-    links. The Observatory's link rules in `web/index.css` move to `Link` when
-    it is taken, and `docs/ui-design.md` stops saying that a link in a line of
-    text is underlined only while pointed at.
+  - Buttons (3 December): the Observatory has nothing to replace with `Button`.
+    Its only primary-looking control, "Explore" on the survey, is a link, which
+    `StartLink` now draws. Its other buttons are small, which the notes leave to
+    each product.
+  - Links (James, 3 December): two components, not a theme rule for `a`.
+    `InlineLink` is for a link in a sentence. It is always underlined, thin
+    until pointed at, because the accent has under 3:1 contrast against the body
+    text in both color modes, so WCAG 1.4.1 needs more than color. `Link` is for
+    a list item or a heading, and is underlined on hover. Many of the
+    Observatory's links aren't content links.
   - Done: everything under "For the design system" comes from the package.
 
 ## Checked on 1 December 2026

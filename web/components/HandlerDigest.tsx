@@ -166,10 +166,13 @@ export function HandlerDigest({
 		</>
 	);
 
+	// A digest with failing messages asks for attention.
+	const tone = failing ? "warning" : undefined;
+
 	return (
 		<Card
-			// A digest with failing messages asks for attention.
-			tone={failing ? "warning" : undefined}
+			tone={tone}
+			data-tone={tone}
 			aria-labelledby={nameId}
 			className={cn(
 				"group/digest flex flex-col",

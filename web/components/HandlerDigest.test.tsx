@@ -143,7 +143,7 @@ test("a projection counts the events that aren't failing, and then those that ar
 	expect(stats(container)).toEqual({
 		events: "3+2 and 2 messages failing",
 	});
-	expect(screen.getByRole("article").className).toContain("--dq-color-warning");
+	expect(screen.getByRole("article").getAttribute("data-tone")).toBe("warning");
 });
 
 test("a process's failing events are set apart after its events, and its failing deadlines after its deadlines", () => {
@@ -163,9 +163,7 @@ test("a projection whose engine doesn't report failing events shows every event 
 	const { container } = digest("projection", { unhandledEvents: 5 });
 
 	expect(stats(container)).toEqual({ events: "5" });
-	expect(screen.getByRole("article").className).not.toContain(
-		"--dq-color-warning",
-	);
+	expect(screen.getByRole("article").getAttribute("data-tone")).toBeNull();
 });
 
 test("a process that schedules no deadlines has no deadlines or bar", () => {
