@@ -1,3 +1,4 @@
+import { FloatingSurface } from "@dogmatiq/design-system/components/primitive";
 import {
 	cloneElement,
 	type FocusEvent,
@@ -40,13 +41,6 @@ let lastHidden = Number.NEGATIVE_INFINITY;
 
 /** The function that closes the popover that is open now, if one is. */
 let closeOpen: (() => void) | undefined;
-
-/**
- * What a popover looks like, without its place, for a page that shows one where
- * it stands.
- */
-export const popoverClasses =
-	"rounded-control border border-line-subtle bg-surface-raised text-xs text-foreground";
 
 /** The room that a popover leaves between itself and the edges of the window. */
 const margin = 8;
@@ -446,8 +440,7 @@ function PopoverBox({
 	});
 
 	return (
-		// biome-ignore lint/a11y/noStaticElementInteractions: the popover's role is passed in, and its handlers only watch what happens to it
-		<div
+		<FloatingSurface
 			ref={ref}
 			id={id}
 			role={role}
@@ -459,13 +452,12 @@ function PopoverBox({
 			onPointerEnter={onPointerEnter}
 			onPointerLeave={onPointerLeave}
 			className={cn(
-				popoverClasses,
 				topLayerClasses,
-				"top-0 left-0 w-max max-w-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
+				"top-0 left-0 w-max max-w-xs text-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
 				className,
 			)}
 		>
 			{children}
-		</div>
+		</FloatingSurface>
 	);
 }

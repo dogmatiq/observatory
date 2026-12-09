@@ -107,7 +107,7 @@ export function Explorer({
 					onClick={onHide}
 					aria-label="Hide the explorer"
 					title="Hide the explorer (E)"
-					className="grid size-6 place-items-center rounded-control text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
+					className="grid size-6 place-items-center rounded-lg text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
 				>
 					<Icon name="chevron" className="size-3.5 rotate-180" />
 				</button>
@@ -180,7 +180,7 @@ export function FoldedExplorer({ onShow }: { onShow: () => void }) {
 				onClick={onShow}
 				aria-label="Show the explorer"
 				title="Show the explorer (E)"
-				className="grid size-6 place-items-center rounded-control text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
+				className="grid size-6 place-items-center rounded-lg text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
 			>
 				<Icon name="chevron" className="size-3.5" />
 			</button>
@@ -394,7 +394,7 @@ function Row({
 	return (
 		<div
 			className={cn(
-				"flex items-center gap-1 rounded-control pr-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent [&_a]:outline-none",
+				"flex items-center gap-1 rounded-lg pr-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent [&_a]:outline-none",
 				current
 					? "bg-accent-tint font-semibold text-accent"
 					: "hover:bg-surface-inset",

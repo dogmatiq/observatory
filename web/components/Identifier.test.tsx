@@ -6,11 +6,13 @@ import {
 	screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { stubBrowser } from "../test-support.ts";
 import { Identifier } from "./Identifier.tsx";
 
 const id = "8b0081fd-3f1c-4e8a-9d57-0b1c6a2e4f10";
 
 beforeEach(() => {
+	stubBrowser();
 	vi.useFakeTimers();
 });
 
@@ -18,6 +20,7 @@ afterEach(() => {
 	cleanup();
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 });
 
 test("an identifier shows the first eight characters", () => {
@@ -38,7 +41,10 @@ test("the button copies the whole ID, and says that it has", async () => {
 	expect(writeText).toHaveBeenCalledWith(id);
 	expect(screen.getByRole("button", { name: "Copied queue ID" })).toBeDefined();
 	// It also says it in words, beside the button, for the moment that it holds.
-	expect(screen.getByRole("status").textContent).toBe("Copied queue ID");
+	// jsdom doesn't open a popover, so it counts the note as hidden.
+	expect(screen.getByRole("status", { hidden: true }).textContent).toBe(
+		"Copied queue ID",
+	);
 
 	act(() => {
 		vi.advanceTimersByTime(2000);

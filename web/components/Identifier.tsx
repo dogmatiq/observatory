@@ -1,16 +1,13 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { cn } from "../lib/cn.ts";
+import {
+	FloatingLayer,
+	FloatingSurface,
+} from "@dogmatiq/design-system/components/primitive";
+import { useEffect, useRef, useState } from "react";
 import { shortId } from "../lib/format.ts";
-import { homeOf, topLayerClasses, useTopLayer } from "../lib/topLayer.ts";
 import { Icon } from "./Icon.tsx";
-import { popoverClasses } from "./Popover.tsx";
 
 /** How long the copy button shows that it has copied, in milliseconds. */
 const copiedTime = 1500;
-
-/** The room between the copy button and the note that says what it copied. */
-const gap = 6;
 
 /**
  * Identifier shows the ID of a thing that has no name, which is a UUID, in the
@@ -36,8 +33,8 @@ export function Identifier({ id, what }: { id: string; what: string }) {
  * nothing. `what` says what the value is.
  */
 export function CopyButton({ value, what }: { value: string; what: string }) {
-	// Where the button was when it last copied, while it says that it did.
-	const [copied, setCopied] = useState<{ at: DOMRect; home: Element }>();
+	// The button, while it says that it has copied.
+	const [copied, setCopied] = useState<HTMLButtonElement>();
 	const button = useRef<HTMLButtonElement>(null);
 	const timer = useRef<number | undefined>(undefined);
 
@@ -57,7 +54,7 @@ export function CopyButton({ value, what }: { value: string; what: string }) {
 			return;
 		}
 
-		setCopied({ at: from.getBoundingClientRect(), home: homeOf(from) });
+		setCopied(from);
 		window.clearTimeout(timer.current);
 		timer.current = window.setTimeout(() => setCopied(undefined), copiedTime);
 	}
@@ -67,43 +64,22 @@ export function CopyButton({ value, what }: { value: string; what: string }) {
 			<button
 				ref={button}
 				type="button"
-				className="-m-1 inline-flex rounded-control p-1 text-foreground-subtlest transition-colors duration-150 hover:bg-surface-inset hover:text-foreground motion-reduce:transition-none"
+				className="-m-1 inline-flex rounded-lg p-1 text-foreground-subtlest transition-colors duration-150 hover:bg-surface-inset hover:text-foreground motion-reduce:transition-none"
 				aria-label={copied ? `Copied ${what}` : `Copy ${what}`}
 				onClick={copy}
 			>
 				<Icon name={copied ? "check" : "copy"} className="size-3" />
 			</button>
-			{copied &&
-				createPortal(
-					<CopiedNote at={copied.at}>Copied {what}</CopiedNote>,
-					copied.home,
-				)}
-		</>
-	);
-}
-
-/**
- * CopiedNote is the note that says what was copied, above the button that is
- * `at` the given place. It floats above everything, including the hovercard that
- * may hold the button, so that it moves nothing around it and nothing cuts it
- * off.
- */
-function CopiedNote({ at, children }: { at: DOMRect; children: ReactNode }) {
-	const ref = useRef<HTMLSpanElement>(null);
-	useTopLayer(ref);
-
-	return (
-		<span
-			ref={ref}
-			role="status"
-			className={cn(
-				popoverClasses,
-				topLayerClasses,
-				"pointer-events-none -translate-x-1/2 -translate-y-full px-2.5 py-1.5 whitespace-nowrap transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
+			{copied && (
+				<FloatingLayer anchor={copied}>
+					<FloatingSurface
+						role="status"
+						className="px-2.5 py-1.5 text-xs whitespace-nowrap"
+					>
+						Copied {what}
+					</FloatingSurface>
+				</FloatingLayer>
 			)}
-			style={{ left: at.left + at.width / 2, top: at.top - gap }}
-		>
-			{children}
-		</span>
+		</>
 	);
 }

@@ -761,7 +761,7 @@ export function Explainer({
 				ref={close}
 				type="button"
 				aria-label="Close"
-				className="fixed top-4 right-4 z-10 flex size-8 items-center justify-center rounded-control bg-surface/80 text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
+				className="fixed top-4 right-4 z-10 flex size-8 items-center justify-center rounded-lg bg-surface/80 text-foreground-subtlest hover:bg-surface-inset hover:text-foreground"
 				onClick={onClose}
 			>
 				<svg
@@ -822,7 +822,7 @@ export function Explainer({
 						<div
 							aria-hidden="true"
 							className={cn(
-								"pointer-events-none absolute inset-0 rounded-card bg-surface-raised transition-opacity duration-200 ease-out",
+								"pointer-events-none absolute inset-0 rounded-xl bg-surface-raised transition-opacity duration-200 ease-out",
 								pointed ? "opacity-70" : "opacity-0",
 							)}
 						/>
@@ -921,7 +921,7 @@ export function Explainer({
 							) : (
 								<p
 									key={paragraph.key}
-									className="flex gap-2.5 rounded-control bg-surface-inset px-3 py-2.5"
+									className="flex gap-2.5 rounded-lg bg-surface-inset px-3 py-2.5"
 								>
 									<Icon name="engine" className="mt-0.5 size-4 flex-none" />
 									<span className="flex flex-col gap-2">

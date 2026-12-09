@@ -124,7 +124,7 @@ function NavGroup({ items, divided }: { items: NavItem[]; divided: boolean }) {
 				<a
 					key={item.href}
 					className={cn(
-						"inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 whitespace-nowrap",
+						"inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 whitespace-nowrap",
 						item.current
 							? "bg-accent-tint font-semibold text-accent"
 							: "text-foreground-subtle hover:bg-surface-inset",

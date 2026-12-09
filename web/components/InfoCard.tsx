@@ -132,7 +132,7 @@ export function InfoCard({
 			)}
 
 			{status && (
-				<div className="flex items-start gap-2.5 rounded-b-control border-t border-line-subtlest bg-surface-inset px-3.5 py-3 text-foreground-subtle">
+				<div className="flex items-start gap-2.5 rounded-b-lg border-t border-line-subtlest bg-surface-inset px-3.5 py-3 text-foreground-subtle">
 					<Icon
 						name={status.icon}
 						className={cn(

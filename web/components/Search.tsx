@@ -69,7 +69,7 @@ export function Search({ places }: { places: Places | undefined }) {
 				type="button"
 				onClick={show}
 				aria-keyshortcuts="/"
-				className="flex items-center gap-2 rounded-control border border-line-subtle px-2.5 py-1 text-sm text-foreground-subtlest hover:border-line hover:bg-surface-inset"
+				className="flex items-center gap-2 rounded-lg border border-line-subtle px-2.5 py-1 text-sm text-foreground-subtlest hover:border-line hover:bg-surface-inset"
 			>
 				Search
 				<kbd className="rounded border border-line-subtlest px-1 font-mono text-2xs text-foreground-subtlest">
@@ -126,7 +126,7 @@ function SearchBox({
 				role="dialog"
 				aria-label="Search"
 				aria-modal="true"
-				className="w-[min(36rem,92vw)] overflow-hidden rounded-card border border-line-subtlest bg-surface-raised shadow-2xl"
+				className="w-[min(36rem,92vw)] overflow-hidden rounded-xl border border-line-subtlest bg-surface-raised shadow-2xl"
 			>
 				<input
 					ref={input}

@@ -169,7 +169,7 @@ applications page, the links page and the page for an unknown place.
   - Delete the `a` rules from [web/index.css], and the `no-underline
     hover:no-underline` that only cancelled them.
   - Done: no `<a>` is left to the browser's or the page's default.
-- [ ] **Take `FloatingSurface`, `FloatingLayer` and the design system's
+- [x] **Take `FloatingSurface`, `FloatingLayer` and the design system's
       corners.**
   - Draw the box of `Popover` and the note of `CopyButton` with
     `FloatingSurface`, place the note with `FloatingLayer`, and delete
