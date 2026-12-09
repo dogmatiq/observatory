@@ -177,7 +177,7 @@ applications page, the links page and the page for an unknown place.
   - Delete `--radius-control` and `--radius-card`, and use `rounded-lg` and
     `rounded-xl`.
   - Done: the Observatory defines no floating box and no corner size of its own.
-- [ ] **Cite the design system in [docs/ui-design.md].**
+- [x] **Cite the design system in [docs/ui-design.md].**
   - Replace the rules for focus, links, corners and the card's shadow with the
     name of the token or component that has them. Keep what only the
     Observatory decides, and where it departs.
@@ -216,7 +216,7 @@ applications page, the links page and the page for an unknown place.
   - Show the survey before and after, in light and dark, and say how it differs
     from the look that "Explore" has now.
   - Done: "Explore" is a `StartLink`.
-- [ ] **Record the cutover in [Adopting the design system].**
+- [x] **Record the cutover in [Adopting the design system].**
   - In its last task, replace the sentence that says `Card`, `Link` and
     `InlineLink` aren't taken yet with what the Observatory now takes. Tick the
     task when nothing under "For the design system" is left.

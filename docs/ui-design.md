@@ -419,13 +419,6 @@ segment of a bar is of.
 - A tile's icon is the entity of its vital signal, except the cluster tile,
   which has the cluster's icon.
 
-- An icon follows Lucide's design guidelines, whether it comes from Lucide or
-  not, and is as simple as the icons of the kinds of handler, with no badge.
-
-  _Why: an overlaid badge was tried and was too complex at this size._
-
-- The node's icon is the cluster's icon with one box filled.
-
 ## Adapting to the engine
 
 How a part of a view looks depends on whether the engine supports what the part
@@ -516,49 +509,39 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 
 ## Look
 
-- The colors, the fonts of text and code, and the card shadow are the design
-  tokens of the dogmatiq/branding repository, and a color here is named by its
-  token, so that `critical` is `--dq-color-critical`. They come in the
-  `@dogmatiq/design-system` package, which `web/index.css` imports as a Tailwind
-  theme, and are changed there. The pictures have colors of their own: the
-  survey's sky, the moon, the red and cyan of the glitch, and the highlighter of
-  the explainers.
+- The look that Dogmatiq's interfaces share is decided in the [design system],
+  and this document doesn't repeat it. The colors, the fonts, the shadow and the
+  focus ring come from its theme, which `web/index.css` imports. Cards, links,
+  tooltips, the surface of what floats and the icons of Dogma's concepts are its
+  components. Type and corners follow its [component notes]. A color here is
+  named by its token, so that `critical` is `--dq-color-critical`. The pictures
+  have colors of their own: the survey's sky, the moon, the red and cyan of the
+  glitch, and the highlighter of the explainers.
 
-  _Why: one source for the colors, so that Dogmatiq's interfaces look alike and
-  a change of color is made once._
+  _Why: one source for the look, so that Dogmatiq's interfaces look alike and a
+  change is made once._
 
-  - Text is `foreground`, `foreground-subtle` for supporting text, or
-    `foreground-subtlest` for less important text, such as units, labels and the
-    punctuation of a handler's name.
-  - `foreground-obscured` is for what the reader can do without: a handler
-    digest's figure that is zero, a separator, the rule of the wordmark's
-    lockup, a bar's segment for the rest of its parts or for a node whose
+  - Labels and the punctuation of a handler's name are in
+    `foreground-subtlest`.
+  - `foreground-obscured` draws a handler digest's figure that is zero, a
+    separator, a bar's segment for the rest of its parts or for a node whose
     workloads are unknown, and the heartbeat chart's line where there is no
     node to measure, with the lens that searches it.
-  - The parts of a system have their `concept-` colors, `concept-cluster`,
-    `concept-queue`, `concept-stream` and one for each kind of handler. A kind's
-    color is used only on its icon.
-
-- Type, focus and links follow the interface guide of dogmatiq/branding. A
-  card's name, a heading and a figure are at weight 600, and a card's small
-  label at 500. Whatever has the keyboard's focus shows a ring of 2 pixels in
-  `accent`, 2 pixels away from it. A link in a line of text is underlined while
-  it is pointed at, 0.2 em below the text.
-
+  - A handler kind's `concept-` color is used only on its icon.
+  - A card's small label is at weight 500.
   - A link that leads about the page, such as one in the explorer, the trail or
-    the survey's annotations, looks as its component says.
+    the survey's annotations, looks as its component says, not as the design
+    system's links do.
 
-- The search box's field departs from the interface guide and the component
-  notes of dogmatiq/branding: it has no border or fill of its own, and no focus
-  ring.
+- The search box's field departs from the design system: it has no border or
+  fill of its own, and no focus ring.
 
   _Why: it is the only thing in the box that can have the focus, which it has
   from the moment that the box opens, and its caret shows where it is. A border
   and a ring would tell a reader nothing more._
 
-- Where neither the tokens nor the interface guide of dogmatiq/branding decides
-  how something looks or behaves, the page leaves it as Tailwind does by
-  default.
+- Where the design system doesn't decide how something looks or behaves, the
+  page leaves it as Tailwind does by default.
 
   - A button has the arrow cursor. The hand is for what goes somewhere else,
     such as a link or a star of the survey.
@@ -697,7 +680,7 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
 
 - The first page, at `/`, is the survey. Its title bar is hidden: only the
   brand shows, and the rest of the bar appears while it is pointed at or
-  something in it has the keyboard's focus. An "Explore" button inside the
+  something in it has the keyboard's focus. An "Explore" link inside the
   eyepiece, near its bottom, leads to "All applications", where the pages to
   move about in begin.
 
@@ -878,5 +861,12 @@ looking at, not for finding one's way, but everything in it is real.
 
 ## Making the components enforce these rules
 
-To do: a component library that makes the right design the easy one and a wrong
-one awkward. There are no ideas for it yet.
+To do: components that make the right design the easy one and a wrong one
+awkward. A component that other Dogmatiq interfaces could use is designed in the
+[design system]. This section is for the Observatory's own, and there are no
+ideas for them yet.
+
+<!-- references -->
+
+[component notes]: https://github.com/dogmatiq/design-system/blob/main/docs/components.md
+[design system]: https://github.com/dogmatiq/design-system
