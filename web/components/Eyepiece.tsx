@@ -1029,7 +1029,7 @@ export function AnnotationText({ parts }: { parts: Part[] }): ReactNode {
 				// biome-ignore lint/suspicious/noArrayIndexKey: the parts are in a fixed order
 				key={i}
 				href={part.href}
-				className="text-foreground no-underline transition-[-webkit-text-stroke-width] duration-150 ease-out [-webkit-text-stroke:0_currentColor] hover:no-underline hover:[-webkit-text-stroke-width:0.45px] focus-visible:[-webkit-text-stroke-width:0.45px] motion-reduce:transition-none"
+				className="text-foreground transition-[-webkit-text-stroke-width] duration-150 ease-out [-webkit-text-stroke:0_currentColor] hover:[-webkit-text-stroke-width:0.45px] focus-visible:[-webkit-text-stroke-width:0.45px] motion-reduce:transition-none"
 			>
 				{breakable(part.text)}
 			</a>

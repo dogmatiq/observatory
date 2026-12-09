@@ -304,15 +304,6 @@
 		-webkit-font-smoothing: antialiased;
 	}
 
-	a {
-		color: var(--dq-color-accent);
-		text-underline-offset: 0.2em;
-	}
-
-	a:hover {
-		text-decoration-line: underline;
-	}
-
 	code {
 		font-size: 12.5px;
 	}

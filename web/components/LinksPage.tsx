@@ -1,3 +1,4 @@
+import { Link } from "@dogmatiq/design-system/components";
 import { Page } from "./Page.tsx";
 
 /**
@@ -40,7 +41,7 @@ export function LinksPage({
 			>
 				{links.map((link) => (
 					<li key={link.href}>
-						<a href={link.href}>{link.label}</a>
+						<Link href={link.href}>{link.label}</Link>
 						{link.detail && (
 							<span className="ml-2 text-foreground-subtlest">
 								{link.detail}

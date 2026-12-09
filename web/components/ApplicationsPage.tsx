@@ -54,7 +54,7 @@ export function ApplicationsPage({
 							<h2 className="mb-3">
 								<a
 									href={sitePath(data.site?.key)}
-									className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-foreground-subtlest uppercase no-underline hover:text-foreground hover:no-underline"
+									className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-foreground-subtlest uppercase hover:text-foreground"
 								>
 									<Icon name="site" className="size-3.5" />
 									{data.site?.name}

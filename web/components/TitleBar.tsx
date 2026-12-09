@@ -77,10 +77,7 @@ export function TitleBar({
 			}
 		>
 			<div className="mx-auto flex h-13 max-w-page items-center gap-6 px-6 max-narrow:h-auto max-narrow:flex-wrap max-narrow:gap-x-3 max-narrow:gap-y-1.5 max-narrow:px-4 max-narrow:py-2">
-				<a
-					className="flex items-center text-foreground no-underline hover:no-underline"
-					href="/"
-				>
+				<a className="flex items-center text-foreground" href="/">
 					<DogmatiqLockup name="observatory" className="text-sm" />
 				</a>
 				{trail}
@@ -127,7 +124,7 @@ function NavGroup({ items, divided }: { items: NavItem[]; divided: boolean }) {
 				<a
 					key={item.href}
 					className={cn(
-						"inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 whitespace-nowrap no-underline hover:no-underline",
+						"inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 whitespace-nowrap",
 						item.current
 							? "bg-accent-tint font-semibold text-accent"
 							: "text-foreground-subtle hover:bg-surface-inset",

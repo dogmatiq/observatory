@@ -163,7 +163,7 @@ applications page, the links page and the page for an unknown place.
   - Delete `accentClasses` and the tile's own `article`. Move the surface that
     the `Explorer` and the `SkyCanvas` draw to a module of their own.
   - Done: the three surfaces are `Card`s, and the pages look as they did.
-- [ ] **Take `Link`, and remove the global link rule.**
+- [x] **Take `Link`, and remove the global link rule.**
   - Draw the list of `LinksPage` and "Go to the clusters" of `Message` with
     `Link`.
   - Delete the `a` rules from [web/index.css], and the `no-underline

@@ -108,7 +108,7 @@ export function PageTrail({
 								}
 							}}
 							className={cn(
-								"no-underline decoration-from-font underline-offset-[0.2em] hover:underline",
+								"decoration-from-font underline-offset-[0.2em] hover:underline",
 								// The last step, which is where the page is, is cut short last.
 								i === shown.length - 1
 									? "flex-none font-medium text-foreground-subtle"

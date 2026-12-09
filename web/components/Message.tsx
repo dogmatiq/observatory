@@ -1,3 +1,4 @@
+import { Link } from "@dogmatiq/design-system/components";
 import { Page } from "./Page.tsx";
 
 /**
@@ -15,7 +16,7 @@ export function Message({
 			<h2 className="mb-2 text-lg font-semibold">{title}</h2>
 			{children && <p className="text-foreground-subtlest">{children}</p>}
 			<p className="mt-4">
-				<a href="/">Go to the clusters</a>
+				<Link href="/">Go to the clusters</Link>
 			</p>
 		</Page>
 	);

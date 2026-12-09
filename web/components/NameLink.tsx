@@ -37,7 +37,7 @@ export function NameLink({
 			id={id}
 			href={href}
 			className={cn(
-				"group/name flex min-w-0 items-center gap-0.5 text-inherit no-underline decoration-from-font underline-offset-[0.2em] hover:underline focus-visible:underline",
+				"group/name flex min-w-0 items-center gap-0.5 decoration-from-font underline-offset-[0.2em] hover:underline focus-visible:underline",
 				"pointer-coarse:after:absolute pointer-coarse:after:inset-0 pointer-coarse:after:content-['']",
 				className,
 			)}

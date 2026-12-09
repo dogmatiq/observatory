@@ -434,7 +434,7 @@ function Row({
 				// the rest.
 				tabIndex={tabbable ? 0 : -1}
 				className={cn(
-					"flex min-w-0 flex-1 items-center gap-1.5 py-1 no-underline hover:no-underline",
+					"flex min-w-0 flex-1 items-center gap-1.5 py-1",
 					current ? "text-accent" : "text-foreground-subtle",
 				)}
 			>

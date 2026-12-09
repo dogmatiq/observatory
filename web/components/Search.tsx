@@ -188,7 +188,7 @@ function SearchBox({
 							tabIndex={-1}
 							onPointerEnter={() => setActive(i)}
 							className={cn(
-								"flex items-center gap-3 px-4 py-2 no-underline hover:no-underline",
+								"flex items-center gap-3 px-4 py-2",
 								i === chosen
 									? "bg-accent-tint text-accent"
 									: "text-foreground-subtle",
