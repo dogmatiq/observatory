@@ -1,3 +1,4 @@
+import { StartLink } from "@dogmatiq/design-system/components";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { applicationsPath } from "../lib/route.ts";
 import type { SkySite } from "../lib/sky.ts";
@@ -90,13 +91,7 @@ export function Survey({
 						onCornerFits={setCornerFits}
 						inside={
 							// The way from the survey into the pages to move about in.
-							<a
-								href={applicationsPath()}
-								className="inline-flex items-center gap-1.5 rounded-control bg-accent px-4 py-2 text-sm font-semibold text-surface no-underline shadow-lg hover:bg-[color-mix(in_srgb,var(--dq-color-accent)_85%,var(--dq-color-foreground))] hover:no-underline"
-							>
-								Explore
-								<span aria-hidden="true">→</span>
-							</a>
+							<StartLink href={applicationsPath()}>Explore</StartLink>
 						}
 					/>
 				</div>

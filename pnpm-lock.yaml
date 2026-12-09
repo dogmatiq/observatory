@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@dogmatiq/design-system':
-        specifier: ^0.3.2
-        version: 0.3.2(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+        specifier: ^0.4.0
+        version: 0.4.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       '@fontsource/gaegu':
         specifier: ^5.3.0
         version: 5.3.0
@@ -319,8 +319,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@dogmatiq/design-system@0.3.2':
-    resolution: {integrity: sha512-6ryjGd5tvBX0RByqXt20/MOlJAsWJvrLmpUoEM3JPNAbYyTe0pYyCYRn6M6XsbYvMeadT5Q3AWPgOsWKkyO7ow==}
+  '@dogmatiq/design-system@0.4.0':
+    resolution: {integrity: sha512-1XqAyyMwk9/upzX5POpILZTNmDXvHb4PZcxR1Yo2a2E4AKoGKUvAl3ArIQdcz+sOMroC07sF4+BywMRuonyE4A==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -1299,7 +1299,7 @@ snapshots:
   '@biomejs/cli-win32-x64@2.6.8':
     optional: true
 
-  '@dogmatiq/design-system@0.3.2(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
+  '@dogmatiq/design-system@0.4.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       '@fontsource-variable/ibm-plex-sans': 5.3.0
       '@fontsource-variable/jetbrains-mono': 5.3.0
