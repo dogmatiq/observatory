@@ -239,19 +239,6 @@ describe("pointing at a chart", () => {
 		expect(last()).toBeUndefined();
 	});
 
-	test("a tap on a chart doesn't follow a link around it", () => {
-		const { container } = render(
-			<a href="/somewhere">
-				<Sparkline chart={chart} describe={write} className="h-12" />
-			</a>,
-		);
-		const layer = container.querySelector("div") as HTMLElement;
-
-		fireEvent.pointerDown(layer, { clientX: 120, pointerType: "touch" });
-
-		expect(fireEvent.click(layer)).toBe(false);
-	});
-
 	test("there is no cursor over a chart that has no describe", () => {
 		const { container } = render(<Sparkline chart={chart} />);
 

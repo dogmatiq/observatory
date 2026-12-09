@@ -391,7 +391,9 @@ test("every digest keeps the room along the bottom, whether it has a bar or not,
 	];
 	for (const [kind, summary] of cases) {
 		const { container } = digest(kind, summary);
-		expect(container.firstElementChild?.className).toContain("pb-15");
+		expect(container.firstElementChild?.firstElementChild?.className).toContain(
+			"pb-15",
+		);
 		cleanup();
 	}
 });

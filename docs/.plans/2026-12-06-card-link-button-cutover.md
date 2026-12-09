@@ -150,12 +150,12 @@ its pages before and after, in light and dark, with the demo backend's data. The
 pages are the cluster view, a site's view with a failing handler, the
 applications page, the links page and the page for an unknown place.
 
-- [ ] **Remove the link form of the tiles.**
+- [x] **Remove the link form of the tiles.**
   - Remove the `href` of `MetricTile`, `linkedCardClasses`, and the tiles' links
     in `OverviewLinks`. A handler's digest keeps its `href`, which makes its name
     a link, and not the whole digest.
   - Done: no tile can be a link, and the pages look as they did.
-- [ ] **Take `Card` for the tiles and digests.**
+- [x] **Take `Card` for the tiles and digests.**
   - Replace the surface of `MetricTile`, `HandlerDigest` and the application's
     digest in `SiteView` with `Card`, with `tone` in place of `accent`. Keep the
     contents of the surfaces, and their `aria-label` and `aria-labelledby`. Pad

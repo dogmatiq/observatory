@@ -16,7 +16,7 @@ import {
 	sitePath,
 } from "../lib/route.ts";
 import { Icon, type IconName } from "./Icon.tsx";
-import { cardClasses, raisedClasses } from "./MetricTile.tsx";
+import { raisedSurfaceClasses } from "./raisedSurface.ts";
 
 /**
  * Explorer is a tree of everything that the Observatory sees, in a card beside
@@ -94,8 +94,7 @@ export function Explorer({
 		<nav
 			aria-label="Explorer"
 			className={cn(
-				cardClasses,
-				raisedClasses,
+				raisedSurfaceClasses,
 				"sticky top-19 max-h-[calc(100dvh-6rem)] w-64 flex-none self-start overflow-y-auto px-2 py-2 text-sm max-narrow:hidden",
 			)}
 		>
@@ -172,8 +171,7 @@ export function FoldedExplorer({ onShow }: { onShow: () => void }) {
 	return (
 		<div
 			className={cn(
-				cardClasses,
-				raisedClasses,
+				raisedSurfaceClasses,
 				"sticky top-19 flex w-9 flex-none flex-col items-center self-start py-2 max-narrow:hidden",
 			)}
 		>

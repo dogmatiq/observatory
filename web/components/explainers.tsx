@@ -144,7 +144,7 @@ export function cardExplainers(
 				</>
 			),
 			width: 360,
-			card: <QueuesTile data={data} href={undefined} />,
+			card: <QueuesTile data={data} />,
 			notes: [
 				{
 					at: ".text-4xl",
@@ -153,7 +153,7 @@ export function cardExplainers(
 					side: "left",
 					atText: "19",
 					with: [
-						{ at: ":scope > article > span", atText: "messages" },
+						{ at: "[data-particulars]", atText: "messages" },
 						{ at: ".text-4xl .text-warning", atText: true, keepInk: true },
 					],
 					approach: "top-left",
@@ -169,7 +169,7 @@ export function cardExplainers(
 					atText: true,
 					with: [
 						{
-							at: ":scope > article > span",
+							at: "[data-particulars]",
 							atText: `${countedWords[counted].counted} per minute`,
 						},
 					],
@@ -185,13 +185,13 @@ export function cardExplainers(
 					keepInk: true,
 				},
 				{
-					at: ":scope > article > span",
+					at: "[data-particulars]",
 					text: "the number of queues the application has",
 					side: "top",
 					atText: "3 queues",
 				},
 				{
-					at: ":scope > article > span",
+					at: "[data-particulars]",
 					text: words.rate,
 					side: "right",
 					atText: "442/min",
@@ -414,7 +414,7 @@ export function cardExplainers(
 				</>
 			),
 			width: 360,
-			card: <EventsTile data={overview.events} href={undefined} />,
+			card: <EventsTile data={overview.events} />,
 			notes: [
 				{
 					at: ".text-4xl",
@@ -424,29 +424,27 @@ export function cardExplainers(
 					atText: true,
 					approach: "top-left",
 					dy: -40,
-					with: [
-						{ at: ":scope > article > span", atText: "events per minute" },
-					],
+					with: [{ at: "[data-particulars]", atText: "events per minute" }],
 				},
 				{
 					at: ".text-4xl",
 					text: "total number of events on the application's event streams",
 					side: "left",
 					atText: true,
-					with: [{ at: ":scope > article > span", atText: "events" }],
+					with: [{ at: "[data-particulars]", atText: "events" }],
 					approach: "top-left",
 					dy: -40,
 					when: { lacks: "per minute" },
 				},
 				{
-					at: ":scope > article > span",
+					at: "[data-particulars]",
 					text: "the number of event streams the application has",
 					side: "right",
 					atText: "2 streams",
 					bow: "under",
 				},
 				{
-					at: ":scope > article > span",
+					at: "[data-particulars]",
 					text: "total number of events on the application's event streams",
 					side: "top",
 					atText: "1.2K events",
@@ -499,7 +497,7 @@ export function cardExplainers(
 				</>
 			),
 			width: 360,
-			card: <ClusterTile data={clusterData} href={undefined} />,
+			card: <ClusterTile data={clusterData} />,
 			notes: [
 				{
 					at: ".text-4xl",
@@ -507,7 +505,7 @@ export function cardExplainers(
 					side: "left",
 					atText: String(overview.cluster.nodes.length),
 					with: [
-						{ at: ":scope > article > span", atText: "cluster nodes" },
+						{ at: "[data-particulars]", atText: "cluster nodes" },
 						{ at: ".text-4xl .text-critical", atText: true, keepInk: true },
 					],
 					approach: "top-left",
@@ -523,7 +521,7 @@ export function cardExplainers(
 					dy: -44,
 				},
 				{
-					at: ":scope > article > span",
+					at: "[data-particulars]",
 					text: "the number of workloads in the cluster",
 					side: "top",
 					atText: "5 workloads",
@@ -820,12 +818,7 @@ export function cardExplainers(
 		eventsOneStream: {
 			...base.events,
 			label: "events vital card of an engine with one event stream",
-			card: (
-				<EventsTile
-					data={{ ...overview.events, oneStream: true }}
-					href={undefined}
-				/>
-			),
+			card: <EventsTile data={{ ...overview.events, oneStream: true }} />,
 		},
 		eventsNoRate: {
 			...base.events,
@@ -833,7 +826,6 @@ export function cardExplainers(
 			card: (
 				<EventsTile
 					data={{ ...overview.events, rate: undefined, history: undefined }}
-					href={undefined}
 				/>
 			),
 		},
@@ -961,12 +953,7 @@ export function cardExplainers(
 		clusterNoWorkloads: {
 			...base.cluster,
 			label: "cluster vital card of an engine that doesn't report workloads",
-			card: (
-				<ClusterTile
-					data={{ ...clusterData, reportsWorkloads: false }}
-					href={undefined}
-				/>
-			),
+			card: <ClusterTile data={{ ...clusterData, reportsWorkloads: false }} />,
 		},
 		queuesOneQueue: queuesExplainer(
 			"queues vital card of an engine with one queue",
@@ -1121,7 +1108,7 @@ const siteEventsNoRateExample: ExplainerSpec = {
 			atText: true,
 		},
 		{
-			at: ":scope > article > span",
+			at: "[data-particulars]",
 			text: "the number of event streams the applications have",
 			side: "right",
 			atText: `${formatCompact(explainedSite.events?.streams?.count ?? 0)} streams`,
@@ -1161,18 +1148,18 @@ const siteEventsExample: ExplainerSpec = {
 			text: "the rate of new events across the applications, averaged over the last minute",
 			side: "left",
 			atText: true,
-			with: [{ at: ":scope > article > span", atText: "events per minute" }],
+			with: [{ at: "[data-particulars]", atText: "events per minute" }],
 			approach: "top-left",
 			dy: -40,
 		},
 		{
-			at: ":scope > article > span",
+			at: "[data-particulars]",
 			text: "total number of events on the applications' event streams",
 			side: "top",
 			atText: `${formatCompact(explainedSite.events?.streams?.events ?? 0)} events`,
 		},
 		{
-			at: ":scope > article > span",
+			at: "[data-particulars]",
 			text: "the number of event streams the applications have",
 			side: "right",
 			atText: `${formatCompact(explainedSite.events?.streams?.count ?? 0)} streams`,
@@ -1219,7 +1206,7 @@ const siteQueuesExample: ExplainerSpec = {
 			side: "left",
 			atText: formatCompact(explainedSite.queues?.messages ?? 0),
 			with: [
-				{ at: ":scope > article > span", atText: "messages" },
+				{ at: "[data-particulars]", atText: "messages" },
 				{ at: ".text-4xl .text-warning", atText: true, keepInk: true },
 			],
 			approach: "top-left",
@@ -1234,13 +1221,13 @@ const siteQueuesExample: ExplainerSpec = {
 			keepInk: true,
 		},
 		{
-			at: ":scope > article > span",
+			at: "[data-particulars]",
 			text: "the number of queues the applications have",
 			side: "top",
 			atText: `${formatCompact(explainedSite.queues?.queues ?? 0)} queues`,
 		},
 		{
-			at: ":scope > article > span",
+			at: "[data-particulars]",
 			text: "the rate of handled messages across the applications, averaged over the last minute",
 			side: "right",
 			atText: "/min",
@@ -1289,7 +1276,7 @@ const siteApplicationsExample: ExplainerSpec = {
 				explainedOut.applications.filter((a) => a.nodes > 0).length,
 			),
 			with: [
-				{ at: ":scope > article > span", atText: "applications" },
+				{ at: "[data-particulars]", atText: "applications" },
 				{ at: ".text-4xl .text-critical", atText: true, keepInk: true },
 			],
 			approach: "top-left",
@@ -1330,7 +1317,6 @@ const engineExample: ExplainerSpec = {
 					heartbeats: [1000],
 				},
 			}}
-			href={undefined}
 		/>
 	),
 	notes: [

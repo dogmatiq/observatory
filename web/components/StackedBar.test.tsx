@@ -101,14 +101,6 @@ test("on a screen that is touched, a tap on a segment points at it, and a tap el
 	expect(given.at(-1)).toBeUndefined();
 });
 
-test("a tap on a segment of a bar in a card that is a link doesn't follow the link", () => {
-	const { boxes } = pointable();
-
-	fireEvent.pointerDown(boxes[0] as Element, { pointerType: "touch" });
-
-	expect(fireEvent.click(boxes[0] as Element)).toBe(false);
-});
-
 test("a segment that has no width is drawn with none, so that it can shrink away", () => {
 	const { container } = render(
 		<StackedBar

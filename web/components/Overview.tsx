@@ -46,16 +46,11 @@ import {
 import { useRate } from "./useRate.ts";
 
 /**
- * Where the tiles and the cards of the overview link to. A tile or a card that
- * has no place to link to is not a link.
+ * Where the cards of the overview link to. A card that has no place to link to
+ * has no link.
  */
 export interface OverviewLinks {
-	events?: string;
-	queues?: string;
-	cluster?: string;
-	engine?: string;
-
-	/** Returns where the card of the handler with the given key links to. */
+	/** Returns where the name of the handler with the given key links to. */
 	handler?: (key: string) => string;
 }
 
@@ -76,12 +71,10 @@ export interface OverviewLinks {
 export function Totals({
 	application,
 	data,
-	links = {},
 	down = false,
 }: {
 	application: Application;
 	data: OverviewData;
-	links?: OverviewLinks;
 	down?: boolean;
 }) {
 	const explainers = useExplainers(application);
@@ -103,7 +96,7 @@ export function Totals({
 						>
 							<Distrusted value={down}>
 								<Covered coverage={events.coverage ?? 1}>
-									<EventsTile data={events} href={links.events} />
+									<EventsTile data={events} />
 								</Covered>
 							</Distrusted>
 						</Explaining>
@@ -121,7 +114,7 @@ export function Totals({
 						>
 							<Distrusted value={down}>
 								<Covered coverage={queues.coverage ?? 1}>
-									<QueuesTile data={queues} href={links.queues} />
+									<QueuesTile data={queues} />
 								</Covered>
 							</Distrusted>
 						</Explaining>
@@ -136,14 +129,14 @@ export function Totals({
 							label: "cluster tile",
 						})}
 					>
-						<ClusterTile data={cluster} href={links.cluster} />
+						<ClusterTile data={cluster} />
 					</Explaining>
 				</ErrorBoundary>
 			)}
 			{data.engine && (
 				<ErrorBoundary>
 					<Explaining spec={() => engineExplainer(application)}>
-						<EngineTile data={data.engine} href={links.engine} />
+						<EngineTile data={data.engine} />
 					</Explaining>
 				</ErrorBoundary>
 			)}
@@ -175,7 +168,7 @@ export function Overview({
 
 	return (
 		<div className="grid gap-8">
-			<Totals application={application} data={data} links={links} down={down} />
+			<Totals application={application} data={data} down={down} />
 			<section
 				className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5"
 				aria-label="Handlers"
@@ -231,10 +224,8 @@ function useExplainers(application: Application) {
  */
 export function EventsTile({
 	data,
-	href,
 }: {
 	data: NonNullable<OverviewData["events"]>;
-	href: string | undefined;
 }) {
 	const { rate, streams, oneStream } = data;
 	const total = streams?.reduce((sum, s) => sum + s.size, 0) ?? 0;
@@ -262,7 +253,6 @@ export function EventsTile({
 			subsystem="streams"
 			label="Events"
 			icon="event"
-			href={href}
 			statuses={[
 				...(data.coverage === undefined ? [] : [someNodesReport]),
 				...(rate ? rateStatuses(state) : []),
@@ -382,10 +372,8 @@ export const countedWords: Record<
  */
 export function QueuesTile({
 	data,
-	href,
 }: {
 	data: NonNullable<OverviewData["queues"]>;
-	href: string | undefined;
 }) {
 	const { queues, throughput, oneQueue } = data;
 	const messages = queues?.reduce((sum, q) => sum + q.size, 0) ?? 0;
@@ -423,12 +411,11 @@ export function QueuesTile({
 			subsystem="queues"
 			label="Queues"
 			icon="message"
-			href={href}
 			statuses={[
 				...(data.coverage === undefined ? [] : [someNodesReport]),
 				...(throughput ? rateStatuses(state) : []),
 			]}
-			accent={failing > 0 ? "failing" : undefined}
+			tone={failing > 0 ? "warning" : undefined}
 			value={
 				queues ? (
 					<span>
@@ -506,10 +493,8 @@ export function QueuesTile({
  */
 export function ClusterTile({
 	data,
-	href,
 }: {
 	data: NonNullable<OverviewData["cluster"]>;
-	href: string | undefined;
 }) {
 	const divided = data.reportsWorkloads === true;
 	const live = data.nodes.filter((n) => n.noSignal !== true);
@@ -537,7 +522,6 @@ export function ClusterTile({
 			subsystem="cluster"
 			label="Cluster"
 			icon="cluster"
-			href={href}
 			statuses={
 				live.length === 0
 					? [noSignalFromNodes]
@@ -547,7 +531,7 @@ export function ClusterTile({
 			}
 			// The red accent is for when no node is sending a signal. While some are,
 			// the cluster still works, and the red count says what is missing.
-			accent={live.length === 0 ? "bad" : undefined}
+			tone={live.length === 0 ? "critical" : undefined}
 			value={
 				<span>
 					{live.length === 0 ? (
@@ -604,10 +588,8 @@ export function ClusterTile({
  */
 export function EngineTile({
 	data,
-	href,
 }: {
 	data: NonNullable<OverviewData["engine"]>;
-	href: string | undefined;
 }) {
 	const { node } = data;
 
@@ -630,9 +612,8 @@ export function EngineTile({
 			subsystem="cluster"
 			label="Engine"
 			icon="engine"
-			href={href}
 			statuses={node === undefined ? [noSignalFromEngine] : []}
-			accent={node === undefined ? "bad" : undefined}
+			tone={node === undefined ? "critical" : undefined}
 			value={
 				<span>{node === undefined ? <Alarm>Offline</Alarm> : "Online"}</span>
 			}

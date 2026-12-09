@@ -78,27 +78,17 @@ test("nothing is a link unless it is given somewhere to link to", () => {
 	expect(screen.queryAllByRole("link")).toEqual([]);
 });
 
-test("the tiles and the cards are links to where they are given", () => {
+test("the names of the handlers are links to where they are given", () => {
 	render(
 		<Overview
 			application={application}
 			data={overview}
-			links={{
-				events: "/streams",
-				queues: "/queues",
-				cluster: "/cluster",
-				handler: (key) => `/handlers/${key}`,
-			}}
+			links={{ handler: (key) => `/handlers/${key}` }}
 		/>,
 	);
 
 	const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-	expect(hrefs).toEqual([
-		"/streams",
-		"/queues",
-		"/cluster",
-		...overview.handlers.map((h) => `/handlers/${h.key}`),
-	]);
+	expect(hrefs).toEqual(overview.handlers.map((h) => `/handlers/${h.key}`));
 });
 
 test("failing messages are shown in the queues tile, and the plural is exact", () => {
@@ -612,7 +602,7 @@ test("a tile in an error state has an accent along its top, orange for failing m
 	const accentOf = (name: string) =>
 		within(screen.getByRole("region", { name: "Totals" }))
 			.getByRole("article", { name })
-			.className.match(/inset_0_3px_0_var\(--dq-color-(\w+)\)/)?.[1];
+			.className.match(/inset-shadow-\S*var\(--dq-color-(\w+)\)/)?.[1];
 
 	const { rerender } = render(
 		<Overview application={application} data={overview} />,
@@ -704,7 +694,7 @@ test("a cluster that is down keeps its tiles and its cards, with their numbers a
 });
 
 /** The cluster tile of two nodes, whose latest heartbeats arrived just now. */
-function pointableClusterTile(href?: string) {
+function pointableClusterTile() {
 	render(
 		<ClusterTile
 			data={{
@@ -717,7 +707,6 @@ function pointableClusterTile(href?: string) {
 					},
 				],
 			}}
-			href={href}
 		/>,
 	);
 
@@ -747,21 +736,12 @@ test("on a screen that is touched, a tap on a node's share of the heartbeat char
 	expect(tile.textContent).toContain("node 1a2b3c4d");
 });
 
-test("a tap on the heartbeat chart of a tile that is a link doesn't follow the link", () => {
-	const { chart } = pointableClusterTile("/somewhere");
-
-	fireEvent.pointerDown(chart, { clientX: 25, pointerType: "touch" });
-
-	expect(fireEvent.click(chart)).toBe(false);
-});
-
 test("pointing at the engine tile's heartbeat chart says when its latest heartbeat arrived, without naming the engine", () => {
 	render(
 		<EngineTile
 			data={{
 				node: { id: "3f8e2a10-0000-4000-8000-000000000000", heartbeats: [500] },
 			}}
-			href={undefined}
 		/>,
 	);
 	const chart = document.body.querySelector("canvas")

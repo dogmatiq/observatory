@@ -1,3 +1,4 @@
+import { Card } from "@dogmatiq/design-system/components";
 import { useId, useMemo } from "react";
 import { cn } from "../lib/cn.ts";
 import { Covered, Distrusted } from "../lib/distrust.tsx";
@@ -19,16 +20,7 @@ import {
 import { Figure } from "./Figure.tsx";
 import { HeartbeatChart } from "./HeartbeatChart.tsx";
 import { Icon } from "./Icon.tsx";
-import {
-	Alarm,
-	accentClasses,
-	cardClasses,
-	Failing,
-	MetricTile,
-	NoSignal,
-	Noun,
-	raisedClasses,
-} from "./MetricTile.tsx";
+import { Alarm, Failing, MetricTile, NoSignal, Noun } from "./MetricTile.tsx";
 import { NameLink } from "./NameLink.tsx";
 import { Presence } from "./Presence.tsx";
 import { Ramped } from "./Ramped.tsx";
@@ -257,7 +249,7 @@ export function SiteQueuesTile({
 				...(queues.coverage === undefined ? [] : [someApplicationsReport]),
 				...(queues.throughput ? rateStatuses(state) : []),
 			]}
-			accent={queues.failing > 0 ? "failing" : undefined}
+			tone={queues.failing > 0 ? "warning" : undefined}
 			value={
 				<span>
 					<Ramped value={queues.messages} format={formatCompact} />
@@ -350,7 +342,7 @@ export function ApplicationsTile({ data }: { data: SiteData }) {
 			label="Applications"
 			icon="application"
 			statuses={live.length === 0 ? [noSignalFromApplications] : []}
-			accent={out > 0 ? "bad" : undefined}
+			tone={out > 0 ? "critical" : undefined}
 			value={
 				<span>
 					{live.length === 0 ? (
@@ -463,7 +455,7 @@ function CompactDigest({
 	// well as the failing messages in its queues, though only the queues'
 	// figure is shown.
 	const failing = (app.queues?.failing ?? 0) + (app.failingEvents ?? 0);
-	const accent = out ? "bad" : failing > 0 ? "failing" : undefined;
+	const tone = out ? "critical" : failing > 0 ? "warning" : undefined;
 
 	const nameId = useId();
 
@@ -480,41 +472,36 @@ function CompactDigest({
 			];
 
 	return (
-		<article
-			aria-labelledby={nameId}
-			className={cn(
-				cardClasses,
-				accent ? accentClasses[accent] : raisedClasses,
-				"group/digest flex flex-col gap-1.5 px-3.5 pt-3 pb-2.5 text-foreground",
-			)}
-		>
-			<span className="relative flex items-center gap-2">
-				<NameLink
-					id={nameId}
-					href={applicationAtSitePath(site?.key, app.application.key)}
-					className="text-xs font-semibold tracking-[0.04em] uppercase"
-				>
-					<span className="min-w-0 truncate">{app.application.name}</span>
-				</NameLink>
-				{alert === "icon" ? (
-					// The flag is always placed, so that it can fade out.
-					<span className="ml-auto flex flex-none self-center">
-						<AlertFlag statuses={statuses} />
-					</span>
-				) : (
-					out && (
-						<span className="ml-auto flex-none text-xs text-critical">
-							{alert.words}
+		<Card tone={tone} aria-labelledby={nameId} className="group/digest">
+			<div className="flex flex-col gap-1.5 px-3.5 pt-3 pb-2.5">
+				<span className="relative flex items-center gap-2">
+					<NameLink
+						id={nameId}
+						href={applicationAtSitePath(site?.key, app.application.key)}
+						className="text-xs font-semibold tracking-[0.04em] uppercase"
+					>
+						<span className="min-w-0 truncate">{app.application.name}</span>
+					</NameLink>
+					{alert === "icon" ? (
+						// The flag is always placed, so that it can fade out.
+						<span className="ml-auto flex flex-none self-center">
+							<AlertFlag statuses={statuses} />
 						</span>
-					)
-				)}
-			</span>
-			<Distrusted value={out}>
-				<Covered coverage={app.coverage ?? 1}>
-					<ApplicationFigures app={app} />
-				</Covered>
-			</Distrusted>
-		</article>
+					) : (
+						out && (
+							<span className="ml-auto flex-none text-xs text-critical">
+								{alert.words}
+							</span>
+						)
+					)}
+				</span>
+				<Distrusted value={out}>
+					<Covered coverage={app.coverage ?? 1}>
+						<ApplicationFigures app={app} />
+					</Covered>
+				</Distrusted>
+			</div>
+		</Card>
 	);
 }
 

@@ -162,8 +162,7 @@ function lingering(share: Share, now: number): Share {
  * ago". The time is the measurement, so it has the tile's color, as a sparkline's
  * value does. The chart is drawn from every node, and pointing at it is how to
  * tell which part is which node. On a screen that is touched, a tap on a share
- * does what pointing does, and a tap on it again, or anywhere else, ends it. A
- * tap on the chart of a tile that is a link doesn't follow the link.
+ * does what pointing does, and a tap on it again, or anywhere else, ends it.
  *
  * It is positioned along the bottom edge of the nearest ancestor that is
  * positioned, and takes its colors from the `--subsystem` and `--subsystem-soft`
@@ -181,9 +180,6 @@ export function HeartbeatChart({ sections }: { sections: readonly Section[] }) {
 	const pointedRef = useRef(pointed);
 	const widening = useRef(new Map<string, Widening>());
 	const widenFrame = useRef<number>(0);
-
-	// A share that is pointed at was tapped, rather than pointed at by a mouse.
-	const tapped = useRef(false);
 
 	// The levels change with every frame, so the observers below read the latest
 	// shares, and are not made again each time.
@@ -320,7 +316,6 @@ export function HeartbeatChart({ sections }: { sections: readonly Section[] }) {
 				event.pointerType === "touch" &&
 				!area.current?.contains(event.target as Node)
 			) {
-				tapped.current = false;
 				point(undefined);
 			}
 		};
@@ -633,19 +628,11 @@ export function HeartbeatChart({ sections }: { sections: readonly Section[] }) {
 						}
 					}}
 					onPointerDown={(event) => {
-						tapped.current = event.pointerType === "touch";
-						if (!tapped.current) {
+						if (event.pointerType !== "touch") {
 							return;
 						}
 						const id = shareAt(shares.current, event);
 						point(id === pointedRef.current ? undefined : id);
-					}}
-					onClick={(event) => {
-						// A tap on the chart of a tile that is a link points at a share,
-						// and doesn't follow the link.
-						if (tapped.current) {
-							event.preventDefault();
-						}
 					}}
 				/>
 			)}

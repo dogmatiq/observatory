@@ -1,3 +1,4 @@
+import { Card, type CardTone } from "@dogmatiq/design-system/components";
 import { type ReactNode, useEffect, useState } from "react";
 import { cn } from "../lib/cn.ts";
 import { useCurrent } from "../lib/distrust.tsx";
@@ -14,30 +15,6 @@ import type { Status } from "./statuses.ts";
 import { type Subsystem, subsystemColors } from "./subsystems.ts";
 
 /**
- * What a card looks like, whatever it holds: a surface that is raised off the
- * page by a shadow.
- */
-export const cardClasses =
-	"relative overflow-hidden rounded-card bg-surface-raised text-foreground";
-export const raisedClasses = "shadow-raised";
-
-/**
- * What a card looks like when it is in an error state: raised, with an accent along
- * its top.
- */
-export const accentClasses = {
-	failing:
-		"[box-shadow:inset_0_3px_0_var(--dq-color-warning),var(--dq-shadow-raised)]",
-	bad: "[box-shadow:inset_0_3px_0_var(--dq-color-critical),var(--dq-shadow-raised)]",
-};
-
-/**
- * How a card that is a link looks when it is pointed at: it is outlined.
- */
-export const linkedCardClasses =
-	"no-underline hover:ring-1 hover:ring-line-subtle hover:no-underline";
-
-/**
  * MetricTile is one of the three tiles at the top of the cluster view. It shows
  * one headline number, with a few words that say what the number counts, and a
  * bar and a chart along its bottom.
@@ -46,9 +23,7 @@ export const linkedCardClasses =
  * the readout of its chart and its icon, so that the readout, which appears while
  * the chart is pointed at, comes before the flag and never covers it.
  *
- * The tile is a link if it has an `href`, and is outlined when pointed at.
- * Otherwise it is an article named by its `label`, and nothing happens when it is
- * pointed at.
+ * The tile is a card, which is an article named by its `label`.
  */
 export function MetricTile({
 	subsystem,
@@ -58,8 +33,7 @@ export function MetricTile({
 	particulars,
 	bar,
 	chart,
-	href,
-	accent,
+	tone,
 	statuses = [],
 }: {
 	subsystem: Subsystem;
@@ -85,82 +59,72 @@ export function MetricTile({
 	/** The chart along the bottom, if there is one. */
 	chart?: ReactNode;
 
-	href?: string;
-
 	/**
-	 * An accent along the top of the tile, for a tile that is in an error state:
-	 * "failing", in orange, for failing messages, as on a handler's card, or "bad",
-	 * in red, for something that has stopped. The tile says what is wrong in words
-	 * too, so that the color is not the only sign.
+	 * The tone of a tile that is in an error state: "warning" for failing
+	 * messages, as on a handler's card, or "critical" for something that has
+	 * stopped. The tile says what is wrong in words too, so that the color is not
+	 * the only sign.
 	 */
-	accent?: "failing" | "bad";
+	tone?: Exclude<CardTone, "accent">;
 
 	/** The statuses that apply to what the tile shows, which its alert flag says. */
 	statuses?: readonly Status[];
 }) {
-	const classes = cn(
-		cardClasses,
-		accent ? accentClasses[accent] : raisedClasses,
-		"flex min-h-44 flex-col px-5 pt-5",
-		// The room for the chart is only there if there is one.
-		"transition-[padding-bottom] duration-400 motion-reduce:transition-none",
-		chart ? "pb-16" : "pb-5",
-		subsystemColors[subsystem],
-		href !== undefined && !accent && linkedCardClasses,
-		href !== undefined && accent && "no-underline hover:no-underline",
-	);
-
 	// What the chart or the bar says about the place on it that is pointed at,
 	// which is shown beside the icon, and is kept for the moment that it takes to
 	// go.
 	const { readout, shown, setReadout } = useReadoutPlace();
 
-	const content = (
-		<ReadoutContext.Provider value={setReadout}>
-			<div className="flex items-center justify-between gap-3">
-				<span className="self-start text-4xl leading-none font-semibold tracking-[-0.02em] tabular-nums">
-					{value}
-				</span>
-				<div className="flex items-center gap-2.5">
-					<span
-						aria-hidden="true"
-						className={cn(
-							"grid overflow-hidden text-right text-xs leading-snug whitespace-nowrap tabular-nums transition-[max-width,opacity] duration-200 ease-out motion-reduce:transition-none",
-							readout ? "max-w-44 opacity-100" : "max-w-0 opacity-0",
-						)}
-					>
-						{shown && <ReadoutLines readout={shown} />}
-					</span>
-					<AlertFlag statuses={statuses} />
-					<span className="flex-none text-(--subsystem)">
-						<Icon name={icon} className="inline size-5 align-text-bottom" />
-					</span>
-				</div>
-			</div>
-			<span className="relative z-10 mt-1 min-h-[calc(2*1.5em)] text-sm text-foreground-subtlest">
-				{particulars}
-			</span>
-			<Presence>
-				{bar && <div className="relative z-10 mt-3">{bar}</div>}
-			</Presence>
-			<Presence shape="fade" className="absolute inset-x-0 bottom-0">
-				{chart}
-			</Presence>
-		</ReadoutContext.Provider>
-	);
-
-	if (href !== undefined) {
-		return (
-			<a className={classes} href={href}>
-				{content}
-			</a>
-		);
-	}
-
 	return (
-		<article className={classes} aria-label={label}>
-			{content}
-		</article>
+		<Card
+			tone={tone}
+			aria-label={label}
+			className={cn("flex min-h-44 flex-col", subsystemColors[subsystem])}
+		>
+			<div
+				className={cn(
+					"flex flex-1 flex-col px-5 pt-5",
+					// The room for the chart is only there if there is one.
+					"transition-[padding-bottom] duration-400 motion-reduce:transition-none",
+					chart ? "pb-16" : "pb-5",
+				)}
+			>
+				<ReadoutContext.Provider value={setReadout}>
+					<div className="flex items-center justify-between gap-3">
+						<span className="self-start text-4xl leading-none font-semibold tracking-[-0.02em] tabular-nums">
+							{value}
+						</span>
+						<div className="flex items-center gap-2.5">
+							<span
+								aria-hidden="true"
+								className={cn(
+									"grid overflow-hidden text-right text-xs leading-snug whitespace-nowrap tabular-nums transition-[max-width,opacity] duration-200 ease-out motion-reduce:transition-none",
+									readout ? "max-w-44 opacity-100" : "max-w-0 opacity-0",
+								)}
+							>
+								{shown && <ReadoutLines readout={shown} />}
+							</span>
+							<AlertFlag statuses={statuses} />
+							<span className="flex-none text-(--subsystem)">
+								<Icon name={icon} className="inline size-5 align-text-bottom" />
+							</span>
+						</div>
+					</div>
+					<span
+						data-particulars
+						className="relative z-10 mt-1 min-h-[calc(2*1.5em)] text-sm text-foreground-subtlest"
+					>
+						{particulars}
+					</span>
+					<Presence>
+						{bar && <div className="relative z-10 mt-3">{bar}</div>}
+					</Presence>
+					<Presence shape="fade" className="absolute inset-x-0 bottom-0">
+						{chart}
+					</Presence>
+				</ReadoutContext.Provider>
+			</div>
+		</Card>
 	);
 }
 

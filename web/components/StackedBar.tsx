@@ -1,5 +1,4 @@
 import {
-	type MouseEvent,
 	type PointerEvent,
 	type RefObject,
 	useEffect,
@@ -90,8 +89,7 @@ const tapTarget =
  *
  * A mouse points at a segment while it is over it. On a screen that is touched,
  * a tap on a segment points at it, a tap on it again ends that, and so does a tap
- * anywhere but the bar, whose element `bar` is. A tap on a segment of a bar inside
- * a card that is a link doesn't follow the link. A segment doesn't lead anywhere,
+ * anywhere but the bar, whose element `bar` is. A segment doesn't lead anywhere,
  * so a tap on it is free to do what pointing does.
  */
 function usePointed(
@@ -100,7 +98,6 @@ function usePointed(
 	bar: RefObject<HTMLElement | null>,
 ) {
 	const [pointed, setPointed] = useState<number>();
-	const tapped = useRef(false);
 
 	const readout =
 		pointed === undefined ? undefined : segments[pointed]?.readout;
@@ -140,14 +137,8 @@ function usePointed(
 				}
 			},
 			onPointerDown: (event: PointerEvent) => {
-				tapped.current = event.pointerType === "touch";
-				if (tapped.current) {
+				if (event.pointerType === "touch") {
 					setPointed((p) => (p === i ? undefined : i));
-				}
-			},
-			onClick: (event: MouseEvent) => {
-				if (tapped.current) {
-					event.preventDefault();
 				}
 			},
 		}),

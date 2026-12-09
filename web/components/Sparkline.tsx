@@ -35,8 +35,7 @@ import type { Chart } from "../model.ts";
  * value at that place, and how long ago it was, to the part of the page that
  * shows readouts. The chart scrolls, so the place under the pointer moves. On a
  * screen that is touched, a tap on the chart does what pointing at that place
- * does, and a tap anywhere but the chart ends it. A tap on the chart of a card
- * that is a link doesn't follow the link.
+ * does, and a tap anywhere but the chart ends it.
  */
 export function Sparkline({
 	chart,
@@ -119,7 +118,6 @@ function Cursor({
 	// Where the pointer is, as a share of the chart's width, if it is on it.
 	const [pointer, setPointer] = useState<number>();
 	const layer = useRef<HTMLDivElement>(null);
-	const tapped = useRef(false);
 
 	// On a screen that is touched, a tap anywhere but the chart ends what a tap on
 	// it began.
@@ -177,16 +175,8 @@ function Cursor({
 				}
 			}}
 			onPointerDown={(e) => {
-				tapped.current = e.pointerType === "touch";
-				if (tapped.current) {
+				if (e.pointerType === "touch") {
 					pointAt(e);
-				}
-			}}
-			// A tap on a chart in a card that is a link points at the chart, and
-			// doesn't follow the link.
-			onClick={(e) => {
-				if (tapped.current) {
-					e.preventDefault();
 				}
 			}}
 		>

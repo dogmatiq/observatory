@@ -1,4 +1,4 @@
-import { Tooltip } from "@dogmatiq/design-system/components";
+import { Card, Tooltip } from "@dogmatiq/design-system/components";
 import { type ReactNode, useId } from "react";
 import { cn } from "../lib/cn.ts";
 import { Trusted, useCurrent } from "../lib/distrust.tsx";
@@ -10,12 +10,7 @@ import type { HandlerData, HandlerSummary } from "../model.ts";
 import { AlertFlag } from "./AlertFlag.tsx";
 import { ChartRoom } from "./ChartRoom.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
-import {
-	accentClasses,
-	cardClasses,
-	Failing,
-	raisedClasses,
-} from "./MetricTile.tsx";
+import { Failing } from "./MetricTile.tsx";
 import { NameLink } from "./NameLink.tsx";
 import { Presence } from "./Presence.tsx";
 import { ReadoutLines, useReadoutPlace } from "./ReadoutLines.tsx";
@@ -70,18 +65,6 @@ export function HandlerDigest({
 	const { summary, history } = handler;
 	const failing =
 		useCurrent(summary.failing + (summary.failingEvents ?? 0)) > 0;
-
-	const classes = cn(
-		cardClasses,
-		"flex flex-col gap-5 p-5",
-		subsystemColors[handlerSubsystem(handler.kind)],
-		// A digest with failing messages has an accent along its top.
-		failing ? accentClasses.failing : raisedClasses,
-		// A digest has room along the bottom for its chart, or, if no node reports what
-		// the chart counts, for the sky that is there instead, so that the bars of
-		// the digests in a row are where they are.
-		"group/digest pb-15",
-	);
 
 	const content = (
 		<>
@@ -184,11 +167,24 @@ export function HandlerDigest({
 	);
 
 	return (
-		<article className={classes} aria-labelledby={nameId}>
-			<ReadoutContext.Provider value={setReadout}>
-				{content}
-			</ReadoutContext.Provider>
-		</article>
+		<Card
+			// A digest with failing messages asks for attention.
+			tone={failing ? "warning" : undefined}
+			aria-labelledby={nameId}
+			className={cn(
+				"group/digest flex flex-col",
+				subsystemColors[handlerSubsystem(handler.kind)],
+			)}
+		>
+			{/* A digest has room along the bottom for its chart, or, if no node
+			reports what the chart counts, for the sky that is there instead, so that
+			the bars of the digests in a row are where they are. */}
+			<div className="flex flex-1 flex-col gap-5 p-5 pb-15">
+				<ReadoutContext.Provider value={setReadout}>
+					{content}
+				</ReadoutContext.Provider>
+			</div>
+		</Card>
 	);
 }
 

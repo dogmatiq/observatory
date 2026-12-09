@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { cn } from "../lib/cn.ts";
-import { cardClasses, raisedClasses } from "./MetricTile.tsx";
+import { raisedSurfaceClasses } from "./raisedSurface.ts";
 
 /**
  * Painter is what a [SkyCanvas] draws with: it is called for each frame, with
@@ -136,8 +136,7 @@ export function SkyCanvas({
 			role="img"
 			aria-label={label}
 			className={cn(
-				cardClasses,
-				raisedClasses,
+				raisedSurfaceClasses,
 				"h-[calc(100dvh-8rem)] min-h-96 bg-[#2e2e2e]",
 			)}
 		>
