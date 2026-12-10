@@ -544,6 +544,13 @@ The coverage rule: how sure the page is of a figure, and how it shows it.
   from the moment that the box opens, and its caret shows where it is. A border
   and a ring would tell a reader nothing more._
 
+- The page needs Safari 26 or later, and has no code for older versions. In
+  Safari 18, the design system's tooltips don't appear, and the note that says
+  what was copied appears far from its button.
+
+  _Why: Safari 26 came out in September 2025. Working in an older version would
+  take code of our own that the design system doesn't have._
+
 - Where the design system doesn't decide how something looks or behaves, the
   page leaves it as Tailwind does by default.
 
