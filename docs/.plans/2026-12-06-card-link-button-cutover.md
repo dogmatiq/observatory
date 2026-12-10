@@ -100,11 +100,9 @@ These are the Observatory's buttons:
 Observatory repeats it as `popoverClasses`, without its shadow. The box of
 `Popover` and the note that `CopyButton` shows both become a `FloatingSurface`.
 
-`FloatingLayer` places content beside an element, and neither of them can use
-it. `Popover` centers on the pointer and can attach to an SVG element, which
-`FloatingLayer` can't. The note of `CopyButton` lets a press through to the
-hovercard beneath it, and `FloatingLayer` takes the press, which closes the
-hovercard.
+`FloatingLayer` places content beside an element. The note of `CopyButton` uses
+it. `Popover` can't, because it centers on the pointer and can attach to an SVG
+element, which `FloatingLayer` can't.
 
 ### Corners
 
@@ -143,6 +141,10 @@ These are James's, and are settled before the tasks that depend on them.
   counts as the page's one primary look. `Link` keeps `variant="primary"`, with
   no arrow, for a main link such as "Go to checkout" that is partway through
   something.
+- **Is the "Copied" note placed with `FloatingLayer`?** Decided on 10 December:
+  yes. A press on the note then closes the hovercard beneath it, but the note has
+  nothing to press and goes after a moment. The note is also misplaced in Firefox
+  before 147 and Safari before 26, as the design system's own tooltips are.
 
 ## Tasks
 
@@ -180,6 +182,10 @@ applications page, the links page and the page for an unknown place.
   - Delete `--radius-control` and `--radius-card`, and use `rounded-lg` and
     `rounded-xl`.
   - Done: the Observatory defines no floating box and no corner size of its own.
+- [x] **Place the "Copied" note with `FloatingLayer`.**
+      Commit: `299fedf`.
+  - Delete the code of `CopyButton` that places the note.
+  - Done: the note is above its button, and goes after a moment.
 - [x] **Cite the design system in [docs/ui-design.md].**
       Commit: `9bde827`.
   - Replace the rules for focus, links, corners and the card's shadow with the
